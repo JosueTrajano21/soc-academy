@@ -81,9 +81,18 @@ export function CoursesCatalogWorkspace({
           </div>
           <p className="mt-1 max-w-3xl text-sm text-[var(--text-secondary)]">
             Páginas de estudo estruturadas e conectadas diretamente ao Roadmap Principal
-            ({roadmap.roadmap.title}). A produção editorial inicia pelo tópico piloto{" "}
-            <strong className="text-[var(--text-primary)]">1.1</strong> para validação
-            qualitativa antes da escala dos demais tópicos.
+            ({roadmap.roadmap.title}).{" "}
+            {publishedTopics.length === 1 && publishedTopics[0] ? (
+              <>
+                A produção editorial inicia pelo tópico piloto{" "}
+                <strong className="font-mono text-[var(--text-primary)]">
+                  {publishedTopics[0].topic.code}
+                </strong>{" "}
+                para validação qualitativa antes da escala dos demais tópicos.
+              </>
+            ) : (
+              "Explore os conteúdos publicados e acompanhe os tópicos previstos no currículo oficial."
+            )}
           </p>
         </div>
 

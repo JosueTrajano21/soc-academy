@@ -182,7 +182,7 @@ describe("DashboardContent (Referência visual oficial + integração real do Ro
     expect(screen.getAllByText("33%").length).toBeGreaterThanOrEqual(2);
     expect(screen.getByText("1 de 3 tópicos")).toBeInTheDocument();
     expect(
-      screen.getByText("1 de 3 tópicos concluídos em 2 módulos ativos."),
+      screen.getByText("1 de 3 tópicos concluídos em 2 etapas ativas."),
     ).toBeInTheDocument();
 
     // Cursos, Conquistas e Tempo de Estudo continuam honestamente vazios (3 cards)

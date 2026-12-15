@@ -145,6 +145,7 @@ export interface TopicStudyViewModel {
   previousTopic: TopicReference | null;
   nextTopic: TopicReference | null;
   pilotTopicSlug: string | null;
+  pilotTopicCode?: string | null;
 }
 
 export const RESOURCE_CATEGORY_META: Record<

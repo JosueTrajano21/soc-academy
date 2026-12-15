@@ -44,6 +44,7 @@ vi.mock("@/features/roadmaps/actions", () => ({
   restoreTopicAction: vi.fn(async () => ({ ok: true, message: "Restaurado" })),
 }));
 
+import { buildFocusedStageGraphElements } from "@/features/roadmaps/components/graph-roadmap-view";
 import { RoadmapWorkspace } from "@/features/roadmaps/components/roadmap-workspace";
 import { TracksWorkspace } from "@/features/roadmaps/components/tracks-workspace";
 
@@ -190,8 +191,11 @@ describe("RoadmapWorkspace (Guiada, Gráfica e Sincronização)", () => {
         name: "Formação Analista de SOC N1 e Blue Team Júnior",
       }),
     ).toBeInTheDocument();
-    expect(screen.getByText(/2 módulos · 2 tópicos ativos/i)).toBeInTheDocument();
+    expect(screen.getByText(/2 etapas · 2 tópicos ativos/i)).toBeInTheDocument();
     expect(screen.getByText(/Requer: 1.1/i)).toBeInTheDocument();
+
+    // Revelação progressiva: etapa 1 (foco atual) expandida, etapa 2 recolhida por padrão
+    expect(screen.getByRole("button", { name: /Expandir todas/i })).toBeInTheDocument();
 
     // Filtra apenas tópicos bloqueados
     fireEvent.click(screen.getByRole("button", { name: "Bloqueados" }));
@@ -208,17 +212,22 @@ describe("RoadmapWorkspace (Guiada, Gráfica e Sincronização)", () => {
     ).toBeInTheDocument();
   });
 
-  it("sincroniza a seleção entre Visualização Guiada e Visualização Gráfica (React Flow)", () => {
+  it("sincroniza a seleção entre Visualização Guiada e Mapa e Dependências (Macro + Foco)", () => {
     const vm = createSampleViewModel();
     render(<RoadmapWorkspace viewModel={vm} />);
 
     // Seleciona 1.2 na guiada
     fireEvent.click(screen.getAllByText("Linux Essencial para Defesa")[0]!);
 
-    // Alterna para a Visualização Gráfica
-    fireEvent.click(screen.getByRole("tab", { name: /Visualização Gráfica/i }));
+    // Alterna para Mapa e Dependências
+    fireEvent.click(screen.getByRole("tab", { name: /Mapa e Dependências/i }));
 
-    // Legenda acessível dos 5 estados e cadeia do tópico selecionado sincronizada
+    // Nível 1 (Mapa Macro) + Nível 2 (Foco na Etapa) + legenda acessível dos 5 estados
+    expect(
+      screen.getByRole("img", {
+        name: "Mapa macro de dependências entre etapas do roadmap",
+      }),
+    ).toBeInTheDocument();
     expect(
       screen.getByLabelText("Legenda dos estados dos tópicos"),
     ).toBeInTheDocument();
@@ -226,6 +235,12 @@ describe("RoadmapWorkspace (Guiada, Gráfica e Sincronização)", () => {
       screen.getByLabelText("Visualização gráfica do roadmap"),
     ).toBeInTheDocument();
     expect(screen.getByText(/1 pré-requisito\(s\) na cadeia/i)).toBeInTheDocument();
+
+    // Alterna para grafo completo e volta ao foco na etapa
+    fireEvent.click(screen.getByRole("button", { name: /Grafo completo/i }));
+    expect(screen.getByText(/Visão Completa do Grafo/i)).toBeInTheDocument();
+    fireEvent.click(screen.getByRole("button", { name: /Foco na etapa/i }));
+    expect(screen.getByText(/Nível 2 · Foco em M01/i)).toBeInTheDocument();
 
     // Painel lateral mantém exatamente o mesmo tópico 1.2 selecionado
     expect(screen.getByLabelText("Detalhes do tópico 1.2")).toBeInTheDocument();
@@ -235,6 +250,17 @@ describe("RoadmapWorkspace (Guiada, Gráfica e Sincronização)", () => {
     expect(
       screen.getByText(/Dependências entre tópicos \(DAG anti-ciclo\)/i),
     ).toBeInTheDocument();
+  });
+
+  it("constrói grafo focado apenas com nós e arestas internas da etapa selecionada", () => {
+    const vm = createSampleViewModel();
+    const focused = buildFocusedStageGraphElements(vm, vm.modules[0]!, "t2", ["t1"]);
+
+    expect(focused.nodes.length).toBe(2);
+    expect(focused.edges.length).toBe(1);
+    expect(focused.nodes[0]?.data.hasPublishedContent).toBe(true);
+    expect(focused.upstreamCount).toBe(1);
+    expect(focused.downstreamCount).toBe(0);
   });
 
   it("exibe estado vazio honesto quando roadmap planejado ainda não tem módulos", () => {

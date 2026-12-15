@@ -2,8 +2,16 @@
 
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useState } from "react";
-import { ArrowRight, Flag, GitFork, ListTree, Network, Settings2 } from "lucide-react";
+import { useCallback, useMemo, useState } from "react";
+import {
+  ArrowRight,
+  BookOpen,
+  Flag,
+  GitFork,
+  ListTree,
+  Network,
+  Settings2,
+} from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { Button, buttonClasses } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
@@ -24,13 +32,42 @@ interface RoadmapWorkspaceProps {
   publishedTopicIds?: readonly string[];
 }
 
+function computeInitialFocusModuleIds(
+  viewModel: RoadmapViewModel,
+  initialTopicId: string | null,
+): Set<string> {
+  const expanded = new Set<string>();
+
+  if (initialTopicId) {
+    const initialTopic = viewModel.topicsById[initialTopicId];
+    if (initialTopic) expanded.add(initialTopic.topic.module_id);
+  }
+
+  const nextRec = viewModel.summary.nextRecommendedTopics[0];
+  if (nextRec) {
+    expanded.add(nextRec.topic.module_id);
+  }
+
+  for (const modVm of viewModel.modules) {
+    if (modVm.status === "in_progress") {
+      expanded.add(modVm.module.id);
+    }
+  }
+
+  if (expanded.size === 0 && viewModel.modules[0]) {
+    expanded.add(viewModel.modules[0].module.id);
+  }
+
+  return expanded;
+}
+
 export function RoadmapWorkspace({
   viewModel,
   initialTopicSlug,
   initialView = "guided",
   publishedTopicIds = [],
 }: RoadmapWorkspaceProps) {
-  const publishedSet = new Set(publishedTopicIds);
+  const publishedSet = useMemo(() => new Set(publishedTopicIds), [publishedTopicIds]);
   const router = useRouter();
   const [mode, setMode] = useState<WorkspaceMode>(initialView);
 
@@ -45,6 +82,19 @@ export function RoadmapWorkspace({
   })();
 
   const [selectedTopicId, setSelectedTopicId] = useState<string | null>(initialTopicId);
+  const [expandedModuleIds, setExpandedModuleIds] = useState<Set<string>>(() =>
+    computeInitialFocusModuleIds(viewModel, initialTopicId),
+  );
+  const [focusedModuleId, setFocusedModuleId] = useState<string | null>(() => {
+    if (initialTopicId && viewModel.topicsById[initialTopicId]) {
+      return viewModel.topicsById[initialTopicId]!.topic.module_id;
+    }
+    return (
+      viewModel.summary.nextRecommendedTopics[0]?.topic.module_id ??
+      viewModel.modules[0]?.module.id ??
+      null
+    );
+  });
 
   const resolvedSelectedTopic =
     (selectedTopicId && viewModel.topicsById[selectedTopicId]) ||
@@ -53,6 +103,63 @@ export function RoadmapWorkspace({
 
   const roadmapStatusMeta = ROADMAP_STATUS_META[viewModel.roadmap.status];
   const nextStep = viewModel.summary.nextRecommendedTopics[0] ?? null;
+  const nextStepHasPublished = nextStep ? publishedSet.has(nextStep.topic.id) : false;
+
+  const handleSelectTopic = useCallback(
+    (topicId: string) => {
+      setSelectedTopicId(topicId);
+      const target = viewModel.topicsById[topicId];
+      if (target) {
+        setFocusedModuleId(target.topic.module_id);
+        setExpandedModuleIds((prev) => {
+          if (prev.has(target.topic.module_id)) return prev;
+          const next = new Set(prev);
+          next.add(target.topic.module_id);
+          return next;
+        });
+      }
+    },
+    [viewModel.topicsById],
+  );
+
+  const handleFocusModule = useCallback(
+    (moduleId: string) => {
+      setFocusedModuleId(moduleId);
+      const modVm = viewModel.modules.find((m) => m.module.id === moduleId);
+      if (!modVm) return;
+      const currentSelectedInModule =
+        selectedTopicId !== null &&
+        modVm.topics.some((t) => t.topic.id === selectedTopicId);
+      if (!currentSelectedInModule && modVm.topics.length > 0) {
+        const preferred =
+          modVm.topics.find(
+            (t) => t.status === "in_progress" || t.status === "available",
+          ) ?? modVm.topics[0]!;
+        setSelectedTopicId(preferred.topic.id);
+      }
+    },
+    [viewModel.modules, selectedTopicId],
+  );
+
+  const handleToggleModule = useCallback((moduleId: string) => {
+    setExpandedModuleIds((prev) => {
+      const next = new Set(prev);
+      if (next.has(moduleId)) {
+        next.delete(moduleId);
+      } else {
+        next.add(moduleId);
+      }
+      return next;
+    });
+  }, []);
+
+  const handleExpandAllModules = useCallback(() => {
+    setExpandedModuleIds(new Set(viewModel.modules.map((m) => m.module.id)));
+  }, [viewModel.modules]);
+
+  const handleCollapseToFocusModules = useCallback(() => {
+    setExpandedModuleIds(computeInitialFocusModuleIds(viewModel, selectedTopicId));
+  }, [viewModel, selectedTopicId]);
 
   const handleMutated = () => {
     router.refresh();
@@ -72,7 +179,7 @@ export function RoadmapWorkspace({
                 {roadmapStatusMeta.label}
               </Badge>
               <Badge variant="default">
-                {viewModel.summary.totalModules} módulos ·{" "}
+                {viewModel.summary.totalModules} etapas ·{" "}
                 {viewModel.summary.totalTopics} tópicos ativos
               </Badge>
             </div>
@@ -94,7 +201,7 @@ export function RoadmapWorkspace({
                 <span className="text-xs text-[var(--text-secondary)]">
                   Progresso geral
                 </span>
-                <span className="text-xl font-bold text-[var(--text-primary)]">
+                <span className="font-mono text-xl font-bold text-[var(--text-primary)]">
                   {viewModel.summary.progressPercent}%
                 </span>
               </div>
@@ -161,44 +268,64 @@ export function RoadmapWorkspace({
         </div>
       </Card>
 
-      {/* Próximo passo recomendado */}
+      {/* Próximo passo recomendado (ponto de entrada único e claro) */}
       {nextStep ? (
-        <Card className="border-[var(--border-accent)] bg-[var(--bg-surface)]">
-          <CardContent className="flex flex-col gap-3 py-3.5 sm:flex-row sm:items-center sm:justify-between">
-            <div className="flex items-start gap-3">
+        <Card className="border-[var(--border-accent)] bg-[var(--bg-surface-active)]/70">
+          <CardContent className="flex flex-col gap-3 py-4 sm:flex-row sm:items-center sm:justify-between">
+            <div className="flex min-w-0 items-start gap-3">
               <span
                 aria-hidden="true"
-                className="mt-0.5 flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border border-[var(--border-accent)] bg-[var(--accent-primary-soft)] text-[var(--accent-cyan)]"
+                className="mt-0.5 flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border border-[var(--border-accent)] bg-[var(--accent-primary-soft)] text-[var(--accent-cyan)]"
               >
                 <Flag className="h-4 w-4" />
               </span>
-              <div className="space-y-0.5">
-                <p className="text-xs font-medium text-[var(--accent-cyan)]">
-                  Próximo passo recomendado pela sequência curricular
-                </p>
-                <p className="text-sm font-semibold text-[var(--text-primary)]">
-                  <span className="mr-1.5 font-mono text-[var(--accent-cyan)]">
-                    {nextStep.topic.code}
-                  </span>
+              <div className="min-w-0 space-y-1">
+                <div className="flex flex-wrap items-center gap-2">
+                  <p className="text-xs font-semibold uppercase tracking-wider text-[var(--accent-cyan)]">
+                    Comece por aqui · Próximo passo recomendado
+                  </p>
+                  <Badge variant="default" className="font-mono">
+                    {nextStep.moduleCode} · {nextStep.topic.code}
+                  </Badge>
+                </div>
+                <p className="text-sm font-semibold text-[var(--text-primary)] sm:text-base">
                   {nextStep.topic.title}
                 </p>
-                <p className="text-xs text-[var(--text-muted)]">
-                  {nextStep.moduleCode} — {nextStep.moduleTitle}
-                </p>
+                {nextStep.topic.objective ? (
+                  <p className="line-clamp-2 text-xs leading-relaxed text-[var(--text-secondary)]">
+                    {nextStep.topic.objective}
+                  </p>
+                ) : (
+                  <p className="text-xs text-[var(--text-muted)]">
+                    {nextStep.moduleCode} — {nextStep.moduleTitle}
+                  </p>
+                )}
               </div>
             </div>
 
-            <Button
-              size="sm"
-              variant="primary"
-              onClick={() => {
-                setSelectedTopicId(nextStep.topic.id);
-                if (mode === "manage") setMode("guided");
-              }}
-            >
-              <span>Abrir detalhes</span>
-              <ArrowRight aria-hidden="true" className="h-3.5 w-3.5" />
-            </Button>
+            <div className="flex shrink-0 flex-wrap items-center gap-2">
+              {nextStepHasPublished ? (
+                <Link
+                  href={`/estudos/${encodeURIComponent(nextStep.topic.slug)}?roadmap=${encodeURIComponent(viewModel.roadmap.slug)}`}
+                  className={buttonClasses({ variant: "primary", size: "sm" })}
+                >
+                  <BookOpen aria-hidden="true" className="h-3.5 w-3.5" />
+                  <span>Estudar agora</span>
+                </Link>
+              ) : null}
+
+              <Button
+                size="sm"
+                variant={nextStepHasPublished ? "secondary" : "primary"}
+                onClick={() => {
+                  handleSelectTopic(nextStep.topic.id);
+                  if (mode === "manage") setMode("guided");
+                }}
+              >
+                <span>Abrir tópico recomendado</span>
+                <ArrowRight aria-hidden="true" className="h-3.5 w-3.5" />
+              </Button>
+            </div>
           </CardContent>
         </Card>
       ) : null}
@@ -236,7 +363,7 @@ export function RoadmapWorkspace({
           }`}
         >
           <Network aria-hidden="true" className="h-4 w-4" />
-          <span>Visualização Gráfica (DAG)</span>
+          <span>Mapa e Dependências</span>
         </button>
 
         <button
@@ -259,20 +386,28 @@ export function RoadmapWorkspace({
       {mode === "manage" ? (
         <RoadmapManagementPanel viewModel={viewModel} onMutated={handleMutated} />
       ) : (
-        <div className="grid items-start gap-5 xl:grid-cols-[minmax(0,1fr)_360px]">
+        <div className="grid items-start gap-5 xl:grid-cols-[minmax(0,1fr)_370px]">
           <div className="min-w-0">
             {mode === "guided" ? (
               <GuidedRoadmapView
                 viewModel={viewModel}
                 selectedTopicId={resolvedSelectedTopic?.topic.id ?? null}
-                onSelectTopic={setSelectedTopicId}
+                recommendedTopicId={nextStep?.topic.id ?? null}
+                expandedModuleIds={expandedModuleIds}
+                onToggleModule={handleToggleModule}
+                onExpandAllModules={handleExpandAllModules}
+                onCollapseToFocusModules={handleCollapseToFocusModules}
+                onSelectTopic={handleSelectTopic}
                 publishedTopicIds={publishedTopicIds}
               />
             ) : (
               <GraphRoadmapView
                 viewModel={viewModel}
                 selectedTopicId={resolvedSelectedTopic?.topic.id ?? null}
-                onSelectTopic={setSelectedTopicId}
+                focusedModuleId={focusedModuleId}
+                onFocusModule={handleFocusModule}
+                onSelectTopic={handleSelectTopic}
+                publishedTopicIds={publishedTopicIds}
               />
             )}
           </div>
@@ -288,7 +423,7 @@ export function RoadmapWorkspace({
                 roadmapSlug={viewModel.roadmap.slug}
                 topicVm={resolvedSelectedTopic}
                 hasPublishedContent={publishedSet.has(resolvedSelectedTopic.topic.id)}
-                onSelectTopic={setSelectedTopicId}
+                onSelectTopic={handleSelectTopic}
                 onMutated={handleMutated}
               />
             ) : (
