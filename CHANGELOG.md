@@ -5,7 +5,17 @@ O formato segue [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/) e o 
 
 ## [Unreleased]
 
+## [0.1.0] - 2026-12-15
+
 ### Added
+- **Fase 3 — Supabase e autenticação (`0.1.0` — Marco Fundação):**
+  - Provisionamento do projeto Supabase dedicado `soc-academy` na região `sa-east-1` (plano Free), preservando isolado o projeto preexistente.
+  - Migration inicial `supabase/migrations/20261215034928_initial_schema_and_profiles.sql`: schema privado `private.authorized_accounts`, trava anti-cadastro não autorizado `private.handle_new_user()`, tabela `public.profiles`, privilégios restritos e políticas RLS (`SELECT`, `INSERT`, `UPDATE`) validadas sem alertas nos advisors de segurança e performance.
+  - Geração dos tipos TypeScript do schema em `src/types/database.types.ts` e validação Zod de `getSupabaseEnv()` (com bloqueio a chaves `sb_secret_` em variáveis públicas).
+  - Clientes Supabase SSR (`src/lib/supabase/{client,server,proxy}.ts`), `src/proxy.ts` (Next.js 16 com `getClaims()` e headers anti-cache) e `requireAuthenticatedUser()` (`src/lib/auth/session.ts` com `getUser()`).
+  - Fluxo privado completo de autenticação: `/login`, `/auth/callback` (PKCE), `/auth/confirm` (OTP), `/auth/update-password`, `/auth/signout` e área protegida `(platform)` com proteção contra Open Redirect.
+  - Suíte unitária expandida (24 testes) + testes de integração RLS contra o Supabase (`tests/integration/rls-profiles.test.ts`).
+  - Documentação: `docs/DATABASE.md`, `docs/SECURITY.md` e `docs/RUNBOOK/key-rotation.md`.
 - **Fase 2 — GitHub e qualidade (`0.1.0-alpha.2`):**
   - Pipeline de CI em `.github/workflows/ci.yml` com jobs `Quality & Build` (Prettier, ESLint, TypeScript, Vitest e Next.js build), `Dependency Security` (`npm audit --audit-level=high`) e notificação opcional `Notify Main CI` na `main`.
   - Configuração do Dependabot (`.github/dependabot.yml`) para monitoramento semanal agrupado de pacotes `npm` e `github-actions`.
