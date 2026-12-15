@@ -407,7 +407,6 @@ export function GraphRoadmapView({
             nodesDraggable={false}
             nodesConnectable={false}
             elementsSelectable
-            proOptions={{ hideAttribution: true }}
           >
             <Background
               variant={BackgroundVariant.Dots}
