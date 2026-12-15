@@ -1,6 +1,7 @@
 "use client";
 
 import { useActionState, useState } from "react";
+import { SocLogo } from "@/components/shared/soc-logo";
 import {
   requestPasswordResetAction,
   signInAction,
@@ -29,21 +30,11 @@ export function LoginForm({ callbackError }: LoginFormProps) {
 
   return (
     <div className="w-full max-w-md rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-8">
-      <div className="mb-6 flex items-center gap-3">
-        <span
-          aria-hidden="true"
-          className="inline-flex h-10 w-10 items-center justify-center rounded-lg border border-[var(--border-strong)] bg-[var(--accent-primary-soft)] font-mono text-sm font-semibold text-[#60a5fa]"
-        >
-          SA
+      <div className="mb-6 flex items-center justify-between gap-3">
+        <SocLogo />
+        <span className="rounded-md border border-[var(--border-accent)] bg-[var(--accent-primary-soft)] px-2 py-0.5 font-mono text-[10px] uppercase tracking-wider text-[var(--accent-cyan)]">
+          Acesso Privado
         </span>
-        <div>
-          <p className="font-mono text-xs uppercase tracking-widest text-[var(--text-muted)]">
-            Acesso Privado
-          </p>
-          <h1 className="text-xl font-semibold tracking-tight text-[var(--text-primary)]">
-            SOC Academy
-          </h1>
-        </div>
       </div>
 
       {callbackError ? (
