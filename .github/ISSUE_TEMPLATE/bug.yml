@@ -1,0 +1,42 @@
+name: Correção de Defeito (Bug)
+description: Reportar um erro funcional, visual, de segurança ou de build/teste.
+title: "[BUG] "
+labels: ["type:bug"]
+body:
+  - type: textarea
+    id: summary
+    attributes:
+      label: Descrição do problema
+      description: O que está acontecendo e qual era o comportamento esperado?
+    validations:
+      required: true
+
+  - type: textarea
+    id: steps
+    attributes:
+      label: Passos para reproduzir
+      value: |
+        1.
+        2.
+        3.
+    validations:
+      required: true
+
+  - type: dropdown
+    id: severity
+    attributes:
+      label: Severidade
+      options:
+        - "Crítica (segurança / perda de dados / bloqueio total)"
+        - "Alta (fluxo principal quebrado)"
+        - "Média (comportamento incorreto com contorno)"
+        - "Baixa (ajuste menor)"
+    validations:
+      required: true
+
+  - type: textarea
+    id: evidence
+    attributes:
+      label: Evidências / Logs (sem expor segredos)
+    validations:
+      required: false

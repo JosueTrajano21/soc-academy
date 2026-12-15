@@ -6,6 +6,13 @@ O formato segue [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/) e o 
 ## [Unreleased]
 
 ### Added
+- **Fase 2 — GitHub e qualidade (`0.1.0-alpha.2`):**
+  - Pipeline de CI em `.github/workflows/ci.yml` com jobs `Quality & Build` (Prettier, ESLint, TypeScript, Vitest e Next.js build), `Dependency Security` (`npm audit --audit-level=high`) e notificação opcional `Notify Main CI` na `main`.
+  - Configuração do Dependabot (`.github/dependabot.yml`) para monitoramento semanal agrupado de pacotes `npm` e `github-actions`.
+  - Templates de governança do GitHub em `.github/ISSUE_TEMPLATE/` (`feature.yml`, `bug.yml`, `chore.yml`, `config.yml`) e `.github/pull_request_template.md`.
+  - Instalação sob demanda de `zod` e `vitest` (`vitest.config.mts`) e migração da validação de ambiente (`src/lib/env.ts`) para schemas `Zod`.
+  - Suíte inicial de 15 testes unitários em `tests/unit/` (`env.test.ts`, `errors.test.ts`, `health-route.test.ts`, `notify-ntfy.test.ts`).
+  - Documentação técnica: `docs/DEVELOPMENT_GUIDE.md` e `docs/TESTING.md`.
 - **Fase 1 — Fundação do projeto (`0.1.0-alpha.1`):**
   - Inicialização do repositório Git na branch `main` e vinculação ao remoto privado `JosueTrajano21/soc-academy`.
   - Configuração base de Next.js 16 (App Router), React 19, TypeScript em modo `strict`, Tailwind CSS v4, ESLint e Prettier.

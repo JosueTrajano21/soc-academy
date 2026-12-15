@@ -1,0 +1,35 @@
+name: Manutenção / Engenharia / Documentação
+description: Registrar tarefa técnica de infraestrutura, CI/CD, segurança, refatoração ou documentação.
+title: "[CHORE] "
+labels: ["type:chore"]
+body:
+  - type: textarea
+    id: scope
+    attributes:
+      label: Escopo técnico
+      description: Descreva o que será configurado, atualizado ou documentado.
+    validations:
+      required: true
+
+  - type: dropdown
+    id: category
+    attributes:
+      label: Classificação (DMP Seção 19)
+      options:
+        - "Melhoria técnica"
+        - "Mudança arquitetural"
+        - "Mudança de banco / migration"
+        - "Segurança / dependências"
+        - "Documentação"
+    validations:
+      required: true
+
+  - type: textarea
+    id: acceptance
+    attributes:
+      label: Critérios de aceite
+      value: |
+        - [ ] Validações (lint, typecheck, testes e build) passando
+        - [ ] Documentação atualizada
+    validations:
+      required: true

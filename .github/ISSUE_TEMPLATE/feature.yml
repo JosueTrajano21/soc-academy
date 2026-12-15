@@ -1,0 +1,53 @@
+name: Nova Funcionalidade
+description: Propor ou registrar uma funcionalidade prevista no Documento Mestre da SOC Academy.
+title: "[FEAT] "
+labels: ["type:feature"]
+body:
+  - type: textarea
+    id: context
+    attributes:
+      label: Contexto e objetivo
+      description: Qual problema esta funcionalidade resolve e qual valor agrega à jornada de estudos?
+    validations:
+      required: true
+
+  - type: input
+    id: requirement
+    attributes:
+      label: Referência no Documento Mestre / Fase
+      placeholder: "Ex.: Seção 3.2 (Roadmaps) — Fase 5"
+    validations:
+      required: true
+
+  - type: dropdown
+    id: priority
+    attributes:
+      label: Prioridade
+      options:
+        - "P0 — Fundação"
+        - "P1 — Núcleo"
+        - "P2 — Aprendizagem"
+        - "P3 — Consolidação"
+    validations:
+      required: true
+
+  - type: textarea
+    id: acceptance
+    attributes:
+      label: Critérios de aceite
+      description: Liste condições objetivas e verificáveis para considerar a entrega concluída.
+      value: |
+        - [ ] Critério 1
+        - [ ] Critério 2
+        - [ ] Testes automatizados executados e passando
+        - [ ] Documentação atualizada
+    validations:
+      required: true
+
+  - type: textarea
+    id: dependencies
+    attributes:
+      label: Dependências e impactos (banco, RLS, segurança)
+      placeholder: "Ex.: depende da migration de roadmaps e políticas RLS."
+    validations:
+      required: false
