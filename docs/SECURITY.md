@@ -1,7 +1,7 @@
 # Segurança da Aplicação — SOC Academy
 
-**Versão:** 1.1 (Fase 5 — `v0.2.0` + Requisitos de Exposição Pública em HTTPS da ADR 0005)  
-**Referência:** `SOC_Academy_Documento_Mestre_v1.0.pdf` (Seções 5.1 e 14) e `docs/ADR/0005-public-https-private-access-hosting.md`
+**Versão:** 1.2 (Fase 6 — `v0.3.0`)  
+**Referência:** `SOC_Academy_Documento_Mestre_v1.0.pdf` (Seções 5.1 e 14), `docs/ADR/0005-public-https-private-access-hosting.md` e `docs/ADR/0006-educational-content-pilot-and-library.md`
 
 ---
 
@@ -21,7 +21,8 @@ A SOC Academy é de uso estritamente individual e aplica **defesa em profundidad
    - Mensagens de erro em login e recuperação de senha são uniformes para evitar enumeração de contas ou vazamento de detalhes internos.
 3. **Camada de Banco de Dados (PostgreSQL / Supabase):**
    - `private.authorized_accounts` + trigger `private.handle_new_user()` em `auth.users` bloqueiam na transação do banco qualquer tentativa de cadastro por e-mail não autorizado.
-   - `REVOKE ALL` de `anon` + Row Level Security (`ENABLE ROW LEVEL SECURITY`) com políticas explícitas `TO authenticated` usando `(select auth.uid()) = id` / `user_id` em todas as tabelas expostas em `public` (`profiles`, `roadmaps`, `modules`, `topics`, `topic_dependencies` e `topic_progress`).
+   - `REVOKE ALL` de `anon` + Row Level Security (`ENABLE ROW LEVEL SECURITY`) com políticas explícitas `TO authenticated` usando `(select auth.uid()) = id` / `user_id` em todas as 9 tabelas expostas em `public` (`profiles`, `roadmaps`, `modules`, `topics`, `topic_dependencies`, `topic_progress`, `topic_contents`, `resources` e `topic_resources`).
+   - Proteção contra XSS em conteúdos educacionais e recursos: renderização Markdown via `react-markdown` sem `dangerouslySetInnerHTML`, sanitização de links (`http://`, `https://`, `#`, `/`) e constraint PostgreSQL `url ~ '^https?://'` em `public.resources`.
 
 ---
 

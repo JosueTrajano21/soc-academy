@@ -1,6 +1,6 @@
 # Modelagem e Governança de Banco de Dados — SOC Academy
 
-**Versão:** 2.0 (Fase 5 — Motor de Roadmaps `v0.2.0`)  
+**Versão:** 3.0 (Fase 6 — Conteúdo Educacional e Biblioteca `v0.3.0`)  
 **Engine:** PostgreSQL 17 (Supabase dedicado `soc-academy`, região `sa-east-1` — São Paulo)
 
 ---
@@ -36,6 +36,14 @@
 | **`public.topic_dependencies`** | `id`, `user_id`, `roadmap_id`, `topic_id`, `prerequisite_topic_id`, `created_at` | `no_self_loop`, `unique (topic_id, prerequisite_topic_id)`, trigger `validate_topic_dependency()` com CTE recursivo anti-ciclo (`SQLSTATE 23514`) | `SELECT`, `INSERT`, `DELETE` (`(select auth.uid()) = user_id`) |
 | **`public.topic_progress`** | `id`, `user_id`, `topic_id`, `status` (`locked \| available \| in_progress \| awaiting_assessment \| completed`), `theory_completed`, `activity_completed`, `assessment_passed`, `manual_unlock`, `manual_unlock_reason`, `manual_unlocked_by`, `manual_unlocked_at`, `manual_unlock_audit (jsonb)`, `started_at`, `completed_at` | `ON DELETE RESTRICT`, `unique (user_id, topic_id)`, constraint `topic_progress_manual_unlock_audit_chk` exigindo justificativa >= 10 chars + ator + data, `set_updated_at` | `SELECT`, `INSERT`, `UPDATE` (`(select auth.uid()) = user_id`; sem `DELETE`) |
 
+### 2.4. Schema `public` — Conteúdo Educacional e Biblioteca (Fase 6)
+
+| Tabela | Colunas-Chave e Regras | Integridade e Triggers | Políticas RLS (`authenticated`) |
+| :--- | :--- | :--- | :--- |
+| **`public.topic_contents`** | `id`, `user_id`, `topic_id`, `status` (`draft \| published \| archived`), `version`, `summary`, `body_markdown`, `learning_objectives (jsonb)`, `key_takeaways (jsonb)`, `estimated_read_minutes`, `editorial_notes`, `published_at`, `archived_at` | `ON DELETE RESTRICT`, índice único parcial `topic_contents_one_active_per_topic_idx` (`archived_at IS NULL`), constraints exigindo `published_at` e `body_markdown >= 100` chars para `published`, trigger `validate_topic_content_owner()`, `set_updated_at` | `SELECT`, `INSERT`, `UPDATE` (`(select auth.uid()) = user_id`; sem `DELETE`) |
+| **`public.resources`** | `id`, `user_id`, `title`, `description`, `url` (`^https?://`), `institution`, `source_label`, `category` (7 categorias oficiais), `material_type`, `level`, `language`, `is_official`, `archived_at` | `ON DELETE RESTRICT`, índice único parcial `resources_user_active_url_idx` (`archived_at IS NULL`), validação de esquema HTTP/HTTPS no banco, `set_updated_at` | `SELECT`, `INSERT`, `UPDATE` (`(select auth.uid()) = user_id`; sem `DELETE`) |
+| **`public.topic_resources`** | `id`, `user_id`, `topic_id`, `resource_id`, `relation_role` (`primary_reference \| official_doc \| complementary \| practice_lab`), `sort_order`, `created_at` | `ON DELETE RESTRICT`, `unique (topic_id, resource_id)`, trigger `validate_topic_resource_owner()` | `SELECT`, `INSERT`, `UPDATE`, `DELETE` (`(select auth.uid()) = user_id`) |
+
 ---
 
 ## 3. Carga Inicial Oficial (Seed Idempotente)
@@ -55,12 +63,13 @@ A migration `20261215051143_seed_official_soc_n1_roadmap.sql` provisiona de form
 | `20261215050950` | `supabase/migrations/20261215050950_create_roadmaps_and_modules.sql` | Tabelas `public.roadmaps` e `public.modules`, índices parciais, unicidade de roadmap principal e RLS. | `0` alertas de segurança / `0` FKs sem índice |
 | `20261215051028` | `supabase/migrations/20261215051028_create_topics_dependencies_and_progress.sql` | Tabelas `public.topics`, `public.topic_dependencies` (trigger CTE anti-ciclo) e `public.topic_progress` (auditoria de liberação manual), índices e RLS. | `0` alertas de segurança / `0` FKs sem índice |
 | `20261215051143` | `supabase/migrations/20261215051143_seed_official_soc_n1_roadmap.sql` | Carga oficial dos 3 roadmaps (1 ativo com 9 módulos, 39 tópicos e 73 arestas DAG + 2 planejados). | Validado sem ciclos |
+| `20261215060215` | `supabase/migrations/20261215060215_create_topic_contents_and_library_tables.sql` | Tabelas `public.topic_contents`, `public.resources` e `public.topic_resources`, constraints de publicação/URL, triggers de propriedade, índices e RLS. | `0` alertas de segurança / `0` FKs sem índice |
+| `20261215060439` | `supabase/migrations/20261215060439_seed_pilot_topic_1_1_and_library_resources.sql` | Publicação idempotente do tópico piloto `1.1` (v1) + 25 recursos oficiais verificados (HTTP 200) nas 7 categorias e 35 vínculos N:N (`12` no piloto `1.1`). | Invariantes e RLS validados |
 
 ---
 
 ## 5. Entidades Planejadas para Fases Futuras (Ainda Não Criadas)
 
-- **Fase 6 (Conteúdo e Biblioteca):** `topic_contents`, `resources`, `topic_resources`.
 - **Fase 7 (Atividades e Avaliações):** `activities`, `activity_submissions`, `assessments`, `questions`, `question_options`, `assessment_attempts`, `attempt_answers` + bucket privado no Storage.
 - **Fase 8 (Diário):** `study_sessions`.
 

@@ -2,7 +2,7 @@
 
 Plataforma web privada, de uso individual, destinada à organização, execução e acompanhamento de uma jornada estruturada de formação em cibersegurança defensiva e operações de SOC (Security Operations Center).
 
-> **Estado atual:** Fase 5 — Motor de Roadmaps (`v0.2.0`). Banco relacional com 5 entidades do roadmap sob RLS, motor DAG anti-ciclo, Roadmap Principal oficial com 9 módulos e 39 tópicos, Visualização Guiada, Visualização Gráfica (React Flow), CRUD com arquivamento lógico, `/trilhas` e Dashboard integrado aos dados reais do roadmap. Conteúdos teóricos e biblioteca entram na Fase 6.
+> **Estado atual:** Fase 6 — Conteúdo Educacional e Biblioteca (`v0.3.0`). Motor editorial versionado (`draft`/`published`/`archived`), tópico piloto completo `1.1` (User/Kernel Mode, processos, memória, permissões, Event ID 4688, cenário SOC N1 e comandos seguros), renderizador Markdown anti-XSS com índice lateral, Biblioteca curada (`/biblioteca`) com 25 recursos oficiais verificados em 7 categorias e vínculos N:N, `/cursos`, `/estudos/[slug]` e integração ao Roadmap e Dashboard. Atividades, laboratórios e avaliações entram na Fase 7.
 
 ## Pré-requisitos
 
@@ -87,3 +87,4 @@ A branch `main` é protegida no GitHub pelo Ruleset ativo **`Protect main`** (`I
 - [docs/ADR/0003-design-system-and-official-ui.md](./docs/ADR/0003-design-system-and-official-ui.md) — Design System, tokens semânticos e arquitetura da interface oficial.
 - [docs/ADR/0004-roadmap-engine-and-dag.md](./docs/ADR/0004-roadmap-engine-and-dag.md) — Motor de roadmaps, DAG anti-ciclo, fonte única de verdade e arquivamento lógico.
 - [docs/ADR/0005-public-https-private-access-hosting.md](./docs/ADR/0005-public-https-private-access-hosting.md) — Requisito permanente de disponibilização pública em HTTPS com acesso privado e custo inicial zero (Vercel Hobby + Supabase Free).
+- [docs/ADR/0006-educational-content-pilot-and-library.md](./docs/ADR/0006-educational-content-pilot-and-library.md) — Conteúdo educacional versionado, estratégia de tópico piloto (`1.1`), Markdown seguro anti-XSS e Biblioteca de Recursos.
