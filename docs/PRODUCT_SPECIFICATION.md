@@ -1,7 +1,7 @@
 # Especificação do Produto — SOC Academy
 
 **Referência normativa:** `SOC_Academy_Documento_Mestre_v1.0.pdf` (DMP v1.0)  
-**Estado de implementação:** Fase 1 (Fundação). Os módulos listados abaixo representam o escopo oficial aprovado do MVP e serão ativados incrementalmente das Fases 3 a 10.
+**Estado de implementação:** Fase 5 concluída (`v0.2.0` — Fundação, CI/CD, Supabase/Auth, Design System/Dashboard e Motor de Roadmaps). Fases 6 a 10 permanecem planejadas em sequência incremental.
 
 ---
 
@@ -41,3 +41,10 @@ A **SOC Academy** é uma plataforma web **privada, de uso individual**, projetad
 
 - **Referência Visual Oficial vinculante:** a interface da SOC Academy deve manter rigorosamente a linguagem visual, a estrutura de layout (sidebar fixa, busca `Ctrl + K` no cabeçalho, indicadores superiores, destaque central ao Roadmap Principal, lateral direita e região inferior) e a paleta Dark Mode (grafite, preto, azul-marinho, azul de destaque e detalhes discretos em verde e amarelo) da imagem de referência aprovada pelo responsável, sem substituir por templates genéricos nem exibir dados fictícios.
 - Responsividade completa priorizando desktop sem prejudicar notebook, tablet e smartphone, com contraste acessível e navegação por teclado.
+
+## 5. Requisito Permanente de Disponibilização Web (HTTPS Público com Acesso Privado)
+
+- **Acesso multiplataforma sem dependência de máquina local:** a SOC Academy deve ser publicada em endereço **HTTPS público** para uso contínuo a partir de qualquer local ou dispositivo (casa, trabalho, faculdade e celular), mantendo sincronização real de dados e progresso em nuvem.
+- **Acesso estritamente privado:** somente a conta única autorizada do responsável pode autenticar-se; cadastros públicos e acesso anônimo permanecem bloqueados em borda, servidor e banco de dados (RLS), sendo vedado substituir a autenticação individual por senha compartilhada.
+- **Infraestrutura preferencial de custo inicial zero:** **Vercel Hobby** (Next.js) + **Supabase Free** (PostgreSQL/Auth/Storage) + **GitHub Actions / integração Git** (deploy automático a partir da `main`), sem administração de VPS e sem contratação de domínio ou plano pago sem autorização explícita.
+- **Alinhamento de fases:** a publicação definitiva com monitoramento, backup e recuperação permanece prevista na **Fase 10** (com possibilidade de deploy inicial controlado sob autorização explícita do responsável). Detalhes normativos e checklist completo estão formalizados em `docs/ADR/0005-public-https-private-access-hosting.md`.

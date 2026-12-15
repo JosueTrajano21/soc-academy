@@ -5,6 +5,10 @@ O formato segue [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/) e o 
 
 ## [Unreleased]
 
+### Changed
+- **Documentação normativa e decisão arquitetural permanente (ADR 0005):** formalizado em `docs/ADR/0005-public-https-private-access-hosting.md`, `docs/PRODUCT_SPECIFICATION.md`, `docs/ARCHITECTURE.md`, `docs/SECURITY.md` e `README.md` o requisito permanente de disponibilização pública em HTTPS com acesso estritamente privado (conta única) e custo inicial zero (Vercel Hobby + Supabase Free + GitHub Actions), mantendo a implantação definitiva na Fase 10 com opção documentada de deploy controlado mediante autorização.
+- **Fase 5 (hotfix pós-inspeção — PR #12):** preservada a atribuição MIT do React Flow com estilização discreta em modo escuro (`src/features/roadmaps/components/graph-roadmap-view.tsx` e `src/app/globals.css`), eliminando aviso de console no navegador.
+
 ## [0.2.0] - 2026-12-15
 
 ### Added

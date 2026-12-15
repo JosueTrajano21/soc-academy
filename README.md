@@ -65,7 +65,7 @@ Consulte `.env.example` para a lista atualizada de chaves. Nunca versione `.env.
 
 - **Testes unitários (Vitest):** configurados em `tests/unit/` e executados automaticamente no CI (`.github/workflows/ci.yml`). Consulte [docs/TESTING.md](./docs/TESTING.md).
 - **Testes de integração/RLS e E2E (Playwright):** previstos para as Fases 3–9.
-- **Deploy (Vercel + Supabase):** será documentado em `docs/DEPLOYMENT.md` e configurado na Fase 10.
+- **Deploy (Vercel Hobby + Supabase Free — Custo Zero):** disponibilização pública em HTTPS com acesso estritamente privado à conta única autorizada e deploy contínuo via `main`, conforme decisão permanente em [docs/ADR/0005-public-https-private-access-hosting.md](./docs/ADR/0005-public-https-private-access-hosting.md) (implantação definitiva prevista na Fase 10 em `docs/DEPLOYMENT.md`).
 
 ## Governança e Proteção da Branch `main`
 
@@ -86,3 +86,4 @@ A branch `main` é protegida no GitHub pelo Ruleset ativo **`Protect main`** (`I
 - [docs/ADR/0002-branch-protection-ruleset.md](./docs/ADR/0002-branch-protection-ruleset.md) — Configuração verificada do Ruleset `Protect main` no GitHub.
 - [docs/ADR/0003-design-system-and-official-ui.md](./docs/ADR/0003-design-system-and-official-ui.md) — Design System, tokens semânticos e arquitetura da interface oficial.
 - [docs/ADR/0004-roadmap-engine-and-dag.md](./docs/ADR/0004-roadmap-engine-and-dag.md) — Motor de roadmaps, DAG anti-ciclo, fonte única de verdade e arquivamento lógico.
+- [docs/ADR/0005-public-https-private-access-hosting.md](./docs/ADR/0005-public-https-private-access-hosting.md) — Requisito permanente de disponibilização pública em HTTPS com acesso privado e custo inicial zero (Vercel Hobby + Supabase Free).
