@@ -98,6 +98,69 @@ export type Database = {
         };
         Relationships: [];
       };
+      resources: {
+        Row: {
+          archived_at: string | null;
+          category: string;
+          created_at: string;
+          description: string;
+          id: string;
+          institution: string;
+          is_official: boolean;
+          language: string;
+          level: string;
+          material_type: string;
+          source_label: string;
+          title: string;
+          updated_at: string;
+          url: string;
+          user_id: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          archived_at?: string | null;
+          category: string;
+          created_at?: string;
+          description?: string;
+          id?: string;
+          institution?: string;
+          is_official?: boolean;
+          language?: string;
+          level?: string;
+          material_type: string;
+          source_label?: string;
+          title: string;
+          updated_at?: string;
+          url: string;
+          user_id: string;
+        };
+        Update: {
+          archived_at?: string | null;
+          category?: string;
+          created_at?: string;
+          description?: string;
+          id?: string;
+          institution?: string;
+          is_official?: boolean;
+          language?: string;
+          level?: string;
+          material_type?: string;
+          source_label?: string;
+          title?: string;
+          updated_at?: string;
+          url?: string;
+          user_id?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "resources_user_id_fkey";
+            columns: ["user_id"];
+            isOneToOne: false;
+            referencedRelation: "profiles";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
       roadmaps: {
         Row: {
           archived_at: string | null;
@@ -142,6 +205,76 @@ export type Database = {
         Relationships: [
           {
             foreignKeyName: "roadmaps_user_id_fkey";
+            columns: ["user_id"];
+            isOneToOne: false;
+            referencedRelation: "profiles";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
+      topic_contents: {
+        Row: {
+          archived_at: string | null;
+          body_markdown: string;
+          created_at: string;
+          editorial_notes: string;
+          estimated_read_minutes: number | null;
+          id: string;
+          key_takeaways: NonNullable<Json>;
+          learning_objectives: NonNullable<Json>;
+          published_at: string | null;
+          status: string;
+          summary: string;
+          topic_id: string;
+          updated_at: string;
+          user_id: string;
+          version: number;
+        };
+        ComputedFields: never;
+        Insert: {
+          archived_at?: string | null;
+          body_markdown?: string;
+          created_at?: string;
+          editorial_notes?: string;
+          estimated_read_minutes?: number | null;
+          id?: string;
+          key_takeaways?: NonNullable<Json>;
+          learning_objectives?: NonNullable<Json>;
+          published_at?: string | null;
+          status?: string;
+          summary?: string;
+          topic_id: string;
+          updated_at?: string;
+          user_id: string;
+          version?: number;
+        };
+        Update: {
+          archived_at?: string | null;
+          body_markdown?: string;
+          created_at?: string;
+          editorial_notes?: string;
+          estimated_read_minutes?: number | null;
+          id?: string;
+          key_takeaways?: NonNullable<Json>;
+          learning_objectives?: NonNullable<Json>;
+          published_at?: string | null;
+          status?: string;
+          summary?: string;
+          topic_id?: string;
+          updated_at?: string;
+          user_id?: string;
+          version?: number;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "topic_contents_topic_id_fkey";
+            columns: ["topic_id"];
+            isOneToOne: false;
+            referencedRelation: "topics";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "topic_contents_user_id_fkey";
             columns: ["user_id"];
             isOneToOne: false;
             referencedRelation: "profiles";
@@ -288,6 +421,59 @@ export type Database = {
           },
           {
             foreignKeyName: "topic_progress_user_id_fkey";
+            columns: ["user_id"];
+            isOneToOne: false;
+            referencedRelation: "profiles";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
+      topic_resources: {
+        Row: {
+          created_at: string;
+          id: string;
+          relation_role: string;
+          resource_id: string;
+          sort_order: number;
+          topic_id: string;
+          user_id: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          created_at?: string;
+          id?: string;
+          relation_role?: string;
+          resource_id: string;
+          sort_order?: number;
+          topic_id: string;
+          user_id: string;
+        };
+        Update: {
+          created_at?: string;
+          id?: string;
+          relation_role?: string;
+          resource_id?: string;
+          sort_order?: number;
+          topic_id?: string;
+          user_id?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "topic_resources_resource_id_fkey";
+            columns: ["resource_id"];
+            isOneToOne: false;
+            referencedRelation: "resources";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "topic_resources_topic_id_fkey";
+            columns: ["topic_id"];
+            isOneToOne: false;
+            referencedRelation: "topics";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "topic_resources_user_id_fkey";
             columns: ["user_id"];
             isOneToOne: false;
             referencedRelation: "profiles";

@@ -1,7 +1,7 @@
 # Arquitetura de Software — SOC Academy
 
-**Versão:** 1.5 (Fase 5 — Motor de Roadmaps `v0.2.0` + ADR 0005 de Hospedagem Web)  
-**Referência:** `SOC_Academy_Documento_Mestre_v1.0.pdf`, `docs/DATABASE.md`, `docs/SECURITY.md`, `docs/ADR/0003-design-system-and-official-ui.md`, `docs/ADR/0004-roadmap-engine-and-dag.md` e `docs/ADR/0005-public-https-private-access-hosting.md`
+**Versão:** 1.6 (Fase 6 — Conteúdo Educacional e Biblioteca `v0.3.0`)  
+**Referência:** `SOC_Academy_Documento_Mestre_v1.0.pdf`, `docs/DATABASE.md`, `docs/SECURITY.md`, `docs/ADR/0003-design-system-and-official-ui.md`, `docs/ADR/0004-roadmap-engine-and-dag.md`, `docs/ADR/0005-public-https-private-access-hosting.md` e `docs/ADR/0006-educational-content-pilot-and-library.md`
 
 ---
 
@@ -11,14 +11,14 @@ A SOC Academy adota uma arquitetura de **monólito modular em Next.js 16 (App Ro
 
 ## 2. Separação em Camadas
 
-| Camada | Diretórios | Responsabilidade | Estado Atual (Fase 5 / `v0.2.0`) |
+| Camada | Diretórios | Responsabilidade | Estado Atual (Fase 6 / `v0.3.0`) |
 | :--- | :--- | :--- | :--- |
-| **Interface e Design System** | `src/app/`, `src/components/ui/`, `src/components/layout/`, `src/components/shared/`, `src/styles/` | Tokens Dark/Light, primitivos reutilizáveis, App Shell oficial (Sidebar 9 módulos + Top Bar `Ctrl + K` + Perfil/Logout) e interfaces responsivas. | Dashboard integrado ao Roadmap Principal, `/roadmap` (Guiada + Gráfica React Flow + CRUD), `/trilhas`, `/recursos` e `/configuracoes`. |
-| **Aplicação / Domínio Puro** | `src/features/roadmaps/domain/`, `src/features/dashboard/mappers.ts`, `src/features/auth/`, `src/features/settings/` | Regras puras independentes do React: DAG anti-ciclo, ordenação topológica, máquina de estados dos tópicos, critérios de conclusão, fórmula canônica de progresso e projeção do Dashboard. | Motor de roadmaps completo e testado (`dag.ts`, `progress.ts`, `types.ts`); projeção única para Guiada, Gráfica e Dashboard. |
-| **Validação** | `src/features/*/schemas.ts`, `src/lib/env.ts` | Validação obrigatória de entrada no servidor e variáveis de ambiente com `Zod`. | `env.ts`, `auth/schemas.ts`, `settings/schemas.ts` e `roadmaps/schemas.ts` ativos e testados. |
-| **Dados e Server Actions** | `src/lib/supabase/`, `src/features/roadmaps/repositories/`, `src/features/roadmaps/actions.ts`, `src/types/database.types.ts` | Repositórios tipados e Server Actions autoritativas com recálculo automático de desbloqueios sob RLS. | 6 tabelas em `public` (`profiles`, `roadmaps`, `modules`, `topics`, `topic_dependencies`, `topic_progress`) tipadas e protegidas. |
-| **Autenticação e Segurança** | `src/proxy.ts`, `src/lib/auth/session.ts`, `src/lib/errors.ts`, `next.config.ts` | Sessão SSR por cookies (`getClaims()` + `getUser()`), trava anti-Open Redirect, tratamento seguro de erros e headers HTTP. | Proteção em 3 camadas (borda, servidor e banco) preservada em todas as rotas privadas. |
-| **Qualidade, CI e Operação** | `.github/`, `tests/`, `scripts/notify-ntfy.mjs`, `supabase/migrations/` | Pipeline CI, Dependabot, Vitest (unitário + UI `jsdom` + integração RLS), `ntfy` e migrations versionadas. | CI verde, Ruleset obrigatório, 65 testes unitários/UI + 12 testes RLS passando e `ntfy` validado. |
+| **Interface e Design System** | `src/app/`, `src/components/ui/`, `src/components/layout/`, `src/components/shared/`, `src/styles/` | Tokens Dark/Light, primitivos reutilizáveis, App Shell oficial (Sidebar 9 módulos + Top Bar `Ctrl + K` + Perfil/Logout) e interfaces responsivas. | Dashboard integrado ao Roadmap e conteúdos publicados, `/roadmap` (Guiada + Gráfica React Flow + CRUD), `/estudos/[slug]` (leitura editorial + TOC + editor Markdown), `/cursos`, `/biblioteca`, `/trilhas`, `/recursos` e `/configuracoes`. |
+| **Aplicação / Domínio Puro** | `src/features/roadmaps/domain/`, `src/features/study/domain/`, `src/features/dashboard/mappers.ts`, `src/features/auth/`, `src/features/settings/` | Regras puras independentes do React: DAG anti-ciclo, ordenação topológica, máquina de estados dos tópicos, extração segura de TOC, validação de URL/publicação e projeção do Dashboard. | Motor de roadmaps + motor de conteúdo/publicação e sanitização Markdown testados e sem duplicação de estado. |
+| **Validação** | `src/features/*/schemas.ts`, `src/lib/env.ts` | Validação obrigatória de entrada no servidor e variáveis de ambiente com `Zod`. | `env.ts`, `auth/schemas.ts`, `settings/schemas.ts`, `roadmaps/schemas.ts` e `study/schemas.ts` ativos e testados. |
+| **Dados e Server Actions** | `src/lib/supabase/`, `src/features/*/repositories/`, `src/features/*/actions.ts`, `src/types/database.types.ts` | Repositórios tipados e Server Actions autoritativas sob RLS. | 9 tabelas em `public` (`profiles`, `roadmaps`, `modules`, `topics`, `topic_dependencies`, `topic_progress`, `topic_contents`, `resources`, `topic_resources`) tipadas e protegidas. |
+| **Autenticação e Segurança** | `src/proxy.ts`, `src/lib/auth/session.ts`, `src/lib/errors.ts`, `next.config.ts` | Sessão SSR por cookies (`getClaims()` + `getUser()`), trava anti-Open Redirect, tratamento seguro de erros e headers HTTP. | Proteção em 3 camadas preservada em todas as rotas privadas + Markdown seguro sem HTML bruto/XSS. |
+| **Qualidade, CI e Operação** | `.github/`, `tests/`, `scripts/notify-ntfy.mjs`, `supabase/migrations/` | Pipeline CI, Dependabot, Vitest (unitário + UI `jsdom` + integração RLS), `ntfy` e migrations versionadas. | CI verde, Ruleset obrigatório, 81 testes unitários/UI + 18 testes RLS passando e `ntfy` validado. |
 
 ## 3. Princípios Arquiteturais
 
@@ -30,10 +30,12 @@ A SOC Academy adota uma arquitetura de **monólito modular em Next.js 16 (App Ro
 
 ## 4. Rotas Operacionais Ativas
 
-- `/`: Dashboard oficial integrado aos dados reais do Roadmap Principal (preservando estados vazios honestos para módulos de Fases 6–8).
-- `/roadmap`: Motor de Roadmaps com abas `Visualização Guiada`, `Visualização Gráfica (DAG)` e `Gerenciar Estrutura`.
-- `/trilhas`: Gerenciamento de roadmaps ativos, planejados e arquivados.
-- `/recursos` e `/configuracoes`: Diretório técnico verificado e perfil autenticado em `public.profiles`.
+- `/`: Dashboard oficial integrado aos dados reais do Roadmap Principal e à contagem real de conteúdos publicados (preservando estados vazios honestos para Fases 7–8).
+- `/roadmap`: Motor de Roadmaps com abas `Visualização Guiada`, `Visualização Gráfica (DAG)` e `Gerenciar Estrutura`, com acesso direto às páginas de estudo.
+- `/estudos/[slug]`: Página editorial de leitura por tópico (índice lateral, objetivos, Markdown seguro, resumo, referências da Biblioteca, conclusão teórica integrada ao Roadmap e editor versionado).
+- `/cursos`: Catálogo de conteúdos de estudo diferenciando conteúdos publicados (tópico piloto `1.1`) de tópicos em preparação.
+- `/biblioteca`: Biblioteca de recursos SOC N1 com 7 categorias, pesquisa, filtros por tipo/nível/tópico/fonte oficial, vínculos N:N e painel de gerenciamento.
+- `/trilhas`, `/recursos` e `/configuracoes`: Gestão de trilhas, diretório rápido preservado e perfil autenticado em `public.profiles`.
 - `GET /api/health`: Endpoint de verificação operacional (`Cache-Control: no-store`).
 
 ## 5. Arquitetura de Hospedagem e Implantação Web (Decisão Permanente — ADR 0005)

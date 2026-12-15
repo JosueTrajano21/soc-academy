@@ -42,8 +42,7 @@ export const SIDEBAR_NAV_ITEMS: readonly NavItem[] = [
     href: "/biblioteca",
     icon: "library",
     description: "Materiais técnicos, referências oficiais e links vinculados",
-    availability: "upcoming",
-    targetPhase: "Fase 6",
+    availability: "active",
   },
   {
     id: "cursos",
@@ -51,8 +50,7 @@ export const SIDEBAR_NAV_ITEMS: readonly NavItem[] = [
     href: "/cursos",
     icon: "courses",
     description: "Páginas de estudo estruturadas por tópico e módulo",
-    availability: "upcoming",
-    targetPhase: "Fase 6",
+    availability: "active",
   },
   {
     id: "trilhas",

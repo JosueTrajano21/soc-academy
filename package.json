@@ -1,6 +1,6 @@
 {
   "name": "soc-academy",
-  "version": "0.2.0",
+  "version": "0.3.0",
   "private": true,
   "description": "Plataforma pessoal de aprendizagem em cibersegurança com roadmaps, conteúdos, laboratórios, avaliações e progresso.",
   "engines": {
@@ -30,6 +30,8 @@
     "next": "^16.0.0",
     "react": "^19.0.0",
     "react-dom": "^19.0.0",
+    "react-markdown": "^10.1.0",
+    "remark-gfm": "^4.0.1",
     "tailwind-merge": "^3.7.3",
     "zod": "^4.6.7"
   },

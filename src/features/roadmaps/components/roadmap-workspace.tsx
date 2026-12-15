@@ -21,13 +21,16 @@ interface RoadmapWorkspaceProps {
   viewModel: RoadmapViewModel;
   initialTopicSlug?: string;
   initialView?: WorkspaceMode;
+  publishedTopicIds?: readonly string[];
 }
 
 export function RoadmapWorkspace({
   viewModel,
   initialTopicSlug,
   initialView = "guided",
+  publishedTopicIds = [],
 }: RoadmapWorkspaceProps) {
+  const publishedSet = new Set(publishedTopicIds);
   const router = useRouter();
   const [mode, setMode] = useState<WorkspaceMode>(initialView);
 
@@ -263,6 +266,7 @@ export function RoadmapWorkspace({
                 viewModel={viewModel}
                 selectedTopicId={resolvedSelectedTopic?.topic.id ?? null}
                 onSelectTopic={setSelectedTopicId}
+                publishedTopicIds={publishedTopicIds}
               />
             ) : (
               <GraphRoadmapView
@@ -281,7 +285,9 @@ export function RoadmapWorkspace({
               <TopicDetailPanel
                 key={resolvedSelectedTopic.topic.id}
                 roadmapId={viewModel.roadmap.id}
+                roadmapSlug={viewModel.roadmap.slug}
                 topicVm={resolvedSelectedTopic}
+                hasPublishedContent={publishedSet.has(resolvedSelectedTopic.topic.id)}
                 onSelectTopic={setSelectedTopicId}
                 onMutated={handleMutated}
               />

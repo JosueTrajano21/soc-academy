@@ -67,6 +67,8 @@ function revalidateRoadmapRoutes() {
   revalidatePath("/");
   revalidatePath("/roadmap");
   revalidatePath("/trilhas");
+  revalidatePath("/cursos");
+  revalidatePath("/estudos", "layout");
 }
 
 async function getAuthenticatedContext(): Promise<

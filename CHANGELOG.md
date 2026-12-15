@@ -5,6 +5,18 @@ O formato segue [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/) e o 
 
 ## [Unreleased]
 
+## [0.3.0] - 2026-12-15
+
+### Added
+- **Fase 6 — Conteúdo Educacional e Biblioteca (`0.3.0`):**
+  - Migrations versionadas no Supabase para `public.topic_contents`, `public.resources` e `public.topic_resources` (`20261215060215_create_topic_contents_and_library_tables.sql` e `20261215060439_seed_pilot_topic_1_1_and_library_resources.sql`) com ciclo de publicação explícito (`draft`/`published`/`archived`), versionamento preservando histórico de progresso, validação de URL HTTP/HTTPS no banco, triggers de propriedade e RLS em 100% das tabelas.
+  - **Tópico Piloto `1.1 — Arquitetura de SO, Processos, Memória e Permissões` (`M01`):** material técnico original completo em PT-BR (12 seções: contexto SOC, diagrama User/Kernel Mode, tabelas de cadeia pai-filho, memória virtual e ataques T1055/T1003.001, `/proc`, tokens Windows e capabilities Linux, Event ID 4688 anotado, cenário plausível de triagem N1, comandos defensivos somente leitura explicados, erros comuns N1, conexões curriculares e referências oficiais). Os demais 38 tópicos permanecem honestamente em estado de preparação aguardando aprovação do piloto.
+  - Experiência de leitura editorial em `/estudos/[slug]` (`TopicStudyWorkspace`, `SafeMarkdownRenderer` com `react-markdown` + `remark-gfm` anti-XSS, índice lateral automático, blocos de código copiáveis, callouts, referências oficiais vinculadas, conclusão teórica integrada diretamente ao motor da Fase 5 sem conclusão automática ao abrir, e editor Markdown versionado separado).
+  - Rota `/cursos` (`CoursesCatalogWorkspace`) destacando o tópico piloto publicado e organizando todos os 9 módulos/39 tópicos com filtros de disponibilidade.
+  - Biblioteca de Recursos em `/biblioteca` (`LibraryWorkspace`) com **25 recursos oficiais verificados (HTTP 200)** distribuídos nas 7 categorias oficiais, 35 vínculos N:N com tópicos (`12` no piloto `1.1`), busca textual, filtros combinados (categoria, tipo, nível, tópico, fontes oficiais) e painel administrativo de cadastro/associação/arquivamento lógico, preservando `/recursos` intacta.
+  - Integração direta entre Roadmap (`/roadmap` → `/estudos/[slug]`) e Dashboard (`Cursos` exibindo contagem real de conteúdos publicados e `Próximos Passos` direcionando tópicos publicados para `/estudos/[slug]`).
+  - Suíte expandida para **81 testes unitários/UI** e **18 testes de integração RLS** + `docs/ADR/0006-educational-content-pilot-and-library.md` e documentação atualizada.
+
 ### Changed
 - **Documentação normativa e decisão arquitetural permanente (ADR 0005):** formalizado em `docs/ADR/0005-public-https-private-access-hosting.md`, `docs/PRODUCT_SPECIFICATION.md`, `docs/ARCHITECTURE.md`, `docs/SECURITY.md` e `README.md` o requisito permanente de disponibilização pública em HTTPS com acesso estritamente privado (conta única) e custo inicial zero (Vercel Hobby + Supabase Free + GitHub Actions), mantendo a implantação definitiva na Fase 10 com opção documentada de deploy controlado mediante autorização.
 - **Fase 5 (hotfix pós-inspeção — PR #12):** preservada a atribuição MIT do React Flow com estilização discreta em modo escuro (`src/features/roadmaps/components/graph-roadmap-view.tsx` e `src/app/globals.css`), eliminando aviso de console no navegador.
