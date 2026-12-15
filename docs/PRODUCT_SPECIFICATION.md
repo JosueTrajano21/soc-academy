@@ -19,7 +19,7 @@ A **SOC Academy** é uma plataforma web **privada, de uso individual**, projetad
 | **Autenticação e Conta** | Acesso privado via Supabase Auth (signups públicos desabilitados), proteção de rotas no servidor e logout seguro. | Fase 3 |
 | **Configurações** | Atualização de perfil, preferências de interface e gestão de conta/dados. | Fase 4 |
 | **Roadmaps** | CRUD, ordenação e arquivamento de trilhas, módulos e tópicos; pré-requisitos com bloqueio automático e proteção anti-ciclo; visualizações **guiada** e **gráfica** sincronizadas. | Fase 5 |
-| **Estudos** | Página por tópico estruturada em 12 blocos educacionais (objetivo, pré-requisitos, teoria, conceitos, cenários, aplicações SOC, ferramentas, comandos, atividade/lab, critérios objetivos, avaliação e referências), com edição interna em Markdown seguro. | Fase 6 |
+| **Estudos** | Página por tópico estruturada em 12 blocos educacionais (objetivo, pré-requisitos, teoria, conceitos, cenários, aplicações SOC, ferramentas, comandos, atividade/lab, critérios objetivos, avaliação e referências), com edição interna em Markdown seguro. **Regra editorial:** validar a qualidade de **1 tópico piloto completo** antes de produzir os demais 38 tópicos do Roadmap Principal. | Fase 6 |
 | **Biblioteca** | Cadastro de documentações, cursos, vídeos, artigos, livros, ferramentas, repositórios e laboratórios externos, com pesquisa, filtros e associação N:N a tópicos. | Fase 6 |
 | **Laboratórios e Atividades** | Roteiros estruturados (objetivo, cenário, pré-requisitos, ferramentas, procedimentos, desafio, critérios) e registro de entregas/evidências privadas no Storage. Sem execução de VMs dentro da plataforma no MVP. | Fase 7 |
 | **Avaliações** | Questões de múltipla escolha e verdadeiro/falso com correção automática no servidor, nota mínima configurável (padrão 70%), histórico imutável de tentativas e explicações pós-envio. | Fase 7 |
@@ -39,6 +39,5 @@ A **SOC Academy** é uma plataforma web **privada, de uso individual**, projetad
 
 ## 4. Diretrizes Visuais e de Experiência
 
-- Identidade **Dark Mode** exclusiva no MVP: fundo grafite e azul-marinho, azul técnico como destaque primário e verde/âmbar discretos para semântica de estado.
-- Proibido: imagem decorativa de hacker como elemento principal, excesso de gradientes/neon, emojis na interface, gamificação fictícia ou indicadores sem lastro em dados reais.
+- **Referência Visual Oficial vinculante:** a interface da SOC Academy deve manter rigorosamente a linguagem visual, a estrutura de layout (sidebar fixa, busca `Ctrl + K` no cabeçalho, indicadores superiores, destaque central ao Roadmap Principal, lateral direita e região inferior) e a paleta Dark Mode (grafite, preto, azul-marinho, azul de destaque e detalhes discretos em verde e amarelo) da imagem de referência aprovada pelo responsável, sem substituir por templates genéricos nem exibir dados fictícios.
 - Responsividade completa priorizando desktop sem prejudicar notebook, tablet e smartphone, com contraste acessível e navegação por teclado.

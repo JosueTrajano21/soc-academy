@@ -29,7 +29,7 @@ function loadEnvFile(filePath) {
 
 function parseArgs(argv) {
   const args = {
-    title: "SOC Academy — Atualização",
+    title: "SOC Academy - Atualizacao",
     message: "",
     file: "",
     priority: "default",
@@ -57,6 +57,19 @@ function parseArgs(argv) {
   return args;
 }
 
+function sanitizeHeaderAscii(value) {
+  return value
+    .normalize("NFD")
+    .replace(/[\u0300-\u036f]/g, "")
+    .replace(/[^\x20-\x7E]/g, "-")
+    .trim();
+}
+
+function maskTopic(topic) {
+  if (topic.length <= 8) return "***";
+  return `[redacted:${topic.length}chars]`;
+}
+
 function validateConfig() {
   const server = (process.env.NTFY_SERVER || "").trim().replace(/\/+$/, "");
   const topic = (process.env.NTFY_TOPIC || "").trim();
@@ -77,8 +90,10 @@ function validateConfig() {
     throw new Error("NTFY_SERVER deve utilizar protocolo http:// ou https://.");
   }
 
-  if (!topic || !/^[a-zA-Z0-9_-]{3,64}$/.test(topic)) {
-    throw new Error("Variável NTFY_TOPIC ausente ou em formato inválido.");
+  if (!topic || !/^[a-zA-Z0-9_-]{16,64}$/.test(topic)) {
+    throw new Error(
+      "Variável NTFY_TOPIC ausente ou fraca (exige 16 a 64 caracteres aleatórios: letras, números, hífen ou sublinhado).",
+    );
   }
 
   return { server, topic, token };
@@ -106,15 +121,28 @@ async function main() {
     throw new Error("Informe o conteúdo da notificação via --message ou --file.");
   }
 
+  if (body.includes(topic) || args.title.includes(topic)) {
+    throw new Error(
+      "Bloqueado por segurança: o corpo ou título da notificação não pode expor o nome do tópico NTFY.",
+    );
+  }
+
+  if (token && (body.includes(token) || args.title.includes(token))) {
+    throw new Error(
+      "Bloqueado por segurança: o corpo ou título da notificação não pode expor o token NTFY.",
+    );
+  }
+
   const endpoint = `${server}/${topic}`;
+  const safeTitle = sanitizeHeaderAscii(args.title) || "SOC Academy - Atualizacao";
   const headers = {
     "Content-Type": "text/plain; charset=utf-8",
-    Title: args.title,
+    Title: safeTitle,
     Priority: args.priority,
   };
 
   if (args.tags) {
-    headers.Tags = args.tags;
+    headers.Tags = sanitizeHeaderAscii(args.tags);
   }
 
   if (token) {
@@ -126,8 +154,9 @@ async function main() {
       JSON.stringify(
         {
           dryRun: true,
-          endpoint,
-          title: args.title,
+          server,
+          topic: maskTopic(topic),
+          title: safeTitle,
           priority: args.priority,
           authenticated: Boolean(token),
           bodyLength: body.length,
@@ -166,7 +195,8 @@ async function main() {
     JSON.stringify({
       ok: true,
       status: response.status,
-      endpoint,
+      server,
+      topic: maskTopic(topic),
       messageId,
     }),
   );

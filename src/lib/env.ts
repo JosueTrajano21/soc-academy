@@ -48,10 +48,10 @@ export function getNtfyEnv(): NtfyEnv {
     );
   }
 
-  if (!topic || !/^[a-zA-Z0-9_-]{3,64}$/.test(topic)) {
+  if (!topic || !/^[a-zA-Z0-9_-]{16,64}$/.test(topic)) {
     throw new AppError(
       "ENV_INVALID",
-      "A variável NTFY_TOPIC deve conter entre 3 e 64 caracteres alfanuméricos, hífen ou sublinhado.",
+      "A variável NTFY_TOPIC deve conter entre 16 e 64 caracteres não previsíveis (alfanuméricos, hífen ou sublinhado).",
       500,
     );
   }

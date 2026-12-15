@@ -40,7 +40,7 @@ Consulte `.env.example` para a lista atualizada de chaves. Nunca versione `.env.
 | `NEXT_PUBLIC_APP_NAME` | Pública | Nome exibido na aplicação (`SOC Academy`). |
 | `NEXT_PUBLIC_APP_URL` | Pública | URL base da aplicação no ambiente atual. |
 | `NTFY_SERVER` | Servidor / CLI | URL do servidor `ntfy` para notificações operacionais. |
-| `NTFY_TOPIC` | Servidor / CLI | Tópico de notificação no `ntfy`. |
+| `NTFY_TOPIC` | Servidor / CLI | Tópico longo, aleatório e não previsível (mín. 16 chars; nunca versionar nem expor em notificações/logs). |
 | `NTFY_TOKEN` | Servidor / CLI *(opcional)* | Bearer token caso o tópico/servidor utilize autenticação. |
 
 ## Scripts Disponíveis

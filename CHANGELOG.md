@@ -15,3 +15,9 @@ O formato segue [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/) e o 
   - Utilitário operacional de notificações via `ntfy` (`scripts/notify-ntfy.mjs`) lendo configuração exclusivamente de variáveis de ambiente.
   - Cabeçalhos básicos de segurança HTTP em `next.config.ts`.
   - Documentação fundacional: `README.md`, `docs/PRODUCT_SPECIFICATION.md`, `docs/ARCHITECTURE.md`, `docs/CURRICULUM_RESEARCH.md` e `docs/ADR/0001-stack-and-architecture.md`.
+
+### Security
+- Endurecimento da integração `ntfy`: substituição de tópico previsível por tópico criptograficamente aleatório (160 bits de entropia) armazenado exclusivamente em `.env.local`, validação mínima de 16 caracteres em `src/lib/env.ts` e `scripts/notify-ntfy.mjs`, mascaramento do tópico nos logs e bloqueio automático contra vazamento do tópico/token no texto das notificações.
+
+### Changed
+- Reforçadas em `docs/PRODUCT_SPECIFICATION.md` e `docs/ADR/0001-stack-and-architecture.md` as diretrizes de validação de 1 tópico piloto antes de escalar conteúdos dos 9 módulos/39 tópicos e de fidelidade rigorosa à imagem de referência visual aprovada.
