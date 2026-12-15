@@ -13,6 +13,8 @@ O formato segue [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/) e o 
   - Instalação sob demanda de `zod` e `vitest` (`vitest.config.mts`) e migração da validação de ambiente (`src/lib/env.ts`) para schemas `Zod`.
   - Suíte inicial de 15 testes unitários em `tests/unit/` (`env.test.ts`, `errors.test.ts`, `health-route.test.ts`, `notify-ntfy.test.ts`).
   - Documentação técnica: `docs/DEVELOPMENT_GUIDE.md` e `docs/TESTING.md`.
+  - Habilitação de Dependabot Vulnerability Alerts, Automated Security Fixes, 14 labels padronizadas e cadastro criptografado de `NTFY_SERVER` e `NTFY_TOPIC` nos GitHub Actions Secrets.
+  - Acoplamento dos status checks obrigatórios (`Quality & Build` e `Dependency Security`) ao Ruleset `Protect main` (`ID 29546561`), documentado em `docs/ADR/0002-branch-protection-ruleset.md`.
 - **Fase 1 — Fundação do projeto (`0.1.0-alpha.1`):**
   - Inicialização do repositório Git na branch `main` e vinculação ao remoto privado `JosueTrajano21/soc-academy`.
   - Configuração base de Next.js 16 (App Router), React 19, TypeScript em modo `strict`, Tailwind CSS v4, ESLint e Prettier.
