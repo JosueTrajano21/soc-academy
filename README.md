@@ -61,6 +61,10 @@ Consulte `.env.example` para a lista atualizada de chaves. Nunca versione `.env.
 - **Testes automatizados (Vitest / integração / Playwright):** serão configurados na Fase 2 e expandidos nas Fases 3–9.
 - **Deploy (Vercel + Supabase):** será documentado em `docs/DEPLOYMENT.md` e configurado na Fase 10.
 
+## Governança e Proteção da Branch `main`
+
+A branch `main` é protegida no GitHub pelo Ruleset ativo **`Protect main`** (`ID 29546561`), com restrição contra deleção, bloqueio de force push e exigência de Pull Request antes do merge (`required_approving_review_count = 0` para mantenedor único). Exigências de status checks de CI serão acopladas ao mesmo Ruleset na Fase 2 após a validação do workflow do GitHub Actions.
+
 ## Documentação Técnica
 
 - [CHANGELOG.md](./CHANGELOG.md) — Histórico de alterações por versão SemVer.
@@ -68,3 +72,4 @@ Consulte `.env.example` para a lista atualizada de chaves. Nunca versione `.env.
 - [docs/ARCHITECTURE.md](./docs/ARCHITECTURE.md) — Arquitetura em camadas, separação de responsabilidades e estado real de implementação.
 - [docs/CURRICULUM_RESEARCH.md](./docs/CURRICULUM_RESEARCH.md) — Pesquisa pedagógica, comparação de plataformas e arquitetura dos roadmaps SOC N1/Júnior.
 - [docs/ADR/0001-stack-and-architecture.md](./docs/ADR/0001-stack-and-architecture.md) — Decisões arquiteturais fundacionais.
+- [docs/ADR/0002-branch-protection-ruleset.md](./docs/ADR/0002-branch-protection-ruleset.md) — Configuração verificada do Ruleset `Protect main` no GitHub.
