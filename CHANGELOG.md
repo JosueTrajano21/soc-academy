@@ -5,6 +5,27 @@ O formato segue [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/) e o 
 
 ## [Unreleased]
 
+## [0.4.0] - 2026-12-15
+
+### Added
+- **Roadmap v2 — Currículo Progressivo (7 Grandes Etapas / 43 Tópicos) e Prontidão de Produção (`0.4.0`):**
+  - Migration incremental e não destrutiva `supabase/migrations/20261215133652_reorganize_roadmap_to_7_stages_43_topics.sql` consolidando o Roadmap Principal (**Formação em Computação, Infraestrutura e Analista de SOC N1**) de 9 módulos / 39 tópicos para **7 Grandes Etapas (`E01`–`E07`) e 43 tópicos ativos (`F1.1`–`AP7.5`)** com **81 dependências DAG acíclicas** e porta de entrada única (`F1.1`):
+    - Adicionados 5 fundamentos essenciais (`F1.1` Hardware/Boot, `F1.2` Binário/Hex/Base64, `F1.3` Software/Pacotes/Aplicações, `F1.4` Virtualização/VMs/Containers e `SG4.2` Criptografia Aplicada/Hashing/PKI).
+    - Agrupados `7.1 + 7.2` em `IR6.5` (com arquivamento lógico de `7.2` e dos módulos consolidados `M05`, `M07`, `M08`).
+    - **Preservação integral (zero perda de dados):** todos os 38 tópicos mantidos preservaram seus UUIDs e slugs originais, mantendo 100% intactos o tópico piloto publicado (`1.1` → `SO2.1`, slug `m01-arquitetura-so-processos-memoria-permissoes`), os 25 recursos oficiais da Biblioteca, os 35 vínculos `topic_resources` (`12` em `SO2.1`), o progresso e as políticas RLS.
+  - Função pura `deriveStageDependencyGraph()` em `src/features/roadmaps/domain/dag.ts` com redução transitiva e cálculo de camadas paralelas para o mapa macro de etapas.
+  - Nova experiência visual progressiva do `/roadmap` consumindo a mesma fonte única de verdade (`RoadmapViewModel`):
+    - **Visualização Guiada (padrão):** espinha dorsal vertical numerada (`1`–`7`), revelação progressiva (apenas a etapa em foco expandida por padrão, com alternância `Expandir todas` / `Focar etapa atual`), progresso por etapa, banner único **"Comece por aqui · Próximo passo recomendado"** e cards de tópicos amplos em grade de 2 colunas.
+    - **Mapa e Dependências (2 níveis):** Nível 1 com Mapa Macro SVG limpo (apenas 7 setas diretas sem cruzamento, destacando paralelismo de `E02` e `E03`) + Nível 2 com grafo React Flow focado na etapa selecionada (`Foco na etapa` com badges clicáveis para pré-requisitos externos e opção `Grafo completo`).
+  - Documentação completa em `docs/ADR/0007-roadmap-v2-progressive-curriculum.md` (incluindo mapeamento integral dos 39 → 43 tópicos) e `docs/DEPLOYMENT.md` (runbook zero-cost Vercel Hobby + Supabase Free conforme ADR 0005).
+  - Suíte expandida para **83 testes unitários/UI** e **18 testes de integração RLS** + smoke test de produção validando rotas privadas (`307 → /login`) e cabeçalhos HTTP de segurança.
+
+### Security
+- Endurecimento dos cabeçalhos HTTP de produção em `next.config.ts`: adicionados `Strict-Transport-Security` (`max-age=63072000; includeSubDomains; preload`) e `Content-Security-Policy` restritiva (`default-src 'self'`, `connect-src 'self' https://*.supabase.co wss://*.supabase.co`, `frame-ancestors 'none'`, `object-src 'none'`, sem `unsafe-eval` em produção).
+
+### Changed
+- Referências dinâmicas ao tópico piloto (`SO2.1`) em `/cursos` (`CoursesCatalogWorkspace`) e `/estudos/[slug]` (`TopicStudyWorkspace`), eliminando referências fixas ao código legado `1.1`, e atualização de cópia no Dashboard para `etapas ativas`.
+
 ## [0.3.0] - 2026-12-15
 
 ### Added

@@ -1,18 +1,19 @@
 # Estratégia de Testes e Qualidade — SOC Academy
 
-**Versão:** 1.3 (Fase 6 — `v0.3.0`)  
+**Versão:** 1.4 (Roadmap v2 & Prontidão de Produção — `v0.4.0`)  
 **Referência:** `SOC_Academy_Documento_Mestre_v1.0.pdf` (Seções 11 e 21)
 
 ---
 
 ## 1. Pirâmide de Testes e Estado Real
 
-| Camada | Ferramenta | Diretório | Estado Atual (Fase 6 / `v0.3.0`) | Escopo |
+| Camada | Ferramenta | Diretório | Estado Atual (`v0.4.0`) | Escopo |
 | :--- | :--- | :--- | :--- | :--- |
 | **Qualidade Estática** | Prettier, ESLint 9, TypeScript (`strict`) | Raiz / `src/` / `tests/` | **Implementado e no CI** | Formatação, regras Next.js 16 / React 19 / TS e verificação estrita de tipos. |
-| **Testes Unitários e UI** | Vitest + Testing Library (`jsdom`) | `tests/unit/` | **81 testes em 18 arquivos (CI)** | Fundação, auth, settings, App Shell, Dashboard integrado, motor DAG anti-ciclo, progresso, visualização Guiada/Gráfica, Markdown seguro/TOC, ciclo de publicação, Biblioteca, filtros e vínculos N:N. |
+| **Testes Unitários e UI** | Vitest + Testing Library (`jsdom`) | `tests/unit/` | **83 testes em 18 arquivos (CI)** | Fundação, auth, settings, App Shell, Dashboard integrado, motor DAG anti-ciclo + redução transitiva macro, progresso, visualização Guiada progressiva + Mapa/Foco React Flow, Markdown seguro/TOC, ciclo de publicação, Biblioteca, filtros e vínculos N:N. |
 | **Segurança de Dependências** | `npm audit` + Dependabot | CI / `.github/dependabot.yml` | **Implementado e no CI** | Detecção de vulnerabilidades `high`/`critical` em dependências e alertas automáticos. |
 | **Testes de Integração e RLS** | Vitest (`vitest.integration.config.mts`) + Supabase | `tests/integration/` | **18 testes em 3 arquivos (live Supabase)** | Bloqueio `anon` em todas as 9 tabelas públicas (`profiles`, 5 tabelas de roadmaps e 3 tabelas de conteúdo/biblioteca) e bloqueio de `auth.signUp()` não autorizado. |
+| **Smoke Test HTTP de Produção** | `next start` + `fetch` | Validação pré-release | **Executado em `v0.4.0`** | Verifica `/api/health` (`200`), `307 → /login` nas 8 rotas privadas e cabeçalhos `HSTS` + `CSP` sem `unsafe-eval`. |
 | **Testes End-to-End (E2E)** | Playwright | `tests/e2e/` | **Planejado (Fase 9)** | Jornada completa ponta a ponta no navegador. |
 
 ## 2. Comandos Disponíveis
