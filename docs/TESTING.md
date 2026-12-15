@@ -11,7 +11,7 @@
 | **Qualidade Estática** | Prettier, ESLint 9, TypeScript (`strict`) | Raiz / `src/` / `tests/` | **Implementado e no CI** | Formatação, regras Next.js/React/TS e verificação estrita de tipos. |
 | **Testes Unitários** | Vitest (`vitest.config.mts`) | `tests/unit/` | **Implementado e no CI** | Validação de ambiente (`Zod`), tratamento seguro de erros, endpoint `/api/health` e guardas de segurança do `notify-ntfy.mjs`. Expandirá para motor de roadmaps, DAG anti-ciclo, critérios de conclusão e correção de avaliações nas Fases 5–8. |
 | **Segurança de Dependências** | `npm audit` + Dependabot | CI / `.github/dependabot.yml` | **Implementado e no CI** | Detecção de vulnerabilidades `high`/`critical` em dependências e alertas automáticos. |
-| **Testes de Integração e RLS** | Vitest + Supabase de testes | `tests/integration/` | **Planejado (Fases 3–8)** | Persistência real no PostgreSQL, relacionamentos, transações e isolamento de políticas RLS (`anon` vs. `authenticated`). |
+| **Testes de Integração e RLS** | Vitest (`vitest.integration.config.mts`) + Supabase | `tests/integration/` | **Implementado (Fase 3)** | Bloqueio de acesso `anon`, proteção RLS em `public.profiles` e bloqueio de cadastro não autorizado no banco. Expandirá nas Fases 5–8. |
 | **Testes End-to-End (E2E)** | Playwright | `tests/e2e/` | **Planejado (Fase 9)** | Jornada completa: login, CRUD de roadmap/módulos/tópicos, pré-requisitos, estudo, biblioteca, atividade, avaliação, diário e dashboard. |
 
 ## 2. Comandos Disponíveis
@@ -22,6 +22,7 @@
 | `npm run lint` | Executa ESLint 9 (Next.js Core Web Vitals + TypeScript + Prettier). |
 | `npm run typecheck` | Executa `tsc --noEmit` em modo estrito (`strict` + `noUncheckedIndexedAccess`). |
 | `npm run test:unit` | Executa toda a suíte unitária em `tests/unit/` com Vitest. |
+| `npm run test:integration` | Executa a suíte de integração/RLS contra o Supabase configurado em `.env.local`. |
 | `npm run test:watch` | Executa Vitest em modo interativo durante o desenvolvimento. |
 | `npm run build` | Compila e valida o bundle de produção Next.js. |
 | `npm audit --audit-level=high` | Verifica vulnerabilidades altas ou críticas nas dependências travadas. |
@@ -43,6 +44,12 @@
    - Bloqueio automático contra vazamento do nome do tópico na mensagem.
    - Bloqueio automático contra vazamento de `NTFY_TOKEN` na mensagem.
    - Rejeição de tópico curto (`< 16` chars) e prioridade inválida.
+5. **`tests/unit/auth-schemas.test.ts` (6 testes):**
+   - Validação Zod de `loginSchema`, `passwordRecoverySchema` e `updatePasswordSchema` (política de senha forte).
+   - Validação de `sanitizeNextPath()` contra Open Redirect (`https://`, `//`, `/\`, CRLF).
+6. **`tests/integration/rls-profiles.test.ts` (4 testes — execução local com Supabase):**
+   - Bloqueio de `SELECT`, `INSERT` e `UPDATE` anônimos em `public.profiles`.
+   - Bloqueio de `auth.signUp()` por e-mail não autorizado via trigger no banco.
 
 ## 4. Critérios de Aprovação (Quality Gate)
 

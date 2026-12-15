@@ -1,7 +1,7 @@
 # Arquitetura de Software — SOC Academy
 
-**Versão:** 1.1 (Fase 2 — GitHub e Qualidade)  
-**Referência:** `SOC_Academy_Documento_Mestre_v1.0.pdf` e `docs/ADR/0001-stack-and-architecture.md`
+**Versão:** 1.2 (Fase 3 — Marco `v0.1.0` Fundação)  
+**Referência:** `SOC_Academy_Documento_Mestre_v1.0.pdf`, `docs/DATABASE.md` e `docs/SECURITY.md`
 
 ---
 
@@ -11,14 +11,14 @@ A SOC Academy adota uma arquitetura de **monólito modular em Next.js 16 (App Ro
 
 ## 2. Separação em Camadas
 
-| Camada | Diretórios | Responsabilidade | Estado Atual (Fase 2) |
+| Camada | Diretórios | Responsabilidade | Estado Atual (Fase 3 / `v0.1.0`) |
 | :--- | :--- | :--- | :--- |
-| **Interface (UI)** | `src/app/`, `src/components/`, `src/styles/` | Server Components por padrão, Client Components restritos à interatividade real e Design System Dark Mode. | Base fundacional (`layout.tsx`, `page.tsx`, `tokens.css`, `globals.css`); Design System oficial na Fase 4. |
-| **Aplicação / Domínio** | `src/features/<domínio>/domain/`, `src/services/` | Regras puras e testáveis (grafo DAG anti-ciclo, estados de tópico, critérios de conclusão, progresso, correção de avaliações). | Estrutura reservada; implementação a partir da Fase 5. |
-| **Validação** | `src/features/<domínio>/schemas/`, `src/lib/env.ts` | Validação obrigatória de entrada no servidor e variáveis de ambiente com `Zod`. | `src/lib/env.ts` migrado para `Zod` e coberto por testes unitários. |
-| **Dados** | `src/features/<domínio>/repositories/`, `src/lib/supabase/`, `src/types/` | Acesso tipado ao PostgreSQL e Storage via `@supabase/ssr`. | Estrutura reservada; implementação na Fase 3. |
-| **Autenticação e Segurança** | `src/proxy.ts`, `src/lib/auth/`, `src/lib/errors.ts`, `next.config.ts` | Sessão SSR por cookies, validação no servidor, tratamento seguro de erros e cabeçalhos HTTP. | `errors.ts` testado e headers HTTP básicos ativos; auth SSR na Fase 3. |
-| **Qualidade, CI e Operação** | `.github/`, `tests/unit/`, `scripts/notify-ntfy.mjs`, `supabase/migrations/` | Pipeline CI (GitHub Actions), Dependabot, Vitest, notificações operacionais via `ntfy` e migrations versionadas. | CI (`ci.yml`), Dependabot, templates GitHub, Vitest (15 testes) e `notify-ntfy.mjs` ativos; migrations na Fase 3. |
+| **Interface (UI)** | `src/app/`, `src/components/`, `src/styles/` | Server Components por padrão, Client Components restritos à interatividade real e Design System Dark Mode. | Telas de autenticação (`/login`, `/auth/update-password`) e área privada `(platform)` ativas; Design System oficial na Fase 4. |
+| **Aplicação / Domínio** | `src/features/<domínio>/`, `src/services/` | Regras puras e testáveis (auth, roadmaps, DAG anti-ciclo, critérios de conclusão, progresso, avaliações). | `src/features/auth/` implementado; motor de roadmaps na Fase 5. |
+| **Validação** | `src/features/<domínio>/schemas.ts`, `src/lib/env.ts` | Validação obrigatória de entrada no servidor e variáveis de ambiente com `Zod`. | `env.ts` (incluindo Supabase) e `features/auth/schemas.ts` implementados e testados. |
+| **Dados** | `src/lib/supabase/`, `src/types/database.types.ts` | Acesso tipado ao PostgreSQL via `@supabase/ssr`. | Clientes browser/server/proxy e tipos gerados de `public.profiles` ativos. |
+| **Autenticação e Segurança** | `src/proxy.ts`, `src/lib/auth/session.ts`, `src/lib/errors.ts`, `next.config.ts` | Sessão SSR por cookies (`getClaims()` + `getUser()`), trava anti-Open Redirect, tratamento seguro de erros e headers HTTP. | Implementação completa da autenticação privada em 3 camadas (borda, servidor e RLS). |
+| **Qualidade, CI e Operação** | `.github/`, `tests/`, `scripts/notify-ntfy.mjs`, `supabase/migrations/` | Pipeline CI, Dependabot, Vitest (unitário + integração RLS), `ntfy` e migrations versionadas. | CI ativo, Ruleset com status checks, 1ª migration aplicada sem alertas de advisors e `ntfy` validado. |
 
 ## 3. Princípios Arquiteturais
 

@@ -2,7 +2,7 @@
 
 Plataforma web privada, de uso individual, destinada à organização, execução e acompanhamento de uma jornada estruturada de formação em cibersegurança defensiva e operações de SOC (Security Operations Center).
 
-> **Estado atual:** Fase 2 — GitHub e qualidade (`0.1.0-alpha.2`). Pipeline de CI, templates de governança, validação Zod e suíte unitária Vitest configurados; módulos de autenticação, design system e domínio serão entregues a partir da Fase 3.
+> **Estado atual:** Fase 3 — Supabase e Autenticação (`v0.1.0` — Fundação concluída). Banco PostgreSQL dedicado, migration inicial com RLS e autenticação SSR implementados e validados; Design System oficial e módulos funcionais começam na Fase 4.
 
 ## Pré-requisitos
 
@@ -39,6 +39,8 @@ Consulte `.env.example` para a lista atualizada de chaves. Nunca versione `.env.
 | :--- | :--- | :--- |
 | `NEXT_PUBLIC_APP_NAME` | Pública | Nome exibido na aplicação (`SOC Academy`). |
 | `NEXT_PUBLIC_APP_URL` | Pública | URL base da aplicação no ambiente atual. |
+| `NEXT_PUBLIC_SUPABASE_URL` | Pública | URL da API do projeto Supabase dedicado `soc-academy`. |
+| `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` | Pública | Publishable Key moderna (`sb_publishable_*`); chaves `sb_secret_*` são rejeitadas. |
 | `NTFY_SERVER` | Servidor / CLI | URL do servidor `ntfy` para notificações operacionais. |
 | `NTFY_TOPIC` | Servidor / CLI | Tópico longo, aleatório e não previsível (mín. 16 chars; nunca versionar nem expor em notificações/logs). |
 | `NTFY_TOKEN` | Servidor / CLI *(opcional)* | Bearer token caso o tópico/servidor utilize autenticação. |
@@ -55,6 +57,7 @@ Consulte `.env.example` para a lista atualizada de chaves. Nunca versione `.env.
 | `npm run format:check` | Verifica conformidade de formatação sem alterar arquivos. |
 | `npm run typecheck` | Executa verificação de tipos TypeScript (`tsc --noEmit`). |
 | `npm run test:unit` | Executa a suíte de testes unitários com Vitest (`tests/unit/`). |
+| `npm run test:integration` | Executa a suíte de testes de integração/RLS contra o Supabase (`tests/integration/`). |
 | `npm run test:watch` | Executa Vitest em modo watch para desenvolvimento local. |
 | `npm run notify -- --title "..." --message "..."` | Envia resumo operacional ao tópico configurado no `ntfy`. |
 
@@ -76,5 +79,8 @@ A branch `main` é protegida no GitHub pelo Ruleset ativo **`Protect main`** (`I
 - [docs/CURRICULUM_RESEARCH.md](./docs/CURRICULUM_RESEARCH.md) — Pesquisa pedagógica, comparação de plataformas e arquitetura dos roadmaps SOC N1/Júnior.
 - [docs/DEVELOPMENT_GUIDE.md](./docs/DEVELOPMENT_GUIDE.md) — Setup local, fluxo de branches/PRs, Conventional Commits, CI e Dependabot.
 - [docs/TESTING.md](./docs/TESTING.md) — Estratégia de testes, comandos e cenários cobertos.
+- [docs/DATABASE.md](./docs/DATABASE.md) — Esquemas, tabela `profiles`, políticas RLS e histórico de migrations.
+- [docs/SECURITY.md](./docs/SECURITY.md) — Autenticação SSR em 3 camadas, trava de conta única e gestão de segredos.
+- [docs/RUNBOOK/key-rotation.md](./docs/RUNBOOK/key-rotation.md) — Procedimento operacional de rotação de chaves e revogação de sessões.
 - [docs/ADR/0001-stack-and-architecture.md](./docs/ADR/0001-stack-and-architecture.md) — Decisões arquiteturais fundacionais.
 - [docs/ADR/0002-branch-protection-ruleset.md](./docs/ADR/0002-branch-protection-ruleset.md) — Configuração verificada do Ruleset `Protect main` no GitHub.
