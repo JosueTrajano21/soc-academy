@@ -206,6 +206,23 @@ describe("DashboardContent (Referência visual oficial + integração real do Ro
     );
   });
 
+  it("reflete contagem real de conteúdos publicados no KPI Cursos e direciona próximos passos para /estudos", () => {
+    const vm = createRoadmapFixture();
+    render(<DashboardContent roadmap={vm} publishedTopicIds={["t2"]} />);
+
+    // Apenas Conquistas e Tempo de Estudo seguem sem dados (2 cards)
+    expect(screen.getAllByText("Ainda não há dados").length).toBe(2);
+    expect(screen.getByText("Disponíveis")).toBeInTheDocument();
+
+    const studyLink = screen.getByRole("link", {
+      name: /Estudar 1.2 — Linux Essencial para Defesa/i,
+    });
+    expect(studyLink).toHaveAttribute(
+      "href",
+      "/estudos/1-2-linux-defesa?roadmap=formacao-soc-n1-blue-team-junior",
+    );
+  });
+
   it("alterna dicas editoriais reais no componente Dicas do Dia", () => {
     render(<DashboardContent roadmap={null} />);
     expect(screen.getByText(/Triagem e Fontes:/i)).toBeInTheDocument();
