@@ -1,7 +1,7 @@
 # Arquitetura de Software — SOC Academy
 
-**Versão:** 1.2 (Fase 3 — Marco `v0.1.0` Fundação)  
-**Referência:** `SOC_Academy_Documento_Mestre_v1.0.pdf`, `docs/DATABASE.md` e `docs/SECURITY.md`
+**Versão:** 1.3 (Fase 4 — Design System e Interface Oficial `v0.1.1`)  
+**Referência:** `SOC_Academy_Documento_Mestre_v1.0.pdf`, `docs/DATABASE.md`, `docs/SECURITY.md` e `docs/ADR/0003-design-system-and-official-ui.md`
 
 ---
 
@@ -11,14 +11,14 @@ A SOC Academy adota uma arquitetura de **monólito modular em Next.js 16 (App Ro
 
 ## 2. Separação em Camadas
 
-| Camada | Diretórios | Responsabilidade | Estado Atual (Fase 3 / `v0.1.0`) |
+| Camada | Diretórios | Responsabilidade | Estado Atual (Fase 4 / `v0.1.1`) |
 | :--- | :--- | :--- | :--- |
-| **Interface (UI)** | `src/app/`, `src/components/`, `src/styles/` | Server Components por padrão, Client Components restritos à interatividade real e Design System Dark Mode. | Telas de autenticação (`/login`, `/auth/update-password`) e área privada `(platform)` ativas; Design System oficial na Fase 4. |
-| **Aplicação / Domínio** | `src/features/<domínio>/`, `src/services/` | Regras puras e testáveis (auth, roadmaps, DAG anti-ciclo, critérios de conclusão, progresso, avaliações). | `src/features/auth/` implementado; motor de roadmaps na Fase 5. |
-| **Validação** | `src/features/<domínio>/schemas.ts`, `src/lib/env.ts` | Validação obrigatória de entrada no servidor e variáveis de ambiente com `Zod`. | `env.ts` (incluindo Supabase) e `features/auth/schemas.ts` implementados e testados. |
-| **Dados** | `src/lib/supabase/`, `src/types/database.types.ts` | Acesso tipado ao PostgreSQL via `@supabase/ssr`. | Clientes browser/server/proxy e tipos gerados de `public.profiles` ativos. |
-| **Autenticação e Segurança** | `src/proxy.ts`, `src/lib/auth/session.ts`, `src/lib/errors.ts`, `next.config.ts` | Sessão SSR por cookies (`getClaims()` + `getUser()`), trava anti-Open Redirect, tratamento seguro de erros e headers HTTP. | Implementação completa da autenticação privada em 3 camadas (borda, servidor e RLS). |
-| **Qualidade, CI e Operação** | `.github/`, `tests/`, `scripts/notify-ntfy.mjs`, `supabase/migrations/` | Pipeline CI, Dependabot, Vitest (unitário + integração RLS), `ntfy` e migrations versionadas. | CI ativo, Ruleset com status checks, 1ª migration aplicada sem alertas de advisors e `ntfy` validado. |
+| **Interface e Design System** | `src/app/`, `src/components/ui/`, `src/components/layout/`, `src/components/shared/`, `src/styles/` | Tokens Dark/Light, primitivos reutilizáveis, App Shell oficial (Sidebar 9 módulos + Top Bar `Ctrl + K` + Perfil/Logout) e composição responsiva do Dashboard oficial. | Design System, App Shell, Dashboard (estados vazios honestos), `/recursos` e `/configuracoes` implementados. |
+| **Aplicação / Domínio** | `src/features/<domínio>/`, `src/services/` | Regras puras e testáveis (auth, settings, roadmaps, DAG anti-ciclo, critérios, progresso, avaliações). | `src/features/auth/`, `src/features/dashboard/` e `src/features/settings/` implementados; motor de roadmaps na Fase 5. |
+| **Validação** | `src/features/<domínio>/schemas.ts`, `src/lib/env.ts` | Validação obrigatória de entrada no servidor e variáveis de ambiente com `Zod`. | `env.ts`, `features/auth/schemas.ts` e `features/settings/schemas.ts` implementados e testados. |
+| **Dados** | `src/lib/supabase/`, `src/types/database.types.ts` | Acesso tipado ao PostgreSQL via `@supabase/ssr`. | Clientes browser/server/proxy e leitura/atualização de `public.profiles` ativos sob RLS. |
+| **Autenticação e Segurança** | `src/proxy.ts`, `src/lib/auth/session.ts`, `src/lib/errors.ts`, `next.config.ts` | Sessão SSR por cookies (`getClaims()` + `getUser()`), trava anti-Open Redirect, tratamento seguro de erros e headers HTTP. | Proteção em 3 camadas (borda, servidor e banco) preservada em todas as novas rotas privadas. |
+| **Qualidade, CI e Operação** | `.github/`, `tests/`, `scripts/notify-ntfy.mjs`, `supabase/migrations/` | Pipeline CI, Dependabot, Vitest (unitário + UI `jsdom` + integração RLS), `ntfy` e migrations versionadas. | CI ativo, Ruleset obrigatório, testes unitários/UI/integração passando e `ntfy` validado. |
 
 ## 3. Princípios Arquiteturais
 

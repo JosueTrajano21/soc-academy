@@ -5,6 +5,17 @@ O formato segue [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/) e o 
 
 ## [Unreleased]
 
+## [0.1.1] - 2026-12-15
+
+### Added
+- **Fase 4 — Design System e Interface Oficial (`0.1.1`):**
+  - Tokens visuais oficiais Dark/Light (`src/styles/tokens.css`) e primitivos reutilizáveis do Design System em `src/components/ui/` (`Button`, `Card`, `Badge`, `ProgressBar`, `ProgressRing`, `Input`/`FormField`, `Alert`, `EmptyState`, `Skeleton`, `Switch`) + `SocLogo` (`src/components/shared/soc-logo.tsx`).
+  - App Shell oficial (`src/components/layout/`): Sidebar responsiva fiel à imagem aprovada com os 9 destinos (`Início`, `Roadmap`, `Biblioteca`, `Cursos`, `Trilhas`, `Avaliações`, `Diário de Estudos`, `Recursos`, `Configurações`), controle funcional `Modo Escuro` e menu de perfil real com logout; Top Bar com pesquisa rápida `Ctrl + K`, notificações (estado vazio) e acesso rápido.
+  - Dashboard principal (`src/app/(platform)/page.tsx`) reproduzindo a composição oficial sem dados fictícios: Banner (`SOC Academy — Estude. Pratique. Evolua.`), 4 KPIs em estado neutro, `Meu Roadmap`, `Atividades Recentes`, `Dicas do Dia` (editorial estático verificável), `Próximos Passos`, `Seu Progresso Geral`, `Conquistas Recentes`, `Recursos Rápidos` e citação editorial.
+  - Página `/configuracoes` com visualização e atualização real de `display_name` e `role_title` persistidas em `public.profiles` via Server Action + Zod + RLS, sem alteração de schema.
+  - Página `/recursos` com diretórios oficiais verificados (`#documentacao`, `#links-uteis`, `#ferramentas`, `#comunidade`) e páginas de disponibilidade futura para módulos das Fases 5–8.
+  - Suíte expandida para 36 testes unitários e de UI (`@testing-library/react` + `jsdom`) + documentação em `docs/ADR/0003-design-system-and-official-ui.md`.
+
 ## [0.1.0] - 2026-12-15
 
 ### Added

@@ -47,7 +47,15 @@
 5. **`tests/unit/auth-schemas.test.ts` (6 testes):**
    - Validação Zod de `loginSchema`, `passwordRecoverySchema` e `updatePasswordSchema` (política de senha forte).
    - Validação de `sanitizeNextPath()` contra Open Redirect (`https://`, `//`, `/\`, CRLF).
-6. **`tests/integration/rls-profiles.test.ts` (4 testes — execução local com Supabase):**
+6. **`tests/unit/settings-schema.test.ts` (3 testes):**
+   - Validação Zod de `updateProfileSchema` e geração de iniciais em `getUserInitials()`.
+7. **`tests/unit/settings-action.test.ts` (3 testes):**
+   - Validação de campos, bloqueio de sessão expirada e atualização restrita ao `user.id` autenticado com revalidação de layout em `updateProfileAction`.
+8. **`tests/unit/dashboard-ui.test.tsx` (3 testes — `jsdom` + Testing Library):**
+   - Renderização completa do Dashboard oficial, verificação de ausência de dados fictícios (`85%`, `72%`, `62h`, etc.), alternância das dicas editoriais e projeção de estados futuros do `RoadmapPreviewCard`.
+9. **`tests/unit/app-shell-ui.test.tsx` (3 testes — `jsdom` + Testing Library):**
+   - 9 itens de navegação da Sidebar com `aria-current="page"`, pesquisa rápida via atalho `Ctrl + K` + filtro + `Escape`, switch funcional de Modo Escuro, menu de perfil com logout e popover de notificações sem dados inventados.
+10. **`tests/integration/rls-profiles.test.ts` (4 testes — execução local com Supabase):**
    - Bloqueio de `SELECT`, `INSERT` e `UPDATE` anônimos em `public.profiles`.
    - Bloqueio de `auth.signUp()` por e-mail não autorizado via trigger no banco.
 

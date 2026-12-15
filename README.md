@@ -2,7 +2,7 @@
 
 Plataforma web privada, de uso individual, destinada à organização, execução e acompanhamento de uma jornada estruturada de formação em cibersegurança defensiva e operações de SOC (Security Operations Center).
 
-> **Estado atual:** Fase 3 — Supabase e Autenticação (`v0.1.0` — Fundação concluída). Banco PostgreSQL dedicado, migration inicial com RLS e autenticação SSR implementados e validados; Design System oficial e módulos funcionais começam na Fase 4.
+> **Estado atual:** Fase 4 — Design System e Interface Oficial (`v0.1.1`). Design System, App Shell oficial, Dashboard sem dados fictícios, pesquisa `Ctrl + K`, tema funcional e `/configuracoes` com persistência em `public.profiles` implementados e validados. Motor de Roadmaps entra na Fase 5.
 
 ## Pré-requisitos
 
@@ -84,3 +84,4 @@ A branch `main` é protegida no GitHub pelo Ruleset ativo **`Protect main`** (`I
 - [docs/RUNBOOK/key-rotation.md](./docs/RUNBOOK/key-rotation.md) — Procedimento operacional de rotação de chaves e revogação de sessões.
 - [docs/ADR/0001-stack-and-architecture.md](./docs/ADR/0001-stack-and-architecture.md) — Decisões arquiteturais fundacionais.
 - [docs/ADR/0002-branch-protection-ruleset.md](./docs/ADR/0002-branch-protection-ruleset.md) — Configuração verificada do Ruleset `Protect main` no GitHub.
+- [docs/ADR/0003-design-system-and-official-ui.md](./docs/ADR/0003-design-system-and-official-ui.md) — Design System, tokens semânticos e arquitetura da interface oficial.
