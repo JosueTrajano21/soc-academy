@@ -1,26 +1,51 @@
 import type { Metadata } from "next";
-import { GraduationCap } from "lucide-react";
-import { ModulePlaceholder } from "@/components/shared/module-placeholder";
+import Link from "next/link";
+import { ArrowRight, GraduationCap } from "lucide-react";
+import { buttonClasses } from "@/components/ui/button";
+import { Card, CardContent } from "@/components/ui/card";
+import { EmptyState } from "@/components/ui/empty-state";
+import { getPrimaryRoadmapViewModel } from "@/features/roadmaps/repositories/roadmap-repository";
+import { CoursesCatalogWorkspace } from "@/features/study/components/courses-catalog-workspace";
+import { getActiveContentSummaryByTopicId } from "@/features/study/repositories/study-repository";
+import { requireAuthenticatedUser } from "@/lib/auth/session";
 
 export const metadata: Metadata = {
-  title: "Cursos",
+  title: "Cursos e Conteúdos",
 };
 
 export const dynamic = "force-dynamic";
 
-export default function CoursesPage() {
+export default async function CoursesPage() {
+  const { userId } = await requireAuthenticatedUser();
+  const [roadmap, contentByTopicId] = await Promise.all([
+    getPrimaryRoadmapViewModel(userId),
+    getActiveContentSummaryByTopicId(userId),
+  ]);
+
+  if (!roadmap) {
+    return (
+      <Card>
+        <CardContent className="py-12">
+          <EmptyState
+            icon={<GraduationCap aria-hidden="true" className="h-5 w-5" />}
+            title="Nenhum roadmap principal ativo"
+            description="Ative ou crie um roadmap em Trilhas para organizar os conteúdos de estudo."
+            action={
+              <Link
+                href="/trilhas"
+                className={buttonClasses({ variant: "primary", size: "sm" })}
+              >
+                <span>Ir para Trilhas</span>
+                <ArrowRight aria-hidden="true" className="h-3.5 w-3.5" />
+              </Link>
+            }
+          />
+        </CardContent>
+      </Card>
+    );
+  }
+
   return (
-    <ModulePlaceholder
-      title="Cursos e Conteúdos de Estudo"
-      subtitle="Páginas de estudo por tópico estruturadas nos 12 blocos educacionais oficiais, com edição em Markdown seguro."
-      phaseLabel="Fase 6"
-      icon={<GraduationCap aria-hidden="true" className="h-5 w-5" />}
-      plannedCapabilities={[
-        "Estrutura de 12 blocos (objetivo, teoria, conceitos, cenários SOC, comandos e critérios)",
-        "Editor interno em Markdown com preview seguro contra XSS e blocos de código",
-        "Validação qualitativa via 1 tópico piloto completo antes de escalar os 39 tópicos",
-        "Versionamento de conteúdo preservando integralmente o histórico de aprendizagem",
-      ]}
-    />
+    <CoursesCatalogWorkspace roadmap={roadmap} contentByTopicId={contentByTopicId} />
   );
 }

@@ -1,8 +1,10 @@
 "use client";
 
+import Link from "next/link";
 import { useState, useTransition } from "react";
 import {
   ArrowRight,
+  BookOpen,
   CheckCircle2,
   Circle,
   Clock,
@@ -15,7 +17,7 @@ import {
 } from "lucide-react";
 import { Alert } from "@/components/ui/alert";
 import { Badge } from "@/components/ui/badge";
-import { Button } from "@/components/ui/button";
+import { Button, buttonClasses } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import {
   manualUnlockTopicAction,
@@ -31,7 +33,9 @@ import {
 
 interface TopicDetailPanelProps {
   roadmapId: string;
+  roadmapSlug?: string;
   topicVm: TopicViewModel;
+  hasPublishedContent?: boolean;
   onSelectTopic: (topicId: string) => void;
   onClose?: () => void;
   onMutated: () => void;
@@ -39,7 +43,9 @@ interface TopicDetailPanelProps {
 
 export function TopicDetailPanel({
   roadmapId,
+  roadmapSlug,
   topicVm,
+  hasPublishedContent = false,
   onSelectTopic,
   onClose,
   onMutated,
@@ -152,6 +158,38 @@ export function TopicDetailPanel({
 
       <CardContent className="space-y-5 pt-4">
         {feedback ? <Alert variant={feedback.variant}>{feedback.text}</Alert> : null}
+
+        {/* Acesso direto à página de estudo do tópico (Fase 6) */}
+        <div className="rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-surface-elevated)] p-3">
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <div className="space-y-0.5">
+              <p className="text-xs font-semibold text-[var(--text-primary)]">
+                {hasPublishedContent
+                  ? "Material de estudo publicado"
+                  : "Conteúdo editorial em preparação"}
+              </p>
+              <p className="text-[11px] text-[var(--text-muted)]">
+                {hasPublishedContent
+                  ? "Acesse a leitura completa, comandos e referências oficiais."
+                  : "Este tópico ainda não possui conteúdo publicado."}
+              </p>
+            </div>
+            <Link
+              href={
+                roadmapSlug
+                  ? `/estudos/${encodeURIComponent(topic.slug)}?roadmap=${encodeURIComponent(roadmapSlug)}`
+                  : `/estudos/${encodeURIComponent(topic.slug)}`
+              }
+              className={buttonClasses({
+                variant: hasPublishedContent ? "primary" : "secondary",
+                size: "sm",
+              })}
+            >
+              <BookOpen aria-hidden="true" className="h-3.5 w-3.5" />
+              <span>{hasPublishedContent ? "Estudar tópico" : "Abrir página"}</span>
+            </Link>
+          </div>
+        </div>
 
         {topic.objective ? (
           <section className="space-y-1.5">
@@ -382,8 +420,8 @@ export function TopicDetailPanel({
               </div>
 
               <p className="text-[11px] text-[var(--text-muted)]">
-                O conteúdo teórico detalhado e os materiais da biblioteca serão
-                integrados na Fase 6; laboratórios e avaliações na Fase 7.
+                Laboratórios práticos e avaliações obrigatórias serão integrados na Fase
+                7.
               </p>
             </div>
           )}

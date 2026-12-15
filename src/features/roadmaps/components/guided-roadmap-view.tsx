@@ -20,6 +20,7 @@ interface GuidedRoadmapViewProps {
   viewModel: RoadmapViewModel;
   selectedTopicId: string | null;
   onSelectTopic: (topicId: string) => void;
+  publishedTopicIds?: readonly string[];
 }
 
 type StatusFilter = "all" | TopicStatus;
@@ -37,7 +38,9 @@ export function GuidedRoadmapView({
   viewModel,
   selectedTopicId,
   onSelectTopic,
+  publishedTopicIds = [],
 }: GuidedRoadmapViewProps) {
+  const publishedSet = useMemo(() => new Set(publishedTopicIds), [publishedTopicIds]);
   const [statusFilter, setStatusFilter] = useState<StatusFilter>("all");
   const [searchQuery, setSearchQuery] = useState("");
   const [collapsedModuleIds, setCollapsedModuleIds] = useState<Set<string>>(
@@ -299,6 +302,9 @@ export function GuidedRoadmapView({
                             </div>
 
                             <div className="flex shrink-0 items-center gap-2 pl-4 sm:pl-0">
+                              {publishedSet.has(topicVm.topic.id) ? (
+                                <Badge variant="accent">Conteúdo</Badge>
+                              ) : null}
                               <TopicStatusBadge status={topicVm.status} compact />
                             </div>
                           </button>

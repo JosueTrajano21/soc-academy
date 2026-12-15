@@ -13,10 +13,14 @@ import type { RoadmapViewModel } from "@/features/roadmaps/domain/types";
 
 interface DashboardContentProps {
   roadmap: RoadmapViewModel | null;
+  publishedTopicIds?: readonly string[];
 }
 
-export function DashboardContent({ roadmap }: DashboardContentProps) {
-  const snapshot = buildDashboardRoadmapSnapshot(roadmap);
+export function DashboardContent({
+  roadmap,
+  publishedTopicIds,
+}: DashboardContentProps) {
+  const snapshot = buildDashboardRoadmapSnapshot(roadmap, publishedTopicIds);
 
   return (
     <div className="grid items-start gap-5 xl:grid-cols-[minmax(0,1fr)_280px]">

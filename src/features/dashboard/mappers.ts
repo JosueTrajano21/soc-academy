@@ -23,12 +23,18 @@ const PREVIEW_LIMIT = 5;
  */
 export function buildDashboardRoadmapSnapshot(
   viewModel: RoadmapViewModel | null,
+  publishedTopicIds?: readonly string[],
 ): DashboardRoadmapSnapshot {
+  const publishedCount =
+    publishedTopicIds !== undefined ? publishedTopicIds.length : null;
+  const publishedSet = new Set(publishedTopicIds ?? []);
+
   if (!viewModel || viewModel.summary.totalTopics === 0) {
     return {
       kpiData: {
         roadmapProgressPercent: null,
-        availableCoursesCount: null,
+        availableCoursesCount:
+          publishedCount !== null && publishedCount > 0 ? publishedCount : null,
         unlockedAchievementsCount: null,
         totalStudyHours: null,
       },
@@ -70,10 +76,14 @@ export function buildDashboardRoadmapSnapshot(
             ? "Avaliação pendente:"
             : "Estudar";
 
+      const hasContent = publishedSet.has(topicVm.topic.id);
+
       return {
         id: topicVm.topic.id,
         label: `${actionPrefix} ${topicVm.topic.code} — ${topicVm.topic.title}`,
-        href: `/roadmap?slug=${encodeURIComponent(roadmap.slug)}&topic=${encodeURIComponent(topicVm.topic.slug)}`,
+        href: hasContent
+          ? `/estudos/${encodeURIComponent(topicVm.topic.slug)}?roadmap=${encodeURIComponent(roadmap.slug)}`
+          : `/roadmap?slug=${encodeURIComponent(roadmap.slug)}&topic=${encodeURIComponent(topicVm.topic.slug)}`,
       };
     },
   );
@@ -86,7 +96,8 @@ export function buildDashboardRoadmapSnapshot(
     kpiData: {
       roadmapProgressPercent: summary.progressPercent,
       roadmapSubtitle: `${summary.completedTopics} de ${summary.totalTopics} tópicos`,
-      availableCoursesCount: null,
+      availableCoursesCount:
+        publishedCount !== null && publishedCount > 0 ? publishedCount : null,
       unlockedAchievementsCount: null,
       totalStudyHours: null,
     },

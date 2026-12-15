@@ -6,6 +6,7 @@ import { Card, CardContent } from "@/components/ui/card";
 import { EmptyState } from "@/components/ui/empty-state";
 import { RoadmapWorkspace } from "@/features/roadmaps/components/roadmap-workspace";
 import { getRoadmapViewModel } from "@/features/roadmaps/repositories/roadmap-repository";
+import { getActiveContentSummaryByTopicId } from "@/features/study/repositories/study-repository";
 import { requireAuthenticatedUser } from "@/lib/auth/session";
 
 export const metadata: Metadata = {
@@ -26,9 +27,12 @@ export default async function RoadmapPage({ searchParams }: RoadmapPageProps) {
   const { userId } = await requireAuthenticatedUser();
   const params = await searchParams;
 
-  const viewModel = await getRoadmapViewModel(userId, {
-    slug: typeof params.slug === "string" ? params.slug : undefined,
-  });
+  const [viewModel, contentSummaryByTopicId] = await Promise.all([
+    getRoadmapViewModel(userId, {
+      slug: typeof params.slug === "string" ? params.slug : undefined,
+    }),
+    getActiveContentSummaryByTopicId(userId),
+  ]);
 
   if (!viewModel) {
     return (
@@ -56,11 +60,16 @@ export default async function RoadmapPage({ searchParams }: RoadmapPageProps) {
   const initialView =
     params.view === "graph" || params.view === "manage" ? params.view : "guided";
 
+  const publishedTopicIds = Object.values(contentSummaryByTopicId)
+    .filter((item) => item.isPublished)
+    .map((item) => item.topic_id);
+
   return (
     <RoadmapWorkspace
       viewModel={viewModel}
       initialTopicSlug={typeof params.topic === "string" ? params.topic : undefined}
       initialView={initialView}
+      publishedTopicIds={publishedTopicIds}
     />
   );
 }
