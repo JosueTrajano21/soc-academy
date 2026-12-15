@@ -2,11 +2,71 @@ export type Json =
   string | number | boolean | null | { [key: string]: Json | undefined } | Json[];
 
 export type Database = {
+  // Allows to automatically instantiate createClient with right options
+  // instead of createClient<Database, { PostgrestVersion: 'XX' }>(URL, KEY)
   __InternalSupabase: {
     PostgrestVersion: "17.1";
   };
   public: {
     Tables: {
+      modules: {
+        Row: {
+          archived_at: string | null;
+          code: string;
+          created_at: string;
+          description: string;
+          id: string;
+          practical_focus: string;
+          roadmap_id: string;
+          sort_order: number;
+          title: string;
+          updated_at: string;
+          user_id: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          archived_at?: string | null;
+          code: string;
+          created_at?: string;
+          description?: string;
+          id?: string;
+          practical_focus?: string;
+          roadmap_id: string;
+          sort_order?: number;
+          title: string;
+          updated_at?: string;
+          user_id: string;
+        };
+        Update: {
+          archived_at?: string | null;
+          code?: string;
+          created_at?: string;
+          description?: string;
+          id?: string;
+          practical_focus?: string;
+          roadmap_id?: string;
+          sort_order?: number;
+          title?: string;
+          updated_at?: string;
+          user_id?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "modules_roadmap_id_fkey";
+            columns: ["roadmap_id"];
+            isOneToOne: false;
+            referencedRelation: "roadmaps";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "modules_user_id_fkey";
+            columns: ["user_id"];
+            isOneToOne: false;
+            referencedRelation: "profiles";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
       profiles: {
         Row: {
           created_at: string;
@@ -37,6 +97,289 @@ export type Database = {
           updated_at?: string;
         };
         Relationships: [];
+      };
+      roadmaps: {
+        Row: {
+          archived_at: string | null;
+          created_at: string;
+          description: string;
+          id: string;
+          is_primary: boolean;
+          slug: string;
+          sort_order: number;
+          status: string;
+          title: string;
+          updated_at: string;
+          user_id: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          archived_at?: string | null;
+          created_at?: string;
+          description?: string;
+          id?: string;
+          is_primary?: boolean;
+          slug: string;
+          sort_order?: number;
+          status?: string;
+          title: string;
+          updated_at?: string;
+          user_id: string;
+        };
+        Update: {
+          archived_at?: string | null;
+          created_at?: string;
+          description?: string;
+          id?: string;
+          is_primary?: boolean;
+          slug?: string;
+          sort_order?: number;
+          status?: string;
+          title?: string;
+          updated_at?: string;
+          user_id?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "roadmaps_user_id_fkey";
+            columns: ["user_id"];
+            isOneToOne: false;
+            referencedRelation: "profiles";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
+      topic_dependencies: {
+        Row: {
+          created_at: string;
+          id: string;
+          prerequisite_topic_id: string;
+          roadmap_id: string;
+          topic_id: string;
+          user_id: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          created_at?: string;
+          id?: string;
+          prerequisite_topic_id: string;
+          roadmap_id: string;
+          topic_id: string;
+          user_id: string;
+        };
+        Update: {
+          created_at?: string;
+          id?: string;
+          prerequisite_topic_id?: string;
+          roadmap_id?: string;
+          topic_id?: string;
+          user_id?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "topic_dependencies_prerequisite_topic_id_fkey";
+            columns: ["prerequisite_topic_id"];
+            isOneToOne: false;
+            referencedRelation: "topics";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "topic_dependencies_roadmap_id_fkey";
+            columns: ["roadmap_id"];
+            isOneToOne: false;
+            referencedRelation: "roadmaps";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "topic_dependencies_topic_id_fkey";
+            columns: ["topic_id"];
+            isOneToOne: false;
+            referencedRelation: "topics";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "topic_dependencies_user_id_fkey";
+            columns: ["user_id"];
+            isOneToOne: false;
+            referencedRelation: "profiles";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
+      topic_progress: {
+        Row: {
+          activity_completed: boolean;
+          activity_completed_at: string | null;
+          assessment_passed: boolean;
+          assessment_passed_at: string | null;
+          completed_at: string | null;
+          created_at: string;
+          id: string;
+          manual_unlock: boolean;
+          manual_unlock_audit: NonNullable<Json>;
+          manual_unlock_reason: string | null;
+          manual_unlocked_at: string | null;
+          manual_unlocked_by: string | null;
+          started_at: string | null;
+          status: string;
+          theory_completed: boolean;
+          theory_completed_at: string | null;
+          topic_id: string;
+          updated_at: string;
+          user_id: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          activity_completed?: boolean;
+          activity_completed_at?: string | null;
+          assessment_passed?: boolean;
+          assessment_passed_at?: string | null;
+          completed_at?: string | null;
+          created_at?: string;
+          id?: string;
+          manual_unlock?: boolean;
+          manual_unlock_audit?: NonNullable<Json>;
+          manual_unlock_reason?: string | null;
+          manual_unlocked_at?: string | null;
+          manual_unlocked_by?: string | null;
+          started_at?: string | null;
+          status?: string;
+          theory_completed?: boolean;
+          theory_completed_at?: string | null;
+          topic_id: string;
+          updated_at?: string;
+          user_id: string;
+        };
+        Update: {
+          activity_completed?: boolean;
+          activity_completed_at?: string | null;
+          assessment_passed?: boolean;
+          assessment_passed_at?: string | null;
+          completed_at?: string | null;
+          created_at?: string;
+          id?: string;
+          manual_unlock?: boolean;
+          manual_unlock_audit?: NonNullable<Json>;
+          manual_unlock_reason?: string | null;
+          manual_unlocked_at?: string | null;
+          manual_unlocked_by?: string | null;
+          started_at?: string | null;
+          status?: string;
+          theory_completed?: boolean;
+          theory_completed_at?: string | null;
+          topic_id?: string;
+          updated_at?: string;
+          user_id?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "topic_progress_manual_unlocked_by_fkey";
+            columns: ["manual_unlocked_by"];
+            isOneToOne: false;
+            referencedRelation: "profiles";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "topic_progress_topic_id_fkey";
+            columns: ["topic_id"];
+            isOneToOne: false;
+            referencedRelation: "topics";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "topic_progress_user_id_fkey";
+            columns: ["user_id"];
+            isOneToOne: false;
+            referencedRelation: "profiles";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
+      topics: {
+        Row: {
+          archived_at: string | null;
+          code: string;
+          created_at: string;
+          description: string;
+          difficulty: string;
+          estimated_minutes: number;
+          id: string;
+          module_id: string;
+          objective: string;
+          require_activity: boolean;
+          require_assessment: boolean;
+          require_theory: boolean;
+          roadmap_id: string;
+          slug: string;
+          sort_order: number;
+          title: string;
+          updated_at: string;
+          user_id: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          archived_at?: string | null;
+          code: string;
+          created_at?: string;
+          description?: string;
+          difficulty?: string;
+          estimated_minutes?: number;
+          id?: string;
+          module_id: string;
+          objective?: string;
+          require_activity?: boolean;
+          require_assessment?: boolean;
+          require_theory?: boolean;
+          roadmap_id: string;
+          slug: string;
+          sort_order?: number;
+          title: string;
+          updated_at?: string;
+          user_id: string;
+        };
+        Update: {
+          archived_at?: string | null;
+          code?: string;
+          created_at?: string;
+          description?: string;
+          difficulty?: string;
+          estimated_minutes?: number;
+          id?: string;
+          module_id?: string;
+          objective?: string;
+          require_activity?: boolean;
+          require_assessment?: boolean;
+          require_theory?: boolean;
+          roadmap_id?: string;
+          slug?: string;
+          sort_order?: number;
+          title?: string;
+          updated_at?: string;
+          user_id?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "topics_module_id_fkey";
+            columns: ["module_id"];
+            isOneToOne: false;
+            referencedRelation: "modules";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "topics_roadmap_id_fkey";
+            columns: ["roadmap_id"];
+            isOneToOne: false;
+            referencedRelation: "roadmaps";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "topics_user_id_fkey";
+            columns: ["user_id"];
+            isOneToOne: false;
+            referencedRelation: "profiles";
+            referencedColumns: ["id"];
+          },
+        ];
       };
     };
     Views: {
@@ -134,3 +477,41 @@ export type TablesUpdate<
       ? U
       : never
     : never;
+
+export type Enums<
+  DefaultSchemaEnumNameOrOptions extends
+    keyof DefaultSchema["Enums"] | { schema: keyof DatabaseWithoutInternals },
+  EnumName extends (DefaultSchemaEnumNameOrOptions extends {
+    schema: keyof DatabaseWithoutInternals;
+  }
+    ? keyof DatabaseWithoutInternals[DefaultSchemaEnumNameOrOptions["schema"]]["Enums"]
+    : never) = never,
+> = DefaultSchemaEnumNameOrOptions extends {
+  schema: keyof DatabaseWithoutInternals;
+}
+  ? DatabaseWithoutInternals[DefaultSchemaEnumNameOrOptions["schema"]]["Enums"][EnumName]
+  : DefaultSchemaEnumNameOrOptions extends keyof DefaultSchema["Enums"]
+    ? DefaultSchema["Enums"][DefaultSchemaEnumNameOrOptions]
+    : never;
+
+export type CompositeTypes<
+  PublicCompositeTypeNameOrOptions extends
+    keyof DefaultSchema["CompositeTypes"] | { schema: keyof DatabaseWithoutInternals },
+  CompositeTypeName extends (PublicCompositeTypeNameOrOptions extends {
+    schema: keyof DatabaseWithoutInternals;
+  }
+    ? keyof DatabaseWithoutInternals[PublicCompositeTypeNameOrOptions["schema"]]["CompositeTypes"]
+    : never) = never,
+> = PublicCompositeTypeNameOrOptions extends {
+  schema: keyof DatabaseWithoutInternals;
+}
+  ? DatabaseWithoutInternals[PublicCompositeTypeNameOrOptions["schema"]]["CompositeTypes"][CompositeTypeName]
+  : PublicCompositeTypeNameOrOptions extends keyof DefaultSchema["CompositeTypes"]
+    ? DefaultSchema["CompositeTypes"][PublicCompositeTypeNameOrOptions]
+    : never;
+
+export const Constants = {
+  public: {
+    Enums: {},
+  },
+} as const;
