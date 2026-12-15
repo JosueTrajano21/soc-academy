@@ -379,3 +379,130 @@ export function validateArchiveModule(
 
   return { allowed: true, blockingDependentIds: [] };
 }
+
+export interface StageMacroEdge {
+  fromModuleId: string;
+  toModuleId: string;
+}
+
+export interface StageDependencyGraph {
+  rawEdges: StageMacroEdge[];
+  macroEdges: StageMacroEdge[];
+  macroPrereqsByModuleId: Map<string, string[]>;
+  layerByModuleId: Map<string, number>;
+  maxLayer: number;
+}
+
+/**
+ * Derives a clean macro stage-level dependency graph from topic-level edges,
+ * applying transitive reduction so the Level 1 Macro Map displays only minimal
+ * direct progression arrows without cross-stage visual clutter.
+ */
+export function deriveStageDependencyGraph(
+  modules: readonly { id: string; sort_order: number }[],
+  topics: readonly { id: string; module_id: string }[],
+  dependencies: readonly DependencyEdge[],
+): StageDependencyGraph {
+  const moduleOrder = new Map(modules.map((m, idx) => [m.id, idx]));
+  const moduleByTopicId = new Map(topics.map((t) => [t.id, t.module_id]));
+
+  const rawEdgeKeys = new Set<string>();
+  const rawEdges: StageMacroEdge[] = [];
+  const adj = new Map<string, Set<string>>();
+
+  for (const mod of modules) {
+    adj.set(mod.id, new Set());
+  }
+
+  for (const dep of dependencies) {
+    const fromMod = moduleByTopicId.get(dep.prerequisite_topic_id);
+    const toMod = moduleByTopicId.get(dep.topic_id);
+    if (!fromMod || !toMod || fromMod === toMod) continue;
+    if (!moduleOrder.has(fromMod) || !moduleOrder.has(toMod)) continue;
+
+    const key = `${fromMod}->${toMod}`;
+    if (!rawEdgeKeys.has(key)) {
+      rawEdgeKeys.add(key);
+      rawEdges.push({ fromModuleId: fromMod, toModuleId: toMod });
+      adj.get(fromMod)!.add(toMod);
+    }
+  }
+
+  // Transitive reduction: keep (u -> v) iff v is not reachable from u via any other path of length >= 2
+  const canReachWithoutDirect = (start: string, target: string): boolean => {
+    const visited = new Set<string>();
+    const queue: string[] = [];
+
+    for (const neighbor of adj.get(start) ?? []) {
+      if (neighbor === target) continue;
+      visited.add(neighbor);
+      queue.push(neighbor);
+    }
+
+    while (queue.length > 0) {
+      const current = queue.shift()!;
+      if (current === target) return true;
+      for (const next of adj.get(current) ?? []) {
+        if (!visited.has(next)) {
+          visited.add(next);
+          queue.push(next);
+        }
+      }
+    }
+
+    return false;
+  };
+
+  const macroEdges = rawEdges
+    .filter((edge) => !canReachWithoutDirect(edge.fromModuleId, edge.toModuleId))
+    .sort((a, b) => {
+      const fromCmp =
+        (moduleOrder.get(a.fromModuleId) ?? 0) - (moduleOrder.get(b.fromModuleId) ?? 0);
+      if (fromCmp !== 0) return fromCmp;
+      return (
+        (moduleOrder.get(a.toModuleId) ?? 0) - (moduleOrder.get(b.toModuleId) ?? 0)
+      );
+    });
+
+  const macroPrereqsByModuleId = new Map<string, string[]>();
+  for (const mod of modules) {
+    macroPrereqsByModuleId.set(mod.id, []);
+  }
+  for (const edge of macroEdges) {
+    macroPrereqsByModuleId.get(edge.toModuleId)!.push(edge.fromModuleId);
+  }
+
+  // Compute topological longest-path layer for clean left-to-right macro layout
+  const layerByModuleId = new Map<string, number>();
+  const visiting = new Set<string>();
+
+  const computeLayer = (moduleId: string): number => {
+    const cached = layerByModuleId.get(moduleId);
+    if (cached !== undefined) return cached;
+    if (visiting.has(moduleId)) return 0;
+
+    visiting.add(moduleId);
+    const prereqs = macroPrereqsByModuleId.get(moduleId) ?? [];
+    let layer = 0;
+    for (const p of prereqs) {
+      layer = Math.max(layer, computeLayer(p) + 1);
+    }
+    visiting.delete(moduleId);
+    layerByModuleId.set(moduleId, layer);
+    return layer;
+  };
+
+  let maxLayer = 0;
+  for (const mod of modules) {
+    const layer = computeLayer(mod.id);
+    if (layer > maxLayer) maxLayer = layer;
+  }
+
+  return {
+    rawEdges,
+    macroEdges,
+    macroPrereqsByModuleId,
+    layerByModuleId,
+    maxLayer,
+  };
+}

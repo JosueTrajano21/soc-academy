@@ -1,7 +1,7 @@
 # Segurança da Aplicação — SOC Academy
 
-**Versão:** 1.2 (Fase 6 — `v0.3.0`)  
-**Referência:** `SOC_Academy_Documento_Mestre_v1.0.pdf` (Seções 5.1 e 14), `docs/ADR/0005-public-https-private-access-hosting.md` e `docs/ADR/0006-educational-content-pilot-and-library.md`
+**Versão:** 1.3 (Roadmap v2 & Prontidão de Produção — `v0.4.0`)  
+**Referência:** `SOC_Academy_Documento_Mestre_v1.0.pdf` (Seções 5.1 e 14), `docs/ADR/0005-public-https-private-access-hosting.md`, `docs/ADR/0006-educational-content-pilot-and-library.md` e `docs/DEPLOYMENT.md`
 
 ---
 
@@ -38,8 +38,8 @@ A SOC Academy é de uso estritamente individual e aplica **defesa em profundidad
 
 ## 3. Cabeçalhos HTTP e Proteção de Cadeia de Suprimentos
 
-- `next.config.ts` desabilita `X-Powered-By` e aplica `X-Content-Type-Options: nosniff`, `X-Frame-Options: DENY`, `Referrer-Policy: strict-origin-when-cross-origin` e `Permissions-Policy`.
-- Cabeçalhos adicionais (`CSP` e `HSTS`) serão consolidados com domínios de produção nas Fases 9 e 10.
+- `next.config.ts` desabilita `X-Powered-By` e aplica `X-Content-Type-Options: nosniff`, `X-Frame-Options: DENY`, `Referrer-Policy: strict-origin-when-cross-origin`, `Permissions-Policy`, `Strict-Transport-Security` (`max-age=63072000; includeSubDomains; preload`) e `Content-Security-Policy` restritiva (`default-src 'self'`, `connect-src 'self' https://*.supabase.co wss://*.supabase.co`, `frame-ancestors 'none'`, `object-src 'none'`, sem `unsafe-eval` em produção).
+- Consulte `docs/DEPLOYMENT.md` para a validação obrigatória de segurança pós-deploy em HTTPS.
 - Dependências travadas em `package-lock.json`, verificadas no CI via `npm audit --audit-level=high` e monitoradas pelo Dependabot (Vulnerability Alerts + Automated Security Fixes).
 
 ---

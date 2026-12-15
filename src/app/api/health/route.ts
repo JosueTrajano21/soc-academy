@@ -5,8 +5,8 @@ export async function GET() {
     {
       status: "ok",
       service: "soc-academy",
-      version: "0.3.0",
-      phase: "phase-6-content-and-library",
+      version: "0.4.0",
+      phase: "roadmap-v2-and-production-readiness",
       timestamp: new Date().toISOString(),
     },
     {

@@ -2,7 +2,7 @@
 
 Plataforma web privada, de uso individual, destinada à organização, execução e acompanhamento de uma jornada estruturada de formação em cibersegurança defensiva e operações de SOC (Security Operations Center).
 
-> **Estado atual:** Fase 6 — Conteúdo Educacional e Biblioteca (`v0.3.0`). Motor editorial versionado (`draft`/`published`/`archived`), tópico piloto completo `1.1` (User/Kernel Mode, processos, memória, permissões, Event ID 4688, cenário SOC N1 e comandos seguros), renderizador Markdown anti-XSS com índice lateral, Biblioteca curada (`/biblioteca`) com 25 recursos oficiais verificados em 7 categorias e vínculos N:N, `/cursos`, `/estudos/[slug]` e integração ao Roadmap e Dashboard. Atividades, laboratórios e avaliações entram na Fase 7.
+> **Estado atual:** Roadmap v2 Progressivo e Prontidão de Produção (`v0.4.0`). Currículo consolidado em **7 Grandes Etapas (`E01`–`E07`) e 43 tópicos** (Computação + Infraestrutura + SOC N1) com 100% dos dados preservados (tópico piloto publicado `SO2.1`, 25 recursos verificados em `/biblioteca` e 35 vínculos N:N), nova experiência visual progressiva (Espinha Dorsal Guiada + Mapa Macro em 2 níveis com redução transitiva + Foco por Etapa em React Flow), cabeçalhos de segurança `HSTS` + `CSP` e guia de publicação zero-cost (`docs/DEPLOYMENT.md`). Atividades, laboratórios e avaliações entram na Fase 7.
 
 ## Pré-requisitos
 
@@ -65,7 +65,7 @@ Consulte `.env.example` para a lista atualizada de chaves. Nunca versione `.env.
 
 - **Testes unitários (Vitest):** configurados em `tests/unit/` e executados automaticamente no CI (`.github/workflows/ci.yml`). Consulte [docs/TESTING.md](./docs/TESTING.md).
 - **Testes de integração/RLS e E2E (Playwright):** previstos para as Fases 3–9.
-- **Deploy (Vercel Hobby + Supabase Free — Custo Zero):** disponibilização pública em HTTPS com acesso estritamente privado à conta única autorizada e deploy contínuo via `main`, conforme decisão permanente em [docs/ADR/0005-public-https-private-access-hosting.md](./docs/ADR/0005-public-https-private-access-hosting.md) (implantação definitiva prevista na Fase 10 em `docs/DEPLOYMENT.md`).
+- **Deploy (Vercel Hobby + Supabase Free — Custo Zero):** disponibilização pública em HTTPS com acesso estritamente privado à conta única autorizada e deploy contínuo via `main`, conforme decisão permanente em [docs/ADR/0005-public-https-private-access-hosting.md](./docs/ADR/0005-public-https-private-access-hosting.md) e procedimento operacional em [docs/DEPLOYMENT.md](./docs/DEPLOYMENT.md).
 
 ## Governança e Proteção da Branch `main`
 
@@ -87,4 +87,6 @@ A branch `main` é protegida no GitHub pelo Ruleset ativo **`Protect main`** (`I
 - [docs/ADR/0003-design-system-and-official-ui.md](./docs/ADR/0003-design-system-and-official-ui.md) — Design System, tokens semânticos e arquitetura da interface oficial.
 - [docs/ADR/0004-roadmap-engine-and-dag.md](./docs/ADR/0004-roadmap-engine-and-dag.md) — Motor de roadmaps, DAG anti-ciclo, fonte única de verdade e arquivamento lógico.
 - [docs/ADR/0005-public-https-private-access-hosting.md](./docs/ADR/0005-public-https-private-access-hosting.md) — Requisito permanente de disponibilização pública em HTTPS com acesso privado e custo inicial zero (Vercel Hobby + Supabase Free).
-- [docs/ADR/0006-educational-content-pilot-and-library.md](./docs/ADR/0006-educational-content-pilot-and-library.md) — Conteúdo educacional versionado, estratégia de tópico piloto (`1.1`), Markdown seguro anti-XSS e Biblioteca de Recursos.
+- [docs/DEPLOYMENT.md](./docs/DEPLOYMENT.md) — Guia operacional de deploy HTTPS privado (Vercel Hobby + Supabase Free) e checklist de validação.
+- [docs/ADR/0006-educational-content-pilot-and-library.md](./docs/ADR/0006-educational-content-pilot-and-library.md) — Conteúdo educacional versionado, estratégia de tópico piloto, Markdown seguro anti-XSS e Biblioteca de Recursos.
+- [docs/ADR/0007-roadmap-v2-progressive-curriculum.md](./docs/ADR/0007-roadmap-v2-progressive-curriculum.md) — Reorganização curricular para 7 Grandes Etapas / 43 tópicos, mapeamento completo e UX progressiva do Roadmap.

@@ -200,11 +200,13 @@ export async function getTopicStudyViewModel(
       ? toRef(orderedIds[currentIdx + 1])
       : null;
 
-  // Identify first published topic (pilot 1.1) for clean cross-linking from upcoming pages
+  // Identify first published topic (pilot) for clean cross-linking from upcoming pages
   let pilotTopicSlug: string | null = null;
+  let pilotTopicCode: string | null = null;
   for (const id of orderedIds) {
     if (publishedSummaryMap[id]?.isPublished) {
       pilotTopicSlug = roadmapVm.topicsById[id]?.topic.slug ?? null;
+      pilotTopicCode = roadmapVm.topicsById[id]?.topic.code ?? null;
       break;
     }
   }
@@ -221,6 +223,7 @@ export async function getTopicStudyViewModel(
     previousTopic,
     nextTopic,
     pilotTopicSlug,
+    pilotTopicCode,
   };
 }
 

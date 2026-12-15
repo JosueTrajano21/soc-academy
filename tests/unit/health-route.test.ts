@@ -16,6 +16,7 @@ describe("GET /api/health", () => {
     expect(response.headers.get("Cache-Control")).toBe("no-store, max-age=0");
     expect(body.status).toBe("ok");
     expect(body.service).toBe("soc-academy");
+    expect(body.version).toBe("0.4.0");
     expect(Number.isNaN(Date.parse(body.timestamp))).toBe(false);
   });
 });

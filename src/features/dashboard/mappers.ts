@@ -102,11 +102,11 @@ export function buildDashboardRoadmapSnapshot(
       totalStudyHours: null,
     },
     roadmapTitle: roadmap.title,
-    roadmapSummaryText: `${summary.totalModules} módulos ativos · ${summary.totalTopics} tópicos · ${inProgressLabel}`,
+    roadmapSummaryText: `${summary.totalModules} etapas ativas · ${summary.totalTopics} tópicos · ${inProgressLabel}`,
     previewItems,
     totalModulesCount: summary.totalModules,
     overallProgressPercent: summary.progressPercent,
-    overallSummaryText: `${summary.completedTopics} de ${summary.totalTopics} tópicos concluídos em ${summary.totalModules} módulos ativos.`,
+    overallSummaryText: `${summary.completedTopics} de ${summary.totalTopics} tópicos concluídos em ${summary.totalModules} etapas ativas.`,
     nextSteps,
   };
 }

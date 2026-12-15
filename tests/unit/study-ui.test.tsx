@@ -223,6 +223,7 @@ function createStudyFixtures() {
       status: "locked",
     },
     pilotTopicSlug: "m01-arquitetura-so-processos-memoria-permissoes",
+    pilotTopicCode: "SO2.1",
   };
 
   const unpublishedStudy: TopicStudyViewModel = {
@@ -284,7 +285,7 @@ describe("TopicStudyWorkspace (Experiência de Leitura, Segurança XSS e Progres
 
     expect(screen.getByText("Conteúdo editorial em preparação")).toBeInTheDocument();
     expect(
-      screen.getByRole("link", { name: /Estudar Tópico Piloto \(1\.1\)/i }),
+      screen.getByRole("link", { name: /Estudar Tópico Piloto \(SO2\.1\)/i }),
     ).toHaveAttribute(
       "href",
       "/estudos/m01-arquitetura-so-processos-memoria-permissoes",

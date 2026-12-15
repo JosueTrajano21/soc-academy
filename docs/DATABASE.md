@@ -1,6 +1,6 @@
 # Modelagem e Governança de Banco de Dados — SOC Academy
 
-**Versão:** 3.0 (Fase 6 — Conteúdo Educacional e Biblioteca `v0.3.0`)  
+**Versão:** 3.1 (Roadmap v2 — 7 Etapas / 43 Tópicos — `v0.4.0`)  
 **Engine:** PostgreSQL 17 (Supabase dedicado `soc-academy`, região `sa-east-1` — São Paulo)
 
 ---
@@ -48,8 +48,8 @@
 
 ## 3. Carga Inicial Oficial (Seed Idempotente)
 
-A migration `20261215051143_seed_official_soc_n1_roadmap.sql` provisiona de forma idempotente para a conta única autorizada:
-- **Roadmap 1 (`formacao-soc-n1-blue-team-junior`, `active`, `is_primary = true`):** 9 módulos (`M01`–`M09`), 39 tópicos (`1.1`–`9.5`) com descrições e objetivos fiéis à Seção 5.1 de `docs/CURRICULUM_RESEARCH.md`, 73 arestas DAG coerentes entre módulos/tópicos e 39 registros de progresso (`1.1` e `2.1` em `available`; 37 em `locked`; 0 concluídos).
+A migration `20261215051143_seed_official_soc_n1_roadmap.sql` provisionou a base inicial de 9 módulos/39 tópicos, posteriormente consolidada de forma não destrutiva pela migration `20261215133652_reorganize_roadmap_to_7_stages_43_topics.sql` (`ADR 0007`) para o estado atual:
+- **Roadmap 1 (`formacao-soc-n1-blue-team-junior`, `active`, `is_primary = true`):** título **Formação em Computação, Infraestrutura e Analista de SOC N1**, com **7 Grandes Etapas (`E01`–`E07`)**, **43 tópicos ativos (`F1.1`–`AP7.5`)**, **81 dependências DAG acíclicas** (validadas pelo trigger CTE), ponto de entrada único `F1.1` (`available`), tópico piloto publicado preservado in-place em `SO2.1` (mesmo UUID, slug `m01-arquitetura-so-processos-memoria-permissoes` e 12 recursos vinculados), 3 módulos legados consolidados (`M05`, `M07`, `M08`) e 1 tópico agrupado (`7.2` → `IR6.5`) arquivados logicamente com `archived_at` sem perda de histórico.
 - **Roadmap 2 (`transicao-soc-n2-blue-team-intermediario`, `planned`):** 0 módulos/tópicos.
 - **Roadmap 3 (`certificacoes-e-empregabilidade-soc`, `planned`):** 0 módulos/tópicos.
 
@@ -65,6 +65,7 @@ A migration `20261215051143_seed_official_soc_n1_roadmap.sql` provisiona de form
 | `20261215051143` | `supabase/migrations/20261215051143_seed_official_soc_n1_roadmap.sql` | Carga oficial dos 3 roadmaps (1 ativo com 9 módulos, 39 tópicos e 73 arestas DAG + 2 planejados). | Validado sem ciclos |
 | `20261215060215` | `supabase/migrations/20261215060215_create_topic_contents_and_library_tables.sql` | Tabelas `public.topic_contents`, `public.resources` e `public.topic_resources`, constraints de publicação/URL, triggers de propriedade, índices e RLS. | `0` alertas de segurança / `0` FKs sem índice |
 | `20261215060439` | `supabase/migrations/20261215060439_seed_pilot_topic_1_1_and_library_resources.sql` | Publicação idempotente do tópico piloto `1.1` (v1) + 25 recursos oficiais verificados (HTTP 200) nas 7 categorias e 35 vínculos N:N (`12` no piloto `1.1`). | Invariantes e RLS validados |
+| `20261215133652` | `supabase/migrations/20261215133652_reorganize_roadmap_to_7_stages_43_topics.sql` | Consolidação não destrutiva para 7 Grandes Etapas (`E01`–`E07`), 43 tópicos ativos (`F1.1`–`AP7.5`) e 81 arestas DAG, preservando UUIDs/slugs, piloto `SO2.1`, progresso, 25 recursos e 35 vínculos (`ADR 0007`). | `0` alertas em tabelas / DAG acíclico validado |
 
 ---
 
