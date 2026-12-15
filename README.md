@@ -66,7 +66,7 @@ Consulte `.env.example` para a lista atualizada de chaves. Nunca versione `.env.
 
 ## Governança e Proteção da Branch `main`
 
-A branch `main` é protegida no GitHub pelo Ruleset ativo **`Protect main`** (`ID 29546561`), com restrição contra deleção, bloqueio de force push e exigência de Pull Request antes do merge (`required_approving_review_count = 0` para mantenedor único). Exigências de status checks de CI serão acopladas ao mesmo Ruleset na Fase 2 após a validação do workflow do GitHub Actions.
+A branch `main` é protegida no GitHub pelo Ruleset ativo **`Protect main`** (`ID 29546561`), com restrição contra deleção, bloqueio de force push, exigência de Pull Request antes do merge (`required_approving_review_count = 0` para mantenedor único) e **status checks obrigatórios do GitHub Actions** (`Quality & Build` e `Dependency Security`, com política `strict` exigindo branch atualizada).
 
 ## Documentação Técnica
 

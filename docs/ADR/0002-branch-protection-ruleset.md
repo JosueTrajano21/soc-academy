@@ -1,6 +1,6 @@
 # ADR-0002 — Proteção da Branch Principal (`Protect main`) via GitHub Ruleset
 
-- **Status:** Implementada e verificada
+- **Status:** Implementada, atualizada com status checks de CI e verificada
 - **Data:** 2026-12-15
 - **Responsável:** Josué Trajano
 
@@ -34,7 +34,13 @@ Foi criado e verificado via API REST oficial do GitHub o Repository Ruleset abai
    - `require_last_push_approval`: `false`.
    - `required_review_thread_resolution`: `false`.
    - `allowed_merge_methods`: `merge`, `squash`, `rebase`.
-4. **Status checks de CI (`required_status_checks`):** propositalmente não ativado nesta etapa; será adicionado ao mesmo Ruleset na Fase 2 após a primeira execução verde do workflow `.github/workflows/ci.yml`.
+4. **Require status checks to pass (`required_status_checks`) — ativado na Fase 2 após validação do CI no PR #2:**
+   - `strict_required_status_checks_policy`: `true` (exige branch atualizada com `main` antes do merge).
+   - `do_not_enforce_on_create`: `false`.
+   - Checks obrigatórios vinculados ao GitHub Actions (`integration_id: 15368`):
+     - `Quality & Build` (`npm ci`, Prettier, ESLint, TypeScript, Vitest e Next.js build)
+     - `Dependency Security` (`npm audit --audit-level=high`)
+5. **Notificação automática de CI na `main`:** segredos `NTFY_SERVER` e `NTFY_TOPIC` cadastrados de forma criptografada nos GitHub Actions Secrets do repositório (sem exposição em código ou logs), acionando o job `Notify Main CI` a cada push/merge na `main`.
 
 ## Consequências
 
