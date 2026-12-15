@@ -1,3 +1,4 @@
+import { z } from "zod";
 import { AppError } from "@/lib/errors";
 
 export interface PublicEnv {
@@ -20,45 +21,66 @@ function isValidHttpUrl(value: string): boolean {
   }
 }
 
-export function getPublicEnv(): PublicEnv {
-  const appName = process.env.NEXT_PUBLIC_APP_NAME?.trim() || "SOC Academy";
-  const appUrl = process.env.NEXT_PUBLIC_APP_URL?.trim() || "http://localhost:3000";
+const httpUrlSchema = z.string().trim().refine(isValidHttpUrl, {
+  message: "Deve ser uma URL HTTP ou HTTPS válida.",
+});
 
-  if (!isValidHttpUrl(appUrl)) {
+const publicEnvSchema = z.object({
+  appName: z.string().trim().min(1, "NEXT_PUBLIC_APP_NAME não pode ser vazio."),
+  appUrl: httpUrlSchema,
+});
+
+const ntfyEnvSchema = z.object({
+  server: httpUrlSchema.transform((value) => value.replace(/\/+$/, "")),
+  topic: z
+    .string()
+    .trim()
+    .regex(
+      /^[a-zA-Z0-9_-]{16,64}$/,
+      "A variável NTFY_TOPIC deve conter entre 16 e 64 caracteres não previsíveis (alfanuméricos, hífen ou sublinhado).",
+    ),
+  token: z
+    .string()
+    .trim()
+    .transform((value) => (value.length > 0 ? value : undefined))
+    .optional(),
+});
+
+export function getPublicEnv(
+  env: Record<string, string | undefined> = process.env,
+): PublicEnv {
+  const parsed = publicEnvSchema.safeParse({
+    appName: env.NEXT_PUBLIC_APP_NAME?.trim() || "SOC Academy",
+    appUrl: env.NEXT_PUBLIC_APP_URL?.trim() || "http://localhost:3000",
+  });
+
+  if (!parsed.success) {
     throw new AppError(
       "ENV_INVALID",
-      "A variável NEXT_PUBLIC_APP_URL deve ser uma URL HTTP ou HTTPS válida.",
+      parsed.error.issues[0]?.message ?? "Configuração pública de ambiente inválida.",
       500,
     );
   }
 
-  return { appName, appUrl };
+  return parsed.data;
 }
 
-export function getNtfyEnv(): NtfyEnv {
-  const server = process.env.NTFY_SERVER?.trim();
-  const topic = process.env.NTFY_TOPIC?.trim();
-  const token = process.env.NTFY_TOKEN?.trim() || undefined;
+export function getNtfyEnv(
+  env: Record<string, string | undefined> = process.env,
+): NtfyEnv {
+  const parsed = ntfyEnvSchema.safeParse({
+    server: env.NTFY_SERVER ?? "",
+    topic: env.NTFY_TOPIC ?? "",
+    token: env.NTFY_TOKEN,
+  });
 
-  if (!server || !isValidHttpUrl(server)) {
+  if (!parsed.success) {
     throw new AppError(
       "ENV_INVALID",
-      "A variável NTFY_SERVER deve estar configurada com uma URL HTTP/HTTPS válida.",
+      parsed.error.issues[0]?.message ?? "Configuração de ambiente do ntfy inválida.",
       500,
     );
   }
 
-  if (!topic || !/^[a-zA-Z0-9_-]{16,64}$/.test(topic)) {
-    throw new AppError(
-      "ENV_INVALID",
-      "A variável NTFY_TOPIC deve conter entre 16 e 64 caracteres não previsíveis (alfanuméricos, hífen ou sublinhado).",
-      500,
-    );
-  }
-
-  return {
-    server: server.replace(/\/+$/, ""),
-    topic,
-    token,
-  };
+  return parsed.data;
 }
