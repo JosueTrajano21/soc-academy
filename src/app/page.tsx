@@ -3,11 +3,11 @@ import { getPublicEnv } from "@/lib/env";
 const FOUNDATION_STATUS = [
   {
     label: "Fase atual",
-    value: "Fase 1 — Fundação do projeto",
+    value: "Fase 2 — GitHub, CI/CD e qualidade",
   },
   {
     label: "Versão de base",
-    value: "0.1.0-alpha.1",
+    value: "0.1.0-alpha.2",
   },
   {
     label: "Modo de acesso",
@@ -15,7 +15,7 @@ const FOUNDATION_STATUS = [
   },
   {
     label: "Próxima etapa",
-    value: "Fase 2 — GitHub, CI/CD e testes unitários",
+    value: "Fase 3 — Supabase dedicado e autenticação SSR",
   },
 ] as const;
 

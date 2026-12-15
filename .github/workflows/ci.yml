@@ -1,0 +1,107 @@
+name: CI
+
+on:
+  push:
+    branches: ["main"]
+  pull_request:
+    branches: ["main"]
+  workflow_dispatch:
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+permissions:
+  contents: read
+
+jobs:
+  quality-and-build:
+    name: Quality & Build
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+
+      - name: Install dependencies (lockfile)
+        run: npm ci
+
+      - name: Check formatting (Prettier)
+        run: npm run format:check
+
+      - name: Run linter (ESLint)
+        run: npm run lint
+
+      - name: Check TypeScript types
+        run: npm run typecheck
+
+      - name: Run unit tests (Vitest)
+        run: npm run test:unit
+
+      - name: Build production bundle (Next.js)
+        run: npm run build
+
+  dependency-security:
+    name: Dependency Security
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+
+      - name: Audit dependencies (high/critical)
+        run: npm audit --audit-level=high
+
+  notify-main-ci:
+    name: Notify Main CI
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    needs: [quality-and-build, dependency-security]
+    if: always() && github.event_name == 'push' && github.ref == 'refs/heads/main'
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+
+      - name: Send ntfy summary (when secrets configured)
+        env:
+          NTFY_SERVER: ${{ secrets.NTFY_SERVER }}
+          NTFY_TOPIC: ${{ secrets.NTFY_TOPIC }}
+          NTFY_TOKEN: ${{ secrets.NTFY_TOKEN }}
+          QUALITY_RESULT: ${{ needs.quality-and-build.result }}
+          SECURITY_RESULT: ${{ needs.dependency-security.result }}
+          COMMIT_SHA: ${{ github.sha }}
+        run: |
+          if [ -z "$NTFY_SERVER" ] || [ -z "$NTFY_TOPIC" ]; then
+            echo "Secrets NTFY_SERVER/NTFY_TOPIC nao configurados; notificacao CI ignorada."
+            exit 0
+          fi
+
+          PRIORITY="default"
+          TITLE="SOC Academy - CI main concluido"
+          if [ "$QUALITY_RESULT" != "success" ] || [ "$SECURITY_RESULT" != "success" ]; then
+            PRIORITY="high"
+            TITLE="SOC Academy - Falha no CI main"
+          fi
+
+          SHORT_SHA="${COMMIT_SHA:0:7}"
+          node scripts/notify-ntfy.mjs \
+            --title "$TITLE" \
+            --priority "$PRIORITY" \
+            --message "Execucao do CI na branch main (commit ${SHORT_SHA}).\n- Quality & Build: ${QUALITY_RESULT}\n- Dependency Security: ${SECURITY_RESULT}"

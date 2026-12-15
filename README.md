@@ -2,7 +2,7 @@
 
 Plataforma web privada, de uso individual, destinada à organização, execução e acompanhamento de uma jornada estruturada de formação em cibersegurança defensiva e operações de SOC (Security Operations Center).
 
-> **Estado atual:** Fase 1 — Fundação do projeto (`0.1.0-alpha.1`). Os módulos funcionais (autenticação, design system, roadmaps, estudos, biblioteca, laboratórios, avaliações e diário) serão entregues incrementalmente nas próximas fases conforme o plano técnico aprovado.
+> **Estado atual:** Fase 2 — GitHub e qualidade (`0.1.0-alpha.2`). Pipeline de CI, templates de governança, validação Zod e suíte unitária Vitest configurados; módulos de autenticação, design system e domínio serão entregues a partir da Fase 3.
 
 ## Pré-requisitos
 
@@ -54,11 +54,14 @@ Consulte `.env.example` para a lista atualizada de chaves. Nunca versione `.env.
 | `npm run format` | Formata os arquivos com Prettier. |
 | `npm run format:check` | Verifica conformidade de formatação sem alterar arquivos. |
 | `npm run typecheck` | Executa verificação de tipos TypeScript (`tsc --noEmit`). |
+| `npm run test:unit` | Executa a suíte de testes unitários com Vitest (`tests/unit/`). |
+| `npm run test:watch` | Executa Vitest em modo watch para desenvolvimento local. |
 | `npm run notify -- --title "..." --message "..."` | Envia resumo operacional ao tópico configurado no `ntfy`. |
 
-## Testes e Deploy
+## Testes, CI e Deploy
 
-- **Testes automatizados (Vitest / integração / Playwright):** serão configurados na Fase 2 e expandidos nas Fases 3–9.
+- **Testes unitários (Vitest):** configurados em `tests/unit/` e executados automaticamente no CI (`.github/workflows/ci.yml`). Consulte [docs/TESTING.md](./docs/TESTING.md).
+- **Testes de integração/RLS e E2E (Playwright):** previstos para as Fases 3–9.
 - **Deploy (Vercel + Supabase):** será documentado em `docs/DEPLOYMENT.md` e configurado na Fase 10.
 
 ## Governança e Proteção da Branch `main`
@@ -71,5 +74,7 @@ A branch `main` é protegida no GitHub pelo Ruleset ativo **`Protect main`** (`I
 - [docs/PRODUCT_SPECIFICATION.md](./docs/PRODUCT_SPECIFICATION.md) — Especificação do produto, módulos e regras de negócio.
 - [docs/ARCHITECTURE.md](./docs/ARCHITECTURE.md) — Arquitetura em camadas, separação de responsabilidades e estado real de implementação.
 - [docs/CURRICULUM_RESEARCH.md](./docs/CURRICULUM_RESEARCH.md) — Pesquisa pedagógica, comparação de plataformas e arquitetura dos roadmaps SOC N1/Júnior.
+- [docs/DEVELOPMENT_GUIDE.md](./docs/DEVELOPMENT_GUIDE.md) — Setup local, fluxo de branches/PRs, Conventional Commits, CI e Dependabot.
+- [docs/TESTING.md](./docs/TESTING.md) — Estratégia de testes, comandos e cenários cobertos.
 - [docs/ADR/0001-stack-and-architecture.md](./docs/ADR/0001-stack-and-architecture.md) — Decisões arquiteturais fundacionais.
 - [docs/ADR/0002-branch-protection-ruleset.md](./docs/ADR/0002-branch-protection-ruleset.md) — Configuração verificada do Ruleset `Protect main` no GitHub.
