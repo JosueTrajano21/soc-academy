@@ -6,6 +6,11 @@ export interface PublicEnv {
   appUrl: string;
 }
 
+export interface SupabaseEnv {
+  url: string;
+  publishableKey: string;
+}
+
 export interface NtfyEnv {
   server: string;
   topic: string;
@@ -28,6 +33,18 @@ const httpUrlSchema = z.string().trim().refine(isValidHttpUrl, {
 const publicEnvSchema = z.object({
   appName: z.string().trim().min(1, "NEXT_PUBLIC_APP_NAME não pode ser vazio."),
   appUrl: httpUrlSchema,
+});
+
+const supabaseEnvSchema = z.object({
+  url: httpUrlSchema.transform((value) => value.replace(/\/+$/, "")),
+  publishableKey: z
+    .string()
+    .trim()
+    .min(20, "NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY está ausente ou inválida.")
+    .refine(
+      (value) => !value.startsWith("sb_secret_"),
+      "Chave secreta do Supabase não pode ser utilizada em NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY.",
+    ),
 });
 
 const ntfyEnvSchema = z.object({
@@ -58,6 +75,26 @@ export function getPublicEnv(
     throw new AppError(
       "ENV_INVALID",
       parsed.error.issues[0]?.message ?? "Configuração pública de ambiente inválida.",
+      500,
+    );
+  }
+
+  return parsed.data;
+}
+
+export function getSupabaseEnv(
+  env: Record<string, string | undefined> = process.env,
+): SupabaseEnv {
+  const parsed = supabaseEnvSchema.safeParse({
+    url: env.NEXT_PUBLIC_SUPABASE_URL ?? "",
+    publishableKey: env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY ?? "",
+  });
+
+  if (!parsed.success) {
+    throw new AppError(
+      "ENV_INVALID",
+      parsed.error.issues[0]?.message ??
+        "Configuração do Supabase inválida ou ausente.",
       500,
     );
   }

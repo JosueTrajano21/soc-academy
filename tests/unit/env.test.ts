@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { getNtfyEnv, getPublicEnv } from "@/lib/env";
+import { getNtfyEnv, getPublicEnv, getSupabaseEnv } from "@/lib/env";
 import { AppError } from "@/lib/errors";
 
 describe("env validation (Zod)", () => {
@@ -85,6 +85,45 @@ describe("env validation (Zod)", () => {
         getNtfyEnv({
           NTFY_SERVER: "https://ntfy.sh",
           NTFY_TOPIC: "soc-academy/with/path/traversal",
+        }),
+      ).toThrow(AppError);
+    });
+  });
+
+  describe("getSupabaseEnv", () => {
+    it("aceita URL HTTPS e Publishable Key válidas normalizando barra final", () => {
+      const result = getSupabaseEnv({
+        NEXT_PUBLIC_SUPABASE_URL: "https://example.supabase.co///",
+        NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY: "sb_publishable_valid_key_1234567890",
+      });
+
+      expect(result).toEqual({
+        url: "https://example.supabase.co",
+        publishableKey: "sb_publishable_valid_key_1234567890",
+      });
+    });
+
+    it("bloqueia chave secreta sb_secret_ na variável pública", () => {
+      expect(() =>
+        getSupabaseEnv({
+          NEXT_PUBLIC_SUPABASE_URL: "https://example.supabase.co",
+          NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY: "sb_secret_never_allow_in_public_env",
+        }),
+      ).toThrow(AppError);
+    });
+
+    it("rejeita URL ausente/inválida ou chave muito curta", () => {
+      expect(() =>
+        getSupabaseEnv({
+          NEXT_PUBLIC_SUPABASE_URL: "",
+          NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY: "sb_publishable_valid_key_1234567890",
+        }),
+      ).toThrow(AppError);
+
+      expect(() =>
+        getSupabaseEnv({
+          NEXT_PUBLIC_SUPABASE_URL: "https://example.supabase.co",
+          NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY: "short",
         }),
       ).toThrow(AppError);
     });
