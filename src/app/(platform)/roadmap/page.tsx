@@ -1,6 +1,12 @@
 import type { Metadata } from "next";
-import { Map } from "lucide-react";
-import { ModulePlaceholder } from "@/components/shared/module-placeholder";
+import Link from "next/link";
+import { ArrowRight, Map } from "lucide-react";
+import { buttonClasses } from "@/components/ui/button";
+import { Card, CardContent } from "@/components/ui/card";
+import { EmptyState } from "@/components/ui/empty-state";
+import { RoadmapWorkspace } from "@/features/roadmaps/components/roadmap-workspace";
+import { getRoadmapViewModel } from "@/features/roadmaps/repositories/roadmap-repository";
+import { requireAuthenticatedUser } from "@/lib/auth/session";
 
 export const metadata: Metadata = {
   title: "Roadmap",
@@ -8,19 +14,53 @@ export const metadata: Metadata = {
 
 export const dynamic = "force-dynamic";
 
-export default function RoadmapPage() {
+interface RoadmapPageProps {
+  searchParams: Promise<{
+    slug?: string;
+    topic?: string;
+    view?: string;
+  }>;
+}
+
+export default async function RoadmapPage({ searchParams }: RoadmapPageProps) {
+  const { userId } = await requireAuthenticatedUser();
+  const params = await searchParams;
+
+  const viewModel = await getRoadmapViewModel(userId, {
+    slug: typeof params.slug === "string" ? params.slug : undefined,
+  });
+
+  if (!viewModel) {
+    return (
+      <Card>
+        <CardContent className="py-12">
+          <EmptyState
+            icon={<Map aria-hidden="true" className="h-5 w-5" />}
+            title="Nenhum roadmap encontrado"
+            description="Crie ou restaure uma trilha de formação na página de Trilhas para começar a organizar módulos e tópicos."
+            action={
+              <Link
+                href="/trilhas"
+                className={buttonClasses({ variant: "primary", size: "sm" })}
+              >
+                <span>Ir para Trilhas</span>
+                <ArrowRight aria-hidden="true" className="h-3.5 w-3.5" />
+              </Link>
+            }
+          />
+        </CardContent>
+      </Card>
+    );
+  }
+
+  const initialView =
+    params.view === "graph" || params.view === "manage" ? params.view : "guided";
+
   return (
-    <ModulePlaceholder
-      title="Roadmap"
-      subtitle="Núcleo de formação SOC N1 / Blue Team com módulos, tópicos, pré-requisitos e duas visualizações sincronizadas."
-      phaseLabel="Fase 5"
-      icon={<Map aria-hidden="true" className="h-5 w-5" />}
-      plannedCapabilities={[
-        "CRUD, ordenação e arquivamento lógico de roadmaps, módulos e tópicos",
-        "Motor de pré-requisitos em DAG com prevenção de ciclos e desbloqueio automático",
-        "Visualização guiada e visualização gráfica (React Flow) consumindo a mesma fonte",
-        "Carga inicial estruturada dos 9 módulos e 39 tópicos validados na pesquisa",
-      ]}
+    <RoadmapWorkspace
+      viewModel={viewModel}
+      initialTopicSlug={typeof params.topic === "string" ? params.topic : undefined}
+      initialView={initialView}
     />
   );
 }

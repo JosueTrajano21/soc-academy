@@ -34,8 +34,7 @@ export const SIDEBAR_NAV_ITEMS: readonly NavItem[] = [
     href: "/roadmap",
     icon: "roadmap",
     description: "Mapa estruturado de módulos, tópicos e pré-requisitos",
-    availability: "upcoming",
-    targetPhase: "Fase 5",
+    availability: "active",
   },
   {
     id: "biblioteca",
@@ -61,8 +60,7 @@ export const SIDEBAR_NAV_ITEMS: readonly NavItem[] = [
     href: "/trilhas",
     icon: "tracks",
     description: "Organização de trilhas de formação SOC N1, Blue Team e N2",
-    availability: "upcoming",
-    targetPhase: "Fase 5",
+    availability: "active",
   },
   {
     id: "avaliacoes",

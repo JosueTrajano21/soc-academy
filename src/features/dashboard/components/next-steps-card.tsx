@@ -31,14 +31,14 @@ export function NextStepsCard({ recommendations }: NextStepsCardProps) {
           {recommendations.length === 0 ? (
             <div className="mt-1.5 space-y-2">
               <p className="text-xs leading-relaxed text-[var(--text-secondary)]">
-                Ainda não há recomendações automáticas do roadmap. Assim que os módulos
-                forem iniciados na Fase 5, seus próximos tópicos aparecerão aqui.
+                Todos os tópicos disponíveis foram concluídos ou ainda não há tópicos
+                ativos no roadmap principal.
               </p>
               <Link
-                href="/configuracoes"
+                href="/roadmap"
                 className="inline-flex items-center gap-1 text-xs font-medium text-[var(--accent-cyan)] hover:text-[var(--accent-primary)]"
               >
-                <span>Revisar perfil em Configurações</span>
+                <span>Abrir Roadmap</span>
                 <ArrowRight aria-hidden="true" className="h-3 w-3" />
               </Link>
             </div>

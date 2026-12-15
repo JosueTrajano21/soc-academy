@@ -5,6 +5,19 @@ O formato segue [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/) e o 
 
 ## [Unreleased]
 
+## [0.2.0] - 2026-12-15
+
+### Added
+- **Fase 5 — Motor de Roadmaps (`0.2.0`):**
+  - Migrations versionadas no Supabase para as 5 novas entidades de domínio: `public.roadmaps`, `public.modules`, `public.topics`, `public.topic_dependencies` e `public.topic_progress` (`20261215050950_create_roadmaps_and_modules.sql`, `20261215051028_create_topics_dependencies_and_progress.sql`, `20261215051143_seed_official_soc_n1_roadmap.sql`), com UUIDs, `ON DELETE RESTRICT`, índices parciais, arquivamento lógico (`archived_at`), RLS em 100% das tabelas e gatilho PostgreSQL com CTE recursivo anti-ciclo (`validate_topic_dependency()`).
+  - Carga inicial idempotente do Roadmap Principal oficial (**Formação Analista de SOC N1 e Blue Team Júnior**) com os **9 módulos (`M01`–`M09`)**, **39 tópicos (`1.1`–`9.5`)** fiéis a `docs/CURRICULUM_RESEARCH.md` e **73 dependências DAG** coerentes, mantendo Roadmaps 2 e 3 como `planned`.
+  - Regeneração dos tipos TypeScript em `src/types/database.types.ts` diretamente do schema real.
+  - Motor de domínio puro em `src/features/roadmaps/domain/` (`types.ts`, `dag.ts`, `progress.ts`): detecção de ciclos em DFS, validação de arestas, ordenação topológica determinística de Kahn, máquina de estados dos tópicos (`locked`, `available`, `in_progress`, `awaiting_assessment`, `completed`), critérios configuráveis de conclusão, liberação manual auditada e fórmula canônica de progresso.
+  - Camada de servidor (`src/features/roadmaps/schemas.ts`, `repositories/roadmap-repository.ts`, `actions.ts`) com validação Zod, CRUD completo, ordenação, arquivamento lógico com proteção de dependências, restauração e recálculo automático de desbloqueios no servidor.
+  - Interface oficial `/roadmap` (`RoadmapWorkspace`, `GuidedRoadmapView`, `GraphRoadmapView` com `@xyflow/react`, `TopicDetailPanel` e `RoadmapManagementPanel`) e `/trilhas` (`TracksWorkspace`) consumindo a mesma fonte de dados (`RoadmapViewModel`) e preservando o Design System Dark Mode.
+  - Integração real do Roadmap Principal ao Dashboard (`src/app/(platform)/page.tsx`, `src/features/dashboard/mappers.ts`, `DashboardContent`) em `KpiMetricsRow`, `RoadmapPreviewCard`, `OverallProgressCard` e `NextStepsCard`, mantendo Cursos, Conquistas e Tempo de Estudo em estados vazios reais.
+  - Suíte expandida para **65 testes unitários/UI** e **12 testes de integração RLS** + documentação em `docs/ADR/0004-roadmap-engine-and-dag.md`, `docs/DATABASE.md`, `docs/ARCHITECTURE.md` e `docs/TESTING.md`.
+
 ## [0.1.1] - 2026-12-15
 
 ### Added

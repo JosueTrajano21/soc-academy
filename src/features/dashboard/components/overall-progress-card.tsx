@@ -3,9 +3,13 @@ import { ProgressRing } from "@/components/ui/progress-ring";
 
 interface OverallProgressCardProps {
   progressPercent: number | null;
+  summaryText?: string;
 }
 
-export function OverallProgressCard({ progressPercent }: OverallProgressCardProps) {
+export function OverallProgressCard({
+  progressPercent,
+  summaryText,
+}: OverallProgressCardProps) {
   return (
     <Card>
       <CardHeader className="pb-2">
@@ -19,10 +23,11 @@ export function OverallProgressCard({ progressPercent }: OverallProgressCardProp
           label="Seu Progresso Geral"
           className="my-2"
         />
-        <p className="mt-2 max-w-[220px] text-xs leading-relaxed text-[var(--text-secondary)]">
+        <p className="mt-2 max-w-[230px] text-xs leading-relaxed text-[var(--text-secondary)]">
           {progressPercent === null
-            ? "Ainda não há dados persistidos de progresso. Seu percentual real será calculado a partir da Fase 5."
-            : "Progresso calculado automaticamente com base nos tópicos ativos concluídos."}
+            ? "Ainda não há dados persistidos de progresso no roadmap ativo."
+            : (summaryText ??
+              "Progresso calculado automaticamente com base nos tópicos ativos concluídos.")}
         </p>
       </CardContent>
     </Card>

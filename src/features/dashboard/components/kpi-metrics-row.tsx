@@ -4,6 +4,7 @@ import { ProgressBar } from "@/components/ui/progress-bar";
 
 export interface DashboardKpiData {
   roadmapProgressPercent: number | null;
+  roadmapSubtitle?: string;
   availableCoursesCount: number | null;
   unlockedAchievementsCount: number | null;
   totalStudyHours: number | null;
@@ -49,7 +50,7 @@ export function KpiMetricsRow({ data }: KpiMetricsRowProps) {
             <p className="text-[11px] text-[var(--text-muted)]">
               {data.roadmapProgressPercent === null
                 ? "Ainda não há dados"
-                : "Concluído"}
+                : (data.roadmapSubtitle ?? "Concluído")}
             </p>
             <ProgressBar
               value={data.roadmapProgressPercent ?? 0}
