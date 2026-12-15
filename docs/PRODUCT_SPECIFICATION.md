@@ -1,0 +1,44 @@
+# Especificação do Produto — SOC Academy
+
+**Referência normativa:** `SOC_Academy_Documento_Mestre_v1.0.pdf` (DMP v1.0)  
+**Estado de implementação:** Fase 1 (Fundação). Os módulos listados abaixo representam o escopo oficial aprovado do MVP e serão ativados incrementalmente das Fases 3 a 10.
+
+---
+
+## 1. Propósito e Público
+
+A **SOC Academy** é uma plataforma web **privada, de uso individual**, projetada para estruturar, executar e mensurar uma jornada de formação técnica em cibersegurança defensiva (foco inicial: Analista de SOC N1 / Blue Team Júnior / Monitoramento e Resposta a Incidentes).
+
+- Sem cadastro público, múltiplos alunos, turmas, rankings ou compartilhamento público de progresso.
+- Acesso protegido por autenticação obrigatória e isolamento no banco de dados via Row Level Security (RLS).
+
+## 2. Escopo Funcional Oficial (MVP)
+
+| Módulo | Escopo Funcional | Fase Prevista |
+| :--- | :--- | :--- |
+| **Autenticação e Conta** | Acesso privado via Supabase Auth (signups públicos desabilitados), proteção de rotas no servidor e logout seguro. | Fase 3 |
+| **Configurações** | Atualização de perfil, preferências de interface e gestão de conta/dados. | Fase 4 |
+| **Roadmaps** | CRUD, ordenação e arquivamento de trilhas, módulos e tópicos; pré-requisitos com bloqueio automático e proteção anti-ciclo; visualizações **guiada** e **gráfica** sincronizadas. | Fase 5 |
+| **Estudos** | Página por tópico estruturada em 12 blocos educacionais (objetivo, pré-requisitos, teoria, conceitos, cenários, aplicações SOC, ferramentas, comandos, atividade/lab, critérios objetivos, avaliação e referências), com edição interna em Markdown seguro. | Fase 6 |
+| **Biblioteca** | Cadastro de documentações, cursos, vídeos, artigos, livros, ferramentas, repositórios e laboratórios externos, com pesquisa, filtros e associação N:N a tópicos. | Fase 6 |
+| **Laboratórios e Atividades** | Roteiros estruturados (objetivo, cenário, pré-requisitos, ferramentas, procedimentos, desafio, critérios) e registro de entregas/evidências privadas no Storage. Sem execução de VMs dentro da plataforma no MVP. | Fase 7 |
+| **Avaliações** | Questões de múltipla escolha e verdadeiro/falso com correção automática no servidor, nota mínima configurável (padrão 70%), histórico imutável de tentativas e explicações pós-envio. | Fase 7 |
+| **Diário de Estudos** | Registro histórico de sessões (data, duração, trilha/módulo/tópico, conteúdo estudado, atividades, dificuldades e próximos passos). | Fase 8 |
+| **Dashboard (Início)** | Progresso geral, indicadores reais, destaque do Roadmap Principal, próxima atividade, resumo semanal, atividades recentes e próximos passos/revisões, todos derivados de dados persistidos. | Fases 4 e 8 |
+
+> **Fora do MVP:** Tutor IA contextual (previsto para evolução futura sobre a base estruturada de conteúdos e histórico).
+
+## 3. Regras de Negócio Invariantes
+
+1. **Hierarquia:** `Roadmap -> Módulos -> Tópicos -> Conteúdos, Atividades/Laboratórios e Avaliações`.
+2. **Estados de tópico:** `locked` (bloqueado), `available` (disponível), `in_progress` (em andamento), `awaiting_assessment` (aguardando avaliação) e `completed` (concluído).
+3. **Pré-requisitos:** pré-requisitos não concluídos mantêm o tópico bloqueado; concluir um pré-requisito recalcula e atualiza automaticamente a disponibilidade; dependências circulares são proibidas; eventual liberação manual deve ser registrada.
+4. **Critérios de conclusão:** um tópico só é concluído quando todos os critérios obrigatórios configurados (estudo teórico, atividade prática obrigatória e aprovação em avaliação obrigatória) forem satisfeitos.
+5. **Cálculo de progresso:** `Progresso = (tópicos concluídos / total de tópicos ativos) × 100`. Tópicos arquivados não entram no cálculo. Módulos e roadmaps permanecem sincronizados.
+6. **Preservação de histórico:** tentativas de avaliação, entregas de atividades e sessões do diário são preservadas; editar conteúdo de um tópico não apaga o histórico de aprendizagem.
+
+## 4. Diretrizes Visuais e de Experiência
+
+- Identidade **Dark Mode** exclusiva no MVP: fundo grafite e azul-marinho, azul técnico como destaque primário e verde/âmbar discretos para semântica de estado.
+- Proibido: imagem decorativa de hacker como elemento principal, excesso de gradientes/neon, emojis na interface, gamificação fictícia ou indicadores sem lastro em dados reais.
+- Responsividade completa priorizando desktop sem prejudicar notebook, tablet e smartphone, com contraste acessível e navegação por teclado.

@@ -1,0 +1,17 @@
+# Changelog
+
+Todas as alterações relevantes da SOC Academy são registradas neste arquivo.
+O formato segue [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/) e o versionamento adota [Semantic Versioning](https://semver.org/lang/pt-BR/).
+
+## [Unreleased]
+
+### Added
+- **Fase 1 — Fundação do projeto (`0.1.0-alpha.1`):**
+  - Inicialização do repositório Git na branch `main` e vinculação ao remoto privado `JosueTrajano21/soc-academy`.
+  - Configuração base de Next.js 16 (App Router), React 19, TypeScript em modo `strict`, Tailwind CSS v4, ESLint e Prettier.
+  - Estrutura inicial de diretórios alinhada ao Documento Mestre (`src/`, `docs/`, `supabase/`, `tests/`, `scripts/`, `public/`).
+  - Tokens semânticos iniciais Dark Mode (`src/styles/tokens.css`), página fundacional sem dados fictícios (`src/app/page.tsx`) e endpoint de saúde (`GET /api/health`).
+  - Validação inicial de variáveis de ambiente (`src/lib/env.ts`) e tratamento seguro de erros (`src/lib/errors.ts`).
+  - Utilitário operacional de notificações via `ntfy` (`scripts/notify-ntfy.mjs`) lendo configuração exclusivamente de variáveis de ambiente.
+  - Cabeçalhos básicos de segurança HTTP em `next.config.ts`.
+  - Documentação fundacional: `README.md`, `docs/PRODUCT_SPECIFICATION.md`, `docs/ARCHITECTURE.md`, `docs/CURRICULUM_RESEARCH.md` e `docs/ADR/0001-stack-and-architecture.md`.

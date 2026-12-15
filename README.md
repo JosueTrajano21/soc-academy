@@ -1,0 +1,70 @@
+# SOC Academy
+
+Plataforma web privada, de uso individual, destinada à organização, execução e acompanhamento de uma jornada estruturada de formação em cibersegurança defensiva e operações de SOC (Security Operations Center).
+
+> **Estado atual:** Fase 1 — Fundação do projeto (`0.1.0-alpha.1`). Os módulos funcionais (autenticação, design system, roadmaps, estudos, biblioteca, laboratórios, avaliações e diário) serão entregues incrementalmente nas próximas fases conforme o plano técnico aprovado.
+
+## Pré-requisitos
+
+- **Node.js:** `>= 22.0.0` (recomendado `24.x`, definido em `.nvmrc`)
+- **npm:** `>= 10.0.0`
+- **Git:** `2.x`
+
+## Instalação e Execução Local
+
+1. Clone o repositório privado:
+   ```bash
+   git clone https://github.com/JosueTrajano21/soc-academy.git
+   cd soc-academy
+   ```
+2. Instale as dependências com lockfile determinístico:
+   ```bash
+   npm ci
+   ```
+3. Crie o arquivo `.env.local` a partir do modelo:
+   ```bash
+   cp .env.example .env.local
+   ```
+4. Inicie o servidor de desenvolvimento:
+   ```bash
+   npm run dev
+   ```
+5. Acesse `http://localhost:3000` (e o endpoint de verificação `http://localhost:3000/api/health`).
+
+## Variáveis de Ambiente
+
+Consulte `.env.example` para a lista atualizada de chaves. Nunca versione `.env.local` nem insira segredos reais no repositório.
+
+| Variável | Escopo | Finalidade |
+| :--- | :--- | :--- |
+| `NEXT_PUBLIC_APP_NAME` | Pública | Nome exibido na aplicação (`SOC Academy`). |
+| `NEXT_PUBLIC_APP_URL` | Pública | URL base da aplicação no ambiente atual. |
+| `NTFY_SERVER` | Servidor / CLI | URL do servidor `ntfy` para notificações operacionais. |
+| `NTFY_TOPIC` | Servidor / CLI | Tópico de notificação no `ntfy`. |
+| `NTFY_TOKEN` | Servidor / CLI *(opcional)* | Bearer token caso o tópico/servidor utilize autenticação. |
+
+## Scripts Disponíveis
+
+| Comando | Descrição |
+| :--- | :--- |
+| `npm run dev` | Executa o servidor de desenvolvimento Next.js. |
+| `npm run build` | Gera o build de produção. |
+| `npm run start` | Inicia o servidor de produção após o build. |
+| `npm run lint` | Executa análise estática com ESLint. |
+| `npm run format` | Formata os arquivos com Prettier. |
+| `npm run format:check` | Verifica conformidade de formatação sem alterar arquivos. |
+| `npm run typecheck` | Executa verificação de tipos TypeScript (`tsc --noEmit`). |
+| `npm run notify -- --title "..." --message "..."` | Envia resumo operacional ao tópico configurado no `ntfy`. |
+
+## Testes e Deploy
+
+- **Testes automatizados (Vitest / integração / Playwright):** serão configurados na Fase 2 e expandidos nas Fases 3–9.
+- **Deploy (Vercel + Supabase):** será documentado em `docs/DEPLOYMENT.md` e configurado na Fase 10.
+
+## Documentação Técnica
+
+- [CHANGELOG.md](./CHANGELOG.md) — Histórico de alterações por versão SemVer.
+- [docs/PRODUCT_SPECIFICATION.md](./docs/PRODUCT_SPECIFICATION.md) — Especificação do produto, módulos e regras de negócio.
+- [docs/ARCHITECTURE.md](./docs/ARCHITECTURE.md) — Arquitetura em camadas, separação de responsabilidades e estado real de implementação.
+- [docs/CURRICULUM_RESEARCH.md](./docs/CURRICULUM_RESEARCH.md) — Pesquisa pedagógica, comparação de plataformas e arquitetura dos roadmaps SOC N1/Júnior.
+- [docs/ADR/0001-stack-and-architecture.md](./docs/ADR/0001-stack-and-architecture.md) — Decisões arquiteturais fundacionais.

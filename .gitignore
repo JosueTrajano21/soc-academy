@@ -1,0 +1,44 @@
+# Dependências
+/node_modules
+/.pnp
+.pnp.*
+
+# Build e cache Next.js
+/.next/
+/out/
+/build/
+.turbo/
+
+# Variáveis de ambiente locais e segredos
+.env
+.env.*
+!.env.example
+
+# Logs e depuração
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+*.log
+
+# TypeScript
+*.tsbuildinfo
+next-env.d.ts
+
+# Testes e cobertura
+/coverage
+/playwright-report/
+/test-results/
+
+# Backups locais e artefatos sensíveis
+*.dump
+*.sql.gz
+*.age
+*.gpg
+/backups/
+
+# Sistema operacional e IDEs
+.DS_Store
+Thumbs.db
+.vscode/*
+!.vscode/extensions.json
+!.vscode/settings.json
