@@ -1,7 +1,7 @@
 # Segurança da Aplicação — SOC Academy
 
-**Versão:** 1.0 (Fase 3 — Marco `v0.1.0`)  
-**Referência:** `SOC_Academy_Documento_Mestre_v1.0.pdf` (Seções 5.1 e 14)
+**Versão:** 1.1 (Fase 5 — `v0.2.0` + Requisitos de Exposição Pública em HTTPS da ADR 0005)  
+**Referência:** `SOC_Academy_Documento_Mestre_v1.0.pdf` (Seções 5.1 e 14) e `docs/ADR/0005-public-https-private-access-hosting.md`
 
 ---
 
@@ -21,7 +21,7 @@ A SOC Academy é de uso estritamente individual e aplica **defesa em profundidad
    - Mensagens de erro em login e recuperação de senha são uniformes para evitar enumeração de contas ou vazamento de detalhes internos.
 3. **Camada de Banco de Dados (PostgreSQL / Supabase):**
    - `private.authorized_accounts` + trigger `private.handle_new_user()` em `auth.users` bloqueiam na transação do banco qualquer tentativa de cadastro por e-mail não autorizado.
-   - `REVOKE ALL` de `anon` + Row Level Security (`ENABLE ROW LEVEL SECURITY`) com políticas explícitas `TO authenticated` usando `(select auth.uid()) = id` em `public.profiles`.
+   - `REVOKE ALL` de `anon` + Row Level Security (`ENABLE ROW LEVEL SECURITY`) com políticas explícitas `TO authenticated` usando `(select auth.uid()) = id` / `user_id` em todas as tabelas expostas em `public` (`profiles`, `roadmaps`, `modules`, `topics`, `topic_dependencies` e `topic_progress`).
 
 ---
 
@@ -48,7 +48,8 @@ A SOC Academy é de uso estritamente individual e aplica **defesa em profundidad
 Além das travas já aplicadas no PostgreSQL e no Next.js:
 - No Dashboard do projeto `soc-academy` -> **Authentication -> Sign In / Providers**: manter **Allow new users to sign up** desabilitado e **Anonymous sign-ins** desabilitado como camada adicional de defesa.
 - Habilitar **MFA (TOTP)** na conta única após definir a senha pessoal inicial.
-- Configurar **Redirect URLs** de produção quando a aplicação for publicada na Fase 10.
+- Configurar **Site URL** e **Redirect URLs** HTTPS de produção no Supabase Auth antes de qualquer publicação externa.
+- Preservar a autenticação individual real em produção: nunca substituir login individual por senha compartilhada, nunca alterar `private.authorized_accounts` sem necessidade e nunca expor segredos no frontend (ver checklist completo em `docs/ADR/0005-public-https-private-access-hosting.md`).
 
 ---
 

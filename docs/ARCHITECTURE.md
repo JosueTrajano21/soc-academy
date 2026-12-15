@@ -1,7 +1,7 @@
 # Arquitetura de Software — SOC Academy
 
-**Versão:** 1.4 (Fase 5 — Motor de Roadmaps `v0.2.0`)  
-**Referência:** `SOC_Academy_Documento_Mestre_v1.0.pdf`, `docs/DATABASE.md`, `docs/SECURITY.md`, `docs/ADR/0003-design-system-and-official-ui.md` e `docs/ADR/0004-roadmap-engine-and-dag.md`
+**Versão:** 1.5 (Fase 5 — Motor de Roadmaps `v0.2.0` + ADR 0005 de Hospedagem Web)  
+**Referência:** `SOC_Academy_Documento_Mestre_v1.0.pdf`, `docs/DATABASE.md`, `docs/SECURITY.md`, `docs/ADR/0003-design-system-and-official-ui.md`, `docs/ADR/0004-roadmap-engine-and-dag.md` e `docs/ADR/0005-public-https-private-access-hosting.md`
 
 ---
 
@@ -35,3 +35,9 @@ A SOC Academy adota uma arquitetura de **monólito modular em Next.js 16 (App Ro
 - `/trilhas`: Gerenciamento de roadmaps ativos, planejados e arquivados.
 - `/recursos` e `/configuracoes`: Diretório técnico verificado e perfil autenticado em `public.profiles`.
 - `GET /api/health`: Endpoint de verificação operacional (`Cache-Control: no-store`).
+
+## 5. Arquitetura de Hospedagem e Implantação Web (Decisão Permanente — ADR 0005)
+
+- **Modelo de disponibilização:** aplicação publicada em endereço **HTTPS público** (subdomínio gratuito da hospedagem inicialmente) com **acesso exclusivamente privado** à conta única autorizada, garantindo uso contínuo em desktop, trabalho, faculdade e celular sem depender de `localhost`.
+- **Stack de hospedagem de custo zero:** **Vercel Hobby** (execução nativa de Next.js 16, App Router, `src/proxy.ts` e Server Actions) + **Supabase Free** (PostgreSQL 17, Auth e Storage em `sa-east-1`) + **GitHub Actions / integração Git** (deploy automático a partir da `main` protegida). Netlify permanece apenas como alternativa de contingência; VPS não é adotada.
+- **Planejamento de implantação:** a implantação definitiva com hardening completo (`Fase 9`), backup, testes de restauração e monitoramento permanece alocada na **Fase 10**, admitindo deploy inicial controlado antes da Fase 10 somente mediante validação do checklist de segurança da ADR 0005 e autorização explícita do responsável. Nenhuma contratação paga é permitida sem aprovação expressa.
