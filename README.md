@@ -2,7 +2,7 @@
 
 Plataforma web privada, de uso individual, destinada à organização, execução e acompanhamento de uma jornada estruturada de formação em cibersegurança defensiva e operações de SOC (Security Operations Center).
 
-> **Estado atual:** Fase 4 — Design System e Interface Oficial (`v0.1.1`). Design System, App Shell oficial, Dashboard sem dados fictícios, pesquisa `Ctrl + K`, tema funcional e `/configuracoes` com persistência em `public.profiles` implementados e validados. Motor de Roadmaps entra na Fase 5.
+> **Estado atual:** Fase 5 — Motor de Roadmaps (`v0.2.0`). Banco relacional com 5 entidades do roadmap sob RLS, motor DAG anti-ciclo, Roadmap Principal oficial com 9 módulos e 39 tópicos, Visualização Guiada, Visualização Gráfica (React Flow), CRUD com arquivamento lógico, `/trilhas` e Dashboard integrado aos dados reais do roadmap. Conteúdos teóricos e biblioteca entram na Fase 6.
 
 ## Pré-requisitos
 
@@ -85,3 +85,4 @@ A branch `main` é protegida no GitHub pelo Ruleset ativo **`Protect main`** (`I
 - [docs/ADR/0001-stack-and-architecture.md](./docs/ADR/0001-stack-and-architecture.md) — Decisões arquiteturais fundacionais.
 - [docs/ADR/0002-branch-protection-ruleset.md](./docs/ADR/0002-branch-protection-ruleset.md) — Configuração verificada do Ruleset `Protect main` no GitHub.
 - [docs/ADR/0003-design-system-and-official-ui.md](./docs/ADR/0003-design-system-and-official-ui.md) — Design System, tokens semânticos e arquitetura da interface oficial.
+- [docs/ADR/0004-roadmap-engine-and-dag.md](./docs/ADR/0004-roadmap-engine-and-dag.md) — Motor de roadmaps, DAG anti-ciclo, fonte única de verdade e arquivamento lógico.

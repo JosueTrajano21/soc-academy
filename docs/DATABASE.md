@@ -1,6 +1,6 @@
 # Modelagem e Governança de Banco de Dados — SOC Academy
 
-**Versão:** 1.0 (Fase 3 — Marco `v0.1.0`)  
+**Versão:** 2.0 (Fase 5 — Motor de Roadmaps `v0.2.0`)  
 **Engine:** PostgreSQL 17 (Supabase dedicado `soc-academy`, região `sa-east-1` — São Paulo)
 
 ---
@@ -9,58 +9,59 @@
 
 1. **Identificadores `UUID`** em todas as entidades.
 2. **Isolamento por Row Level Security (RLS)** obrigatório em 100% das tabelas expostas no schema `public`.
-3. **Privilégio mínimo:** a role `anon` tem privilégios explicitamente revogados em tabelas privadas.
-4. **Preservação de histórico:** evitar `ON DELETE CASCADE` que apague histórico de aprendizagem; adotar `ON DELETE RESTRICT` e arquivamento lógico (`archived_at`) nas entidades de domínio.
-5. **Migrations versionadas:** toda alteração estrutural é registrada em `supabase/migrations/` com timestamp oficial sincronizado com o banco.
+3. **Privilégio mínimo:** nenhuma política RLS é concedida à role `anon`; toda consulta/mutação exige usuário `authenticated` dono do registro (`(select auth.uid()) = user_id`).
+4. **Preservação de histórico:** `ON DELETE RESTRICT` nas chaves estrangeiras e arquivamento lógico (`archived_at`) para nunca apagar registros de aprendizagem.
+5. **Migrations versionadas:** toda alteração estrutural é aplicada e versionada em `supabase/migrations/` com timestamp sincronizado com o banco remoto.
 
 ---
 
-## 2. Esquemas e Tabelas Implementadas (Fase 3)
+## 2. Esquemas e Tabelas Implementadas
 
 ### 2.1. Schema `private` (não exposto na Data API)
 - Privilégios revogados de `PUBLIC`, `anon` e `authenticated`.
-- **`private.authorized_accounts`:**
-  - `email text primary key` (normalizado em minúsculas, contendo exclusivamente a conta autorizada do responsável).
-  - `created_at timestamptz not null default now()`.
-- **`private.handle_new_user()` (trigger `on_auth_user_created` em `auth.users`):**
-  - Executa com `SECURITY DEFINER` e `SET search_path = ''`, fora do schema `public`, com `EXECUTE` revogado de `PUBLIC`, `anon` e `authenticated`.
-  - Valida o e-mail contra `private.authorized_accounts`; rejeita qualquer cadastro não autorizado com `SQLSTATE 42501` e cria automaticamente o registro correspondente em `public.profiles`.
+- **`private.authorized_accounts`:** `email text primary key` (conta única autorizada do responsável).
+- **`private.handle_new_user()` (trigger `on_auth_user_created` em `auth.users`):** `SECURITY DEFINER`, `SET search_path = ''`; bloqueia cadastros não autorizados (`SQLSTATE 42501`) e cria o registro em `public.profiles`.
 
-### 2.2. Schema `public`
-- **`public.profiles`:**
-  - `id uuid primary key references auth.users(id) on delete restrict`
-  - `email text not null unique` (`lower(trim(email))`)
-  - `display_name text not null` (`char_length(trim(display_name)) >= 2`)
-  - `role_title text not null default 'Analista SOC em Formacao'`
-  - `preferences_json jsonb not null default '{}'::jsonb`
-  - `created_at timestamptz not null default now()`
-  - `updated_at timestamptz not null default now()` (mantido pelo trigger `set_profiles_updated_at` -> `public.set_updated_at()`, `SECURITY INVOKER`).
+### 2.2. Schema `public` — Identidade (Fase 3)
+- **`public.profiles`:** `id uuid primary key references auth.users(id) on delete restrict`, `email`, `display_name`, `role_title`, `preferences_json`, `created_at`, `updated_at`.
+  - RLS ativa (`profiles_select_own`, `profiles_insert_own`, `profiles_update_own`), sem `DELETE`.
 
-### 2.3. Privilégios e Políticas RLS em `public.profiles`
-- `REVOKE ALL ON TABLE public.profiles FROM public, anon;`
-- `GRANT SELECT, INSERT, UPDATE ON TABLE public.profiles TO authenticated;` (sem `DELETE`).
-- `ALTER TABLE public.profiles ENABLE ROW LEVEL SECURITY;`
-- Políticas ativas (usando `(select auth.uid())` para avaliação única por consulta):
-  - `profiles_select_own`: `FOR SELECT TO authenticated USING ((select auth.uid()) = id)`
-  - `profiles_insert_own`: `FOR INSERT TO authenticated WITH CHECK ((select auth.uid()) = id)`
-  - `profiles_update_own`: `FOR UPDATE TO authenticated USING ((select auth.uid()) = id) WITH CHECK ((select auth.uid()) = id)`
+### 2.3. Schema `public` — Motor de Roadmaps (Fase 5)
+
+| Tabela | Colunas-Chave e Regras | Integridade e Triggers | Políticas RLS (`authenticated`) |
+| :--- | :--- | :--- | :--- |
+| **`public.roadmaps`** | `id`, `user_id`, `slug`, `title`, `description`, `status` (`active \| planned \| archived`), `is_primary`, `sort_order`, `archived_at` | `unique (user_id, slug)`, `roadmaps_primary_not_archived`, índice único parcial `roadmaps_one_primary_per_user_idx`, `set_updated_at` | `SELECT`, `INSERT`, `UPDATE` (`(select auth.uid()) = user_id`; sem `DELETE`) |
+| **`public.modules`** | `id`, `user_id`, `roadmap_id`, `code`, `title`, `description`, `practical_focus`, `sort_order`, `archived_at` | `ON DELETE RESTRICT`, `unique (roadmap_id, code)`, índice parcial ativo `(roadmap_id, sort_order)`, `set_updated_at` | `SELECT`, `INSERT`, `UPDATE` (`(select auth.uid()) = user_id`; sem `DELETE`) |
+| **`public.topics`** | `id`, `user_id`, `roadmap_id`, `module_id`, `code`, `slug`, `title`, `description`, `objective`, `difficulty`, `estimated_minutes`, `require_theory`, `require_activity`, `require_assessment`, `sort_order`, `archived_at` | `ON DELETE RESTRICT`, `unique (roadmap_id, code)`, `unique (roadmap_id, slug)`, trigger `validate_topic_module_consistency()`, `set_updated_at` | `SELECT`, `INSERT`, `UPDATE` (`(select auth.uid()) = user_id`; sem `DELETE`) |
+| **`public.topic_dependencies`** | `id`, `user_id`, `roadmap_id`, `topic_id`, `prerequisite_topic_id`, `created_at` | `no_self_loop`, `unique (topic_id, prerequisite_topic_id)`, trigger `validate_topic_dependency()` com CTE recursivo anti-ciclo (`SQLSTATE 23514`) | `SELECT`, `INSERT`, `DELETE` (`(select auth.uid()) = user_id`) |
+| **`public.topic_progress`** | `id`, `user_id`, `topic_id`, `status` (`locked \| available \| in_progress \| awaiting_assessment \| completed`), `theory_completed`, `activity_completed`, `assessment_passed`, `manual_unlock`, `manual_unlock_reason`, `manual_unlocked_by`, `manual_unlocked_at`, `manual_unlock_audit (jsonb)`, `started_at`, `completed_at` | `ON DELETE RESTRICT`, `unique (user_id, topic_id)`, constraint `topic_progress_manual_unlock_audit_chk` exigindo justificativa >= 10 chars + ator + data, `set_updated_at` | `SELECT`, `INSERT`, `UPDATE` (`(select auth.uid()) = user_id`; sem `DELETE`) |
 
 ---
 
-## 3. Histórico de Migrations
+## 3. Carga Inicial Oficial (Seed Idempotente)
+
+A migration `20261215051143_seed_official_soc_n1_roadmap.sql` provisiona de forma idempotente para a conta única autorizada:
+- **Roadmap 1 (`formacao-soc-n1-blue-team-junior`, `active`, `is_primary = true`):** 9 módulos (`M01`–`M09`), 39 tópicos (`1.1`–`9.5`) com descrições e objetivos fiéis à Seção 5.1 de `docs/CURRICULUM_RESEARCH.md`, 73 arestas DAG coerentes entre módulos/tópicos e 39 registros de progresso (`1.1` e `2.1` em `available`; 37 em `locked`; 0 concluídos).
+- **Roadmap 2 (`transicao-soc-n2-blue-team-intermediario`, `planned`):** 0 módulos/tópicos.
+- **Roadmap 3 (`certificacoes-e-empregabilidade-soc`, `planned`):** 0 módulos/tópicos.
+
+---
+
+## 4. Histórico de Migrations
 
 | Versão | Arquivo | Descrição | Advisors (`security` / `performance`) |
 | :--- | :--- | :--- | :--- |
-| `20261215034928` | `supabase/migrations/20261215034928_initial_schema_and_profiles.sql` | Schema `private`, trava de conta única `authorized_accounts`, `public.profiles`, triggers e políticas RLS. | `0` alertas de segurança / `0` alertas de performance |
+| `20261215034928` | `supabase/migrations/20261215034928_initial_schema_and_profiles.sql` | Schema `private`, trava de conta única `authorized_accounts`, `public.profiles`, triggers e RLS. | `0` alertas em tabelas |
+| `20261215050950` | `supabase/migrations/20261215050950_create_roadmaps_and_modules.sql` | Tabelas `public.roadmaps` e `public.modules`, índices parciais, unicidade de roadmap principal e RLS. | `0` alertas de segurança / `0` FKs sem índice |
+| `20261215051028` | `supabase/migrations/20261215051028_create_topics_dependencies_and_progress.sql` | Tabelas `public.topics`, `public.topic_dependencies` (trigger CTE anti-ciclo) e `public.topic_progress` (auditoria de liberação manual), índices e RLS. | `0` alertas de segurança / `0` FKs sem índice |
+| `20261215051143` | `supabase/migrations/20261215051143_seed_official_soc_n1_roadmap.sql` | Carga oficial dos 3 roadmaps (1 ativo com 9 módulos, 39 tópicos e 73 arestas DAG + 2 planejados). | Validado sem ciclos |
 
 ---
 
-## 4. Entidades Planejadas para Fases Futuras (Ainda Não Criadas)
+## 5. Entidades Planejadas para Fases Futuras (Ainda Não Criadas)
 
-As demais entidades previstas na Seção 7.1 do Documento Mestre serão adicionadas via migrations dedicadas nas fases correspondentes:
-- **Fase 5 (Roadmaps):** `roadmaps`, `modules`, `topics`, `topic_dependencies`, `topic_progress`.
 - **Fase 6 (Conteúdo e Biblioteca):** `topic_contents`, `resources`, `topic_resources`.
 - **Fase 7 (Atividades e Avaliações):** `activities`, `activity_submissions`, `assessments`, `questions`, `question_options`, `assessment_attempts`, `attempt_answers` + bucket privado no Storage.
 - **Fase 8 (Diário):** `study_sessions`.
 
-Tipos TypeScript gerados diretamente do schema real ficam em `src/types/database.types.ts`.
+Tipos TypeScript gerados diretamente do schema real estão versionados em `src/types/database.types.ts`.
