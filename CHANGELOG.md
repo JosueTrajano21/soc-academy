@@ -6,10 +6,19 @@ O formato segue [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/) e o 
 ## [Unreleased]
 
 ### Added
+- **Primeiro Deploy de Produção em HTTPS (`https://soc-academy-three.vercel.app`):**
+  - Integração GitHub–Vercel concluída no projeto Hobby gratuito `soc-academy` (`prj_Rcje5qzOiEh9roZmOpn44V2fCw1U`, branch `main`, região `gru1`, Node `24.x`) e primeiro deployment de produção `dpl_46ggFNoC5QQP7ce8aJE9WszpZB7z` validado em estado `READY`.
+  - Validação completa em HTTPS de `/api/health` (`200`, `0.4.0`), `/login` (`200` desktop e mobile `390x844` sem overflow), `307 → /login` nas 8 rotas privadas com `Cache-Control: no-store`, proteção anti-Open Redirect em `/auth/callback` e `/auth/confirm`, cabeçalhos `HSTS` + `CSP` (`upgrade-insecure-requests`, sem `unsafe-eval`) e **0 erros de runtime** nos logs da Vercel.
 - **Memória Central do Projeto e Portal de Documentação Offline:**
   - Criado `docs/PROJECT_CONTEXT.md` como referência central consolidando visão, objetivos de aprendizagem, filosofia pedagógica, currículo oficial atual (7 Grandes Etapas / 43 tópicos verificados no Supabase), preferências de UX e engenharia, arquitetura real, histórico `v0.1.0`–`v0.4.0`, síntese fiel dos ADRs `0001`–`0007`, auditoria técnica real (GitHub, Supabase, Vercel e Aplicação), análise crítica priorizada (`P0`–`P3`) de pendências e re-auditoria da publicação web.
   - Criado o gerador sem dependências externas `scripts/build-project-guide.mjs` (`npm run docs:guide`) e o portal navegável offline `docs/project-guide/index.html` (Dark Mode oficial, sidebar recolhível + drawer mobile, pesquisa em JavaScript sem acento-sensibilidade com atalho `Ctrl+K`, índice lateral, breadcrumbs, navegação entre capítulos, botão voltar ao topo e links para os documentos técnicos).
   - Adicionada suíte de verificação `tests/unit/project-guide.test.ts` (5 testes) garantindo sincronia SHA-256 entre Markdown e HTML, 100% de links internos e relativos válidos, validade sintática do JS embutido e ausência de segredos.
+
+### Changed
+- **Triagem dos PRs do Dependabot (`#3`–`#7`) e Sincronização Documental:**
+  - Atualizadas as GitHub Actions do CI (`.github/workflows/ci.yml`) para `actions/checkout@v7` e `actions/setup-node@v7` (consolidando PRs `#3` e `#4`).
+  - Fechados os PRs major incompatíveis ou fora de ciclo (`#7` `typescript 7.0.2`, incompatível com `eslint-config-next@16.5.1`; `#5` `@types/node 26`, acima do runtime alvo Node `24.x`; `#6` `eslint 10`, adiado para revisão dedicada) e ajustado `.github/dependabot.yml` para ignorar atualizações `semver-major` dessas 3 devDependencies mantendo alertas de segurança e minor/patch ativos.
+  - Sincronizados `docs/PRODUCT_SPECIFICATION.md`, `docs/ARCHITECTURE.md`, `docs/DEPLOYMENT.md`, `docs/PROJECT_CONTEXT.md` e `docs/project-guide/index.html` com o estado real da publicação `v0.4.0`.
 
 ## [0.4.0] - 2026-12-15
 

@@ -6,7 +6,7 @@
     <meta name="soc-source-file" content="docs/PROJECT_CONTEXT.md" />
     <meta
       name="soc-source-sha256"
-      content="202a43f1568ecbbff796db3a4d07dbf395a880fe40a2d377fe538bf7d9931a6c"
+      content="756a08bd45475532c36ffb31100efa0ed93822fb2fbeda44d092193c57a6a84b"
     />
     <title>SOC Academy — Memória Central do Projeto, Visão e Auditoria Técnica</title>
     <style>
@@ -1215,13 +1215,13 @@
           </li>
           <li>
             <a
-              href="#12-situacao-especifica-da-publicacao-re-auditoria-atualizada"
+              href="#12-situacao-especifica-da-publicacao-producao-ativa-em-https"
               class="nav-link"
-              data-chapter-link="12-situacao-especifica-da-publicacao-re-auditoria-atualizada"
+              data-chapter-link="12-situacao-especifica-da-publicacao-producao-ativa-em-https"
             >
               <span class="nav-num">12</span>
               <span class="nav-label"
-                >Situação Específica da Publicação (Re-auditoria Atualizada)</span
+                >Situação Específica da Publicação (Produção Ativa em HTTPS)</span
               >
             </a>
           </li>
@@ -1292,11 +1292,18 @@
           </h1>
           <div class="hero-intro">
             <p>
-              <strong>Versão de referência:</strong> <code>v0.4.0</code> (commit
-              <code>17ed29f</code> na branch <code>main</code>)<br /><strong
+              <strong>Versão de referência:</strong> <code>v0.4.0</code> (branch
+              <code>main</code>, publicação web ativa em
+              <code>https://soc-academy-three.vercel.app</code>)<br /><strong
                 >Data da auditoria:</strong
               >
-              2026-12-15<br /><strong>Repositório oficial:</strong>
+              2026-12-15<br /><strong>URL pública HTTPS (acesso privado):</strong>
+              <a
+                href="https://soc-academy-three.vercel.app"
+                target="_blank"
+                rel="noopener noreferrer"
+                >https://soc-academy-three.vercel.app</a
+              ><br /><strong>Repositório oficial:</strong>
               <a
                 href="https://github.com/JosueTrajano21/soc-academy"
                 target="_blank"
@@ -1337,7 +1344,7 @@
             </a>
             <a
               class="btn-secondary"
-              href="#12-situacao-especifica-da-publicacao-re-auditoria-atualizada"
+              href="#12-situacao-especifica-da-publicacao-producao-ativa-em-https"
             >
               Situação da Publicação Web
             </a>
@@ -3322,20 +3329,35 @@
                   <tr>
                     <td><strong>Concluído e comprovado</strong></td>
                     <td>
-                      Fundação Next.js 16 + TS strict + Tailwind v4; CI/CD + Ruleset
-                      <code>Protect main</code> (<code>ID 29546561</code>); Supabase
-                      dedicado <code>soc-academy</code> com 7 migrations sincronizadas e
-                      RLS ativo nas 9 tabelas públicas; trava de conta única
-                      <code>private.authorized_accounts</code>; Design System e App
-                      Shell; Motor de Roadmaps v2 (7 etapas / 43 tópicos / 81 arestas
-                      DAG / UX progressiva); Piloto publicado <code>SO2.1</code> +
-                      Biblioteca com 25 recursos verificados e 35 vínculos;
-                      <code>HSTS</code> + <code>CSP</code> validados em
-                      <code>next start</code>; 83 testes unitários/UI + 18 testes RLS ao
-                      vivo + <code>npm audit</code> com 0 vulnerabilidades;
-                      <code>ntfy</code> operacional validado; projeto Vercel Hobby
-                      <code>soc-academy</code> criado com 4 variáveis de ambiente e
-                      domínio verificado <code>soc-academy-three.vercel.app</code>.
+                      Fundação Next.js 16 + TS strict + Tailwind v4; CI/CD (<code
+                        >actions/checkout@v7</code
+                      >
+                      + <code>actions/setup-node@v7</code>) + Ruleset
+                      <code>Protect main</code> (<code>ID 29546561</code>) + Dependabot
+                      triado; Supabase dedicado <code>soc-academy</code> com 7
+                      migrations sincronizadas e RLS ativo nas 9 tabelas públicas; trava
+                      de conta única <code>private.authorized_accounts</code>; Design
+                      System e App Shell; Motor de Roadmaps v2 (7 etapas / 43 tópicos /
+                      81 arestas DAG / UX progressiva); Piloto publicado
+                      <code>SO2.1</code> + Biblioteca com 25 recursos verificados e 35
+                      vínculos;
+                      <strong
+                        >1º deploy de produção ativo (<code>READY</code>,
+                        <code>dpl_46ggFNoC5QQP7ce8aJE9WszpZB7z</code>) em
+                        <code>https://soc-academy-three.vercel.app</code></strong
+                      >
+                      com integração GitHub–Vercel (<code>main</code>),
+                      <code>/api/health</code> (<code>200</code>, <code>0.4.0</code>),
+                      <code>/login</code> (<code>200</code> desktop e mobile
+                      <code>390x844</code> sem overflow), <code>307 → /login</code> nas
+                      8 rotas privadas, anti-Open Redirect, <code>HSTS</code> +
+                      <code>CSP</code> (<code>upgrade-insecure-requests</code>, sem
+                      <code>unsafe-eval</code>) e <strong>0 erros de runtime</strong>;
+                      88 testes unitários/UI + 18 testes RLS ao vivo +
+                      <code>npm audit</code> com 0 vulnerabilidades;
+                      <code>ntfy</code> operacional validado; documentação sincronizada
+                      e portal HTML offline
+                      (<code>docs/project-guide/index.html</code>).
                     </td>
                   </tr>
                   <tr>
@@ -3345,16 +3367,15 @@
                       >
                     </td>
                     <td>
-                      Experiência completa autenticada da <code>v0.4.0</code> no
-                      navegador (Dashboard real, novo <code>/roadmap</code> progressivo
-                      em desktop e celular, leitura de <code>SO2.1</code>,
-                      <code>/biblioteca</code>, <code>/cursos</code>,
-                      <code>/configuracoes</code>, fluxo de marcação/reabertura de
-                      progresso e recuperação de senha ponta a ponta). Na auditoria
-                      local de navegador da <code>v0.4.0</code>, apenas
-                      <code>/login</code> e os redirecionamentos
-                      <code>307 → /login</code> foram verificados sem contornar
-                      autenticação.
+                      Fluxo autenticado completo em produção
+                      (<code>https://soc-academy-three.vercel.app</code>) com a senha
+                      pessoal da conta autorizada: login real, callback/recuperação de
+                      senha via e-mail, navegação autenticada em Dashboard, Roadmap v2
+                      (7 etapas), leitura de <code>SO2.1</code>, Biblioteca,
+                      persistência de progresso entre dispositivos (desktop/celular) e
+                      logout. Sem contornar autenticação, apenas <code>/login</code>,
+                      redirecionamentos <code>307 → /login</code>, segurança HTTP e
+                      ausência de erros de runtime foram verificados em produção.
                     </td>
                   </tr>
                   <tr>
@@ -3363,51 +3384,39 @@
                     </td>
                     <td>
                       Escala editorial dos 42 tópicos restantes (começando por
-                      <code>E01</code>: <code>F1.1</code>–<code>F1.4</code>); Fase 7
-                      (Laboratórios, entregas com evidências no Storage privado e
-                      Avaliações com banco de questões); Fase 8 (Diário de Estudos,
-                      tempo real de estudo, atividades recentes e conquistas); Fase 9
-                      (testes E2E Playwright e revisão de segurança completa); Fase 10
-                      (backup/restauração <code>docs/BACKUP_AND_RECOVERY.md</code> e
-                      monitoramento contínuo); busca global real no
-                      <code>Ctrl + K</code>; triagem dos 5 PRs abertos do Dependabot
-                      (<code>#3</code>–<code>#7</code>); sincronização de versões em
-                      <code>docs/PRODUCT_SPECIFICATION.md</code> e
-                      <code>docs/ARCHITECTURE.md</code>.
+                      <code>E01</code>: <code>F1.1</code>–<code>F1.4</code> após
+                      validação do piloto <code>SO2.1</code>); busca global real no
+                      <code>Ctrl + K</code>; Fase 7 (Laboratórios, entregas com
+                      evidências no Storage privado e Avaliações com banco de questões);
+                      Fase 8 (Diário de Estudos, tempo real de estudo e atividades
+                      recentes); Fase 9 (testes E2E Playwright e revisão final de
+                      segurança); Fase 10 (backup/restauração
+                      <code>docs/BACKUP_AND_RECOVERY.md</code> e mitigação de pausa de 7
+                      dias do Supabase Free).
                     </td>
                   </tr>
                   <tr>
                     <td><strong>Dependente de ação do responsável</strong></td>
                     <td>
-                      (1) Autorizar <strong>Login Connection com GitHub</strong> na
-                      conta Vercel e vincular o repositório
-                      <code>JosueTrajano21/soc-academy</code> ao projeto
-                      <code>soc-academy</code>; (2) Configurar
-                      <strong>Site URL</strong> e <strong>Redirect URLs</strong> HTTPS
-                      de produção (<code
-                        >https://soc-academy-three.vercel.app/auth/callback</code
-                      >
-                      e <code>/auth/confirm</code>) no painel de Auth do Supabase; (3)
-                      Avaliar qualitativamente o tópico piloto <code>SO2.1</code> e
-                      testar pessoalmente a sessão autenticada; (4) Habilitar
-                      <strong>MFA (TOTP)</strong> na conta única do Supabase após o
-                      acesso em produção.
+                      (1) Realizar o teste pessoal autenticado em
+                      <code>https://soc-academy-three.vercel.app/login</code> (login,
+                      recuperação de senha se desejar validar o e-mail, Dashboard,
+                      Roadmap, <code>SO2.1</code>, Biblioteca, progresso entre
+                      dispositivos e logout); (2) Avaliar qualitativamente o tópico
+                      piloto <code>SO2.1</code> para liberar a produção da Etapa
+                      <code>E01</code> (<code>F1.1</code>–<code>F1.4</code>); (3)
+                      Habilitar <strong>MFA (TOTP)</strong> na conta única do Supabase
+                      Auth e confirmar <em>Allow new users to sign up</em> desabilitado
+                      no painel.
                     </td>
                   </tr>
                   <tr>
-                    <td><strong>Bloqueado por serviço externo</strong></td>
+                    <td><strong>Bloqueado / limitado por serviço externo</strong></td>
                     <td>
-                      Primeiro deploy automático de produção na Vercel a partir da
-                      <code>main</code> (aguardando vínculo OAuth GitHub na conta Vercel
-                      — API retorna
-                      <code
-                        >You need to add a Login Connection to your GitHub account
-                        first</code
-                      >
-                      e <code>git_namespaces = []</code>). Aviso externo
-                      <code>auth_leaked_password_protection</code> no Supabase Advisor
-                      (recurso dependente de configuração/plano do Auth). Política de
-                      pausa após 7 dias de inatividade no plano Supabase Free.
+                      Aviso externo <code>auth_leaked_password_protection</code> no
+                      Supabase Advisor (dependente de configuração/plano do Auth).
+                      Política de pausa após 7 dias sem atividade no plano Supabase
+                      Free.
                     </td>
                   </tr>
                 </tbody>
@@ -3435,9 +3444,9 @@
                 preservada conforme diretriz).
               </li>
               <li>
-                <strong>Branch <code>main</code>:</strong> commit
-                <code>17ed29f</code> (<code>2026-12-15T13:47:58Z</code>), 15 PRs totais
-                (10 integrados; PR #15 mais recente).
+                <strong>Branch <code>main</code>:</strong> sincronizada após PR #15
+                (<code>v0.4.0</code>), PR #16 (memória central + portal HTML) e PR de
+                sincronização pós-publicação.
               </li>
               <li>
                 <strong>Tags publicadas:</strong> <code>v0.1.0</code>,
@@ -3449,25 +3458,29 @@
                 <code>Protect main</code> (<code>ID 29546561</code>,
                 <code>enforcement: active</code>), checks obrigatórios
                 <code>Quality &amp; Build</code> e
-                <code>Dependency Security</code> aprovados no PR #15.
+                <code>Dependency Security</code> operando com
+                <code>actions/checkout@v7</code> e <code>actions/setup-node@v7</code>.
               </li>
               <li>
                 <strong>Dependabot:</strong> <code>0</code> alertas abertos de
-                vulnerabilidade; <strong>5 PRs automáticos abertos</strong> aguardando
-                triagem (<code>#3</code> <code>actions/setup-node 4→7</code>,
-                <code>#4</code> <code>actions/checkout 4→7</code>, <code>#5</code>
-                <code>@types/node 22→26</code>, <code>#6</code>
-                <code>eslint 9→10</code>, <code>#7</code>
-                <code>typescript 5.9→7.0</code> — este último com falha esperada no CI
-                por ser major breaking).
+                vulnerabilidade; os 5 PRs anteriores (<code>#3</code>–<code>#7</code>)
+                foram triados com critérios técnicos (<code>#3</code>/<code>#4</code>
+                consolidados em <code>ci.yml</code>; <code>#7</code>
+                <code>typescript 7.0.2</code>, <code>#5</code>
+                <code>@types/node 26</code> e <code>#6</code>
+                <code>eslint 10</code> fechados por incompatibilidade ou risco major
+                fora de ciclo, com regras <code>ignore</code> de
+                <code>semver-major</code> adicionadas em
+                <code>.github/dependabot.yml</code>).
               </li>
               <li>
-                <strong>Integridade da documentação detectada na auditoria:</strong>
-                <code>docs/PRODUCT_SPECIFICATION.md</code> (ainda sinaliza
-                <code>v0.2.0</code>) e <code>docs/ARCHITECTURE.md</code> (ainda sinaliza
-                <code>v0.3.0</code> / 81 testes) ficaram atrasados em relação à
-                <code>v0.4.0</code>; <code>docs/BACKUP_AND_RECOVERY.md</code> ainda não
-                existe (Fase 10).
+                <strong>Integridade da documentação:</strong>
+                <code>docs/PRODUCT_SPECIFICATION.md</code>,
+                <code>docs/ARCHITECTURE.md</code>, <code>docs/DEPLOYMENT.md</code>,
+                <code>docs/PROJECT_CONTEXT.md</code> e
+                <code>docs/project-guide/index.html</code> sincronizados com
+                <code>v0.4.0</code>; <code>docs/BACKUP_AND_RECOVERY.md</code> permanece
+                planejado para a Fase 10.
               </li>
             </ul>
             <h4
@@ -3503,11 +3516,13 @@
                 rascunhos; 25 recursos ativos; 35 vínculos <code>topic_resources</code>.
               </li>
               <li>
-                <strong>Limitação de verificação:</strong> a tela
-                <strong>Authentication → URL Configuration</strong> (Site URL / Redirect
-                URLs) e o toggle <strong>Allow new users to sign up</strong> do
-                Dashboard do Supabase não são consultáveis via SQL/MCP — requerem
-                conferência visual no painel pelo responsável.
+                <strong>URLs de Auth:</strong> configuradas pelo responsável para
+                <code>https://soc-academy-three.vercel.app</code> (<code
+                  >/auth/callback</code
+                >
+                e <code>/auth/confirm</code>) preservando <code>localhost</code> (por
+                limitação da API SQL/MCP, a comprovação definitiva se dará no
+                login/callback real em produção).
               </li>
             </ul>
             <h4
@@ -3530,6 +3545,12 @@
                 >).
               </li>
               <li>
+                <strong>Integração GitHub:</strong> ativa
+                (<code>JosueTrajano21/soc-academy</code>,
+                <code>installationId: 193449435</code>, branch de produção
+                <code>main</code>).
+              </li>
+              <li>
                 <strong>Configuração:</strong> framework <code>nextjs</code>, Node
                 <code>24.x</code>, região <code>gru1</code>,
                 <code>ssoProtection: preview</code>, domínio
@@ -3543,17 +3564,20 @@
                 <code>securityIssues: []</code>.
               </li>
               <li>
-                <strong>Integração GitHub e Deployments:</strong>
-                <code>git_namespaces: []</code>, <code>deployments: 0</code>,
-                <code>live: false</code>, <code>latestDeployment: null</code>. Nenhum
-                build de produção foi executado ainda.
+                <strong>Deployment de Produção:</strong>
+                <code>dpl_46ggFNoC5QQP7ce8aJE9WszpZB7z</code> com status
+                <strong><code>READY</code></strong> (<code>aliasError: null</code>,
+                build em 50s), <strong>0 erros de runtime</strong> (<code
+                  >get_runtime_errors</code
+                >
+                e <code>get_runtime_logs</code>).
               </li>
             </ul>
-            <h4 id="aplicacao-v0-4-0" class="doc-h4">
-              Aplicação (<code>v0.4.0</code>)<a
+            <h4 id="aplicacao-v0-4-0-local-e-producao-https" class="doc-h4">
+              Aplicação (<code>v0.4.0</code> — Local e Produção HTTPS)<a
                 class="anchor-link"
-                href="#aplicacao-v0-4-0"
-                aria-label="Link para Aplicação (v0.4.0)"
+                href="#aplicacao-v0-4-0-local-e-producao-https"
+                aria-label="Link para Aplicação (v0.4.0 — Local e Produção HTTPS)"
                 >#</a
               >
             </h4>
@@ -3572,10 +3596,10 @@
                 <code>/avaliacoes</code> e <code>/diario</code>.
               </li>
               <li>
-                <strong>Testes automatizados:</strong> 83 unitários/UI (18 arquivos) +
-                18 integração RLS (3 arquivos) + build + smoke test
-                <code>next start</code> + <code>npm audit</code> (0 vulnerabilidades).
-                Sem suíte E2E Playwright ainda (<code>tests/e2e/</code>).
+                <strong>Testes automatizados:</strong> 88 unitários/UI (19 arquivos) +
+                18 integração RLS (3 arquivos) + build + auditoria HTTPS ao vivo em
+                produção + <code>npm audit</code> (0 vulnerabilidades). Sem suíte E2E
+                Playwright ainda (<code>tests/e2e/</code>).
               </li>
             </ul>
           </div>
@@ -3627,102 +3651,59 @@
               como concluído sem evidência.
             </p>
             <h3
-              id="p0-bloqueia-a-utilizacao-em-producao-ou-a-publicacao-web"
+              id="p0-bloqueia-a-confirmacao-completa-do-uso-autenticado-em-producao"
               class="doc-h3"
             >
-              <span class="prio-badge prio-p0">P0</span> — Bloqueia a utilização em
-              produção ou a publicação web<a
+              <span class="prio-badge prio-p0">P0</span> — Bloqueia a confirmação
+              completa do uso autenticado em produção<a
                 class="anchor-link"
-                href="#p0-bloqueia-a-utilizacao-em-producao-ou-a-publicacao-web"
-                aria-label="Link para P0 — Bloqueia a utilização em produção ou a publicação web"
+                href="#p0-bloqueia-a-confirmacao-completa-do-uso-autenticado-em-producao"
+                aria-label="Link para P0 — Bloqueia a confirmação completa do uso autenticado em produção"
                 >#</a
               >
             </h3>
             <h4
-              id="p0-1-concluir-o-vinculo-github-vercel-e-publicar-o-1-deployment-de-producao"
+              id="p0-1-concluir-o-vinculo-github-vercel-e-publicar-o-1-deployment-de-producao-concluido"
               class="doc-h4"
             >
-              <span class="prio-badge prio-p0">P0.1</span> — Concluir o vínculo GitHub →
-              Vercel e publicar o 1º deployment de produção<a
+              <span class="prio-badge prio-p0">P0.1</span> — ~~Concluir o vínculo GitHub
+              → Vercel e publicar o 1º deployment de produção~~ <em>(CONCLUÍDO)</em
+              ><a
                 class="anchor-link"
-                href="#p0-1-concluir-o-vinculo-github-vercel-e-publicar-o-1-deployment-de-producao"
-                aria-label="Link para P0.1 — Concluir o vínculo GitHub → Vercel e publicar o 1º deployment de produção"
+                href="#p0-1-concluir-o-vinculo-github-vercel-e-publicar-o-1-deployment-de-producao-concluido"
+                aria-label="Link para P0.1 — ~~Concluir o vínculo GitHub → Vercel e publicar o 1º deployment de produção~~ (CONCLUÍDO)"
                 >#</a
               >
             </h4>
             <ul>
               <li>
-                <strong>O que falta:</strong> conectar a conta GitHub na Vercel (<code
-                  >Login Connections</code
-                >), vincular <code>JosueTrajano21/soc-academy</code> ao projeto
-                <code>soc-academy</code> e concluir o primeiro build
-                <code>READY</code> em <code>https://soc-academy-three.vercel.app</code>.
-              </li>
-              <li>
-                <strong>Por que é necessário:</strong> hoje existem
-                <code>0</code> deployments (<code>live: false</code>), impedindo o
-                acesso fora de <code>localhost</code> (trabalho, faculdade e celular)
-                exigido pelo <code>ADR 0005</code>.
-              </li>
-              <li>
-                <strong>O que depende de você:</strong> autorizar o OAuth do GitHub na
-                Vercel e vincular o repositório nas configurações do projeto.
-              </li>
-              <li>
-                <strong>O que pode ser executado autonomamente:</strong> após o vínculo,
-                acompanhar/disparar o deploy, verificar build logs, executar auditoria
-                HTTP (<code>200</code> em <code>/api/health</code>,
-                <code>307 → /login</code> nas 8 rotas privadas, cabeçalhos
-                <code>HSTS</code>/<code>CSP</code>), escanear
-                <code>get_runtime_errors</code>, testar responsividade e enviar
-                confirmação no <code>ntfy</code>.
-              </li>
-              <li>
-                <strong>Como validar que foi concluído:</strong> deployment com status
-                <code>READY</code> em <code>https://soc-academy-three.vercel.app</code>,
-                zero erros de runtime e checklist da Seção 6 de
-                <code>docs/DEPLOYMENT.md</code> comprovado.
+                <strong>Status:</strong> <strong>Concluído e comprovado</strong> em
+                <code>https://soc-academy-three.vercel.app</code>
+                (<code>dpl_46ggFNoC5QQP7ce8aJE9WszpZB7z</code>, <code>READY</code>, 0
+                erros de runtime, cabeçalhos <code>HSTS</code>/<code>CSP</code> e
+                bloqueio <code>307 → /login</code> verificados).
               </li>
             </ul>
             <h4
-              id="p0-2-configurar-site-url-e-redirect-urls-https-no-supabase-auth"
+              id="p0-2-configurar-site-url-e-redirect-urls-https-no-supabase-auth-configurado-aguardando-teste-real"
               class="doc-h4"
             >
-              <span class="prio-badge prio-p0">P0.2</span> — Configurar Site URL e
-              Redirect URLs HTTPS no Supabase Auth<a
+              <span class="prio-badge prio-p0">P0.2</span> — ~~Configurar Site URL e
+              Redirect URLs HTTPS no Supabase Auth~~
+              <em>(CONFIGURADO — AGUARDANDO TESTE REAL)</em
+              ><a
                 class="anchor-link"
-                href="#p0-2-configurar-site-url-e-redirect-urls-https-no-supabase-auth"
-                aria-label="Link para P0.2 — Configurar Site URL e Redirect URLs HTTPS no Supabase Auth"
+                href="#p0-2-configurar-site-url-e-redirect-urls-https-no-supabase-auth-configurado-aguardando-teste-real"
+                aria-label="Link para P0.2 — ~~Configurar Site URL e Redirect URLs HTTPS no Supabase Auth~~ (CONFIGURADO — AGUARDANDO TESTE REAL)"
                 >#</a
               >
             </h4>
             <ul>
               <li>
-                <strong>O que falta:</strong> cadastrar
-                <code>https://soc-academy-three.vercel.app</code> como Site URL e
-                adicionar <code>/auth/callback</code> e <code>/auth/confirm</code> nas
-                Redirect URLs do projeto Supabase <code>soc-academy</code>.
-              </li>
-              <li>
-                <strong>Por que é necessário:</strong> sem essas URLs autorizadas no
-                Supabase Auth, links de recuperação de senha e callbacks PKCE/OTP em
-                produção falham ou redirecionam para <code>localhost</code>.
-              </li>
-              <li>
-                <strong>O que depende de você:</strong> salvar as URLs no painel do
-                Supabase Auth (e confirmar
-                <em>Allow new users to sign up</em> desabilitado).
-              </li>
-              <li>
-                <strong>O que pode ser executado autonomamente:</strong> verificar o
-                comportamento de <code>/login</code> e <code>/auth/confirm</code> após
-                sua configuração.
-              </li>
-              <li>
-                <strong>Como validar que foi concluído:</strong> fluxo real de login,
-                recuperação de senha e logout funcionando em
-                <code>https://soc-academy-three.vercel.app</code> sem redirecionar para
-                <code>localhost</code>.
+                <strong>Status:</strong> configurado pelo responsável no painel do
+                Supabase Auth (Site URL + <code>/auth/callback</code> +
+                <code>/auth/confirm</code> preservando <code>localhost</code>);
+                confirmação prática vinculada ao item <code>P0.3</code>.
               </li>
             </ul>
             <h4
@@ -3739,15 +3720,17 @@
             </h4>
             <ul>
               <li>
-                <strong>O que falta:</strong> login real com a conta autorizada testando
-                Dashboard, Roadmap v2 (Guiada + Mapa), <code>SO2.1</code>, Biblioteca,
-                atualização/reversão de progresso, Configurações e sincronização entre
-                dois dispositivos.
+                <strong>O que falta:</strong> login real com a conta autorizada em
+                <code>https://soc-academy-three.vercel.app/login</code> testando
+                callback, recuperação de senha (se desejar confirmar o e-mail),
+                Dashboard, Roadmap v2 (7 etapas), leitura de <code>SO2.1</code>,
+                Biblioteca, atualização/reversão de progresso, sincronização entre
+                desktop e celular e logout.
               </li>
               <li>
                 <strong>Por que é necessário:</strong> testes automatizados não
-                substituem a verificação real de cookies SSR <code>Secure</code>, UX
-                mobile e ausência de falhas de sessão na internet.
+                substituem a verificação real de cookies SSR <code>Secure</code>, e-mail
+                de recuperação e UX autenticada em dispositivos reais.
               </li>
               <li>
                 <strong>O que depende de você:</strong> autenticar-se com sua senha
@@ -3760,8 +3743,8 @@
               </li>
               <li>
                 <strong>Como validar que foi concluído:</strong> acesso bem-sucedido na
-                sua conta, bloqueio de acesso anônimo confirmado e progresso persistido
-                entre dispositivos.
+                sua conta em produção, progresso persistido entre desktop e smartphone e
+                logout encerrando a sessão corretamente.
               </li>
             </ul>
             <h3
@@ -3910,44 +3893,31 @@
               </li>
             </ul>
             <h4
-              id="p1-4-sincronizacao-de-docs-defasadas-e-triagem-dos-5-prs-do-dependabot-3-7"
+              id="p1-4-sincronizacao-de-docs-defasadas-e-triagem-dos-5-prs-do-dependabot-3-7-concluido"
               class="doc-h4"
             >
-              <span class="prio-badge prio-p1">P1.4</span> — Sincronização de docs
+              <span class="prio-badge prio-p1">P1.4</span> — ~~Sincronização de docs
               defasadas e triagem dos 5 PRs do Dependabot
-              (<code>#3</code>–<code>#7</code>)<a
+              (<code>#3</code>–<code>#7</code>)~~ <em>(CONCLUÍDO)</em
+              ><a
                 class="anchor-link"
-                href="#p1-4-sincronizacao-de-docs-defasadas-e-triagem-dos-5-prs-do-dependabot-3-7"
-                aria-label="Link para P1.4 — Sincronização de docs defasadas e triagem dos 5 PRs do Dependabot (#3–#7)"
+                href="#p1-4-sincronizacao-de-docs-defasadas-e-triagem-dos-5-prs-do-dependabot-3-7-concluido"
+                aria-label="Link para P1.4 — ~~Sincronização de docs defasadas e triagem dos 5 PRs do Dependabot (#3–#7)~~ (CONCLUÍDO)"
                 >#</a
               >
             </h4>
             <ul>
               <li>
-                <strong>O que falta:</strong> atualizar
-                <code>docs/PRODUCT_SPECIFICATION.md</code> e
-                <code>docs/ARCHITECTURE.md</code> para refletir <code>v0.4.0</code> e
-                revisar/fechar ou integrar os 5 PRs abertos do Dependabot (em especial
-                fechar/adiar major breaking como <code>typescript 7</code> e
-                <code>eslint 10</code> caso quebrem <code>eslint-config-next</code>).
-              </li>
-              <li>
-                <strong>Por que é necessário:</strong> mantém a documentação íntegra e
-                evita ruído permanente na fila de PRs do repositório.
-              </li>
-              <li>
-                <strong>O que depende de você:</strong> nenhuma ação obrigatória (pode
-                ser feito autonomamente).
-              </li>
-              <li>
-                <strong>O que pode ser executado autonomamente:</strong> atualizar os 2
-                docs, avaliar compatibilidade dos 5 PRs com Next.js 16 e atualizar
-                regras do <code>.github/dependabot.yml</code> se necessário para
-                agrupar/ignorar majors incompatíveis.
-              </li>
-              <li>
-                <strong>Como validar que foi concluído:</strong> documentação alinhada à
-                versão atual e zero PRs quebrados parados no GitHub.
+                <strong>Status:</strong> <strong>Concluído</strong> —
+                <code>PRODUCT_SPECIFICATION.md</code>, <code>ARCHITECTURE.md</code>,
+                <code>DEPLOYMENT.md</code>, <code>PROJECT_CONTEXT.md</code> e
+                <code>docs/project-guide/index.html</code> sincronizados com
+                <code>v0.4.0</code>; PRs <code>#5</code>, <code>#6</code> e
+                <code>#7</code> fechados com justificativa técnica; PRs
+                <code>#3</code> e <code>#4</code> consolidados em
+                <code>.github/workflows/ci.yml</code>;
+                <code>.github/dependabot.yml</code> ajustado para ignorar
+                <code>semver-major</code> incompatíveis.
               </li>
             </ul>
             <h3
@@ -4211,39 +4181,39 @@
             </a>
             <a
               class="pager-btn pager-next"
-              href="#12-situacao-especifica-da-publicacao-re-auditoria-atualizada"
+              href="#12-situacao-especifica-da-publicacao-producao-ativa-em-https"
             >
               <span class="pager-meta">Próximo capítulo</span>
               <span class="pager-title"
-                >12. Situação Específica da Publicação (Re-auditoria Atualizada)</span
+                >12. Situação Específica da Publicação (Produção Ativa em HTTPS)</span
               >
             </a>
           </nav>
         </section>
 
         <section
-          id="12-situacao-especifica-da-publicacao-re-auditoria-atualizada"
+          id="12-situacao-especifica-da-publicacao-producao-ativa-em-https"
           class="chapter-card"
-          data-chapter-section="12-situacao-especifica-da-publicacao-re-auditoria-atualizada"
-          data-chapter-title="12. Situação Específica da Publicação (Re-auditoria Atualizada)"
+          data-chapter-section="12-situacao-especifica-da-publicacao-producao-ativa-em-https"
+          data-chapter-title="12. Situação Específica da Publicação (Produção Ativa em HTTPS)"
         >
           <div class="chapter-header">
             <span class="chapter-pill">Capítulo 12</span>
             <h2 class="chapter-title">
-              12. Situação Específica da Publicação (Re-auditoria Atualizada)
+              12. Situação Específica da Publicação (Produção Ativa em HTTPS)
               <a
                 class="anchor-link"
-                href="#12-situacao-especifica-da-publicacao-re-auditoria-atualizada"
-                aria-label="Link para 12. Situação Específica da Publicação (Re-auditoria Atualizada)"
+                href="#12-situacao-especifica-da-publicacao-producao-ativa-em-https"
+                aria-label="Link para 12. Situação Específica da Publicação (Produção Ativa em HTTPS)"
                 >#</a
               >
             </h2>
           </div>
           <div class="chapter-body">
             <p>
-              Na re-auditoria realizada diretamente na API da Vercel e no Supabase em
-              <strong>2026-12-15</strong>, o estado real permanece exatamente o
-              seguinte:
+              A publicação inicial em produção na
+              <strong>Vercel Hobby (gratuita)</strong> foi concluída e verificada em
+              <strong>2026-12-15</strong>:
             </p>
             <div class="table-wrap">
               <table>
@@ -4262,7 +4232,7 @@
                       (<code>prj_Rcje5qzOiEh9roZmOpn44V2fCw1U</code>)
                     </td>
                     <td>
-                      <strong>Concluído</strong> (<code>nextjs</code>, Node
+                      <strong>Concluído e ativo</strong> (<code>nextjs</code>, Node
                       <code>24.x</code>, região <code>gru1</code>,
                       <code>ssoProtection: preview</code>, plano
                       <code>hobby</code> gratuito)
@@ -4270,11 +4240,36 @@
                     <td>Nenhuma</td>
                   </tr>
                   <tr>
-                    <td>Domínio gratuito <code>soc-academy-three.vercel.app</code></td>
                     <td>
-                      <strong>Atribuído e verificado</strong> (<code
-                        >verified: true</code
+                      Integração GitHub–Vercel (<code>JosueTrajano21/soc-academy</code>,
+                      <code>main</code>)
+                    </td>
+                    <td>
+                      <strong>Ativa e verificada</strong> (<code
+                        >installationId: 193449435</code
                       >)
+                    </td>
+                    <td>Nenhuma</td>
+                  </tr>
+                  <tr>
+                    <td>
+                      Domínio público HTTPS
+                      <code>https://soc-academy-three.vercel.app</code>
+                    </td>
+                    <td>
+                      <strong>Ativo e respondendo</strong> (<code>verified: true</code>,
+                      <code>aliasError: null</code>)
+                    </td>
+                    <td>Nenhuma</td>
+                  </tr>
+                  <tr>
+                    <td>
+                      Primeiro deployment de produção
+                      (<code>dpl_46ggFNoC5QQP7ce8aJE9WszpZB7z</code>)
+                    </td>
+                    <td>
+                      <strong><code>READY</code></strong> (commit <code>8a51096</code>,
+                      build 50s, <strong>0 erros de runtime</strong>)
                     </td>
                     <td>Nenhuma</td>
                   </tr>
@@ -4287,103 +4282,44 @@
                   </tr>
                   <tr>
                     <td>
-                      Cabeçalhos <code>HSTS</code> + <code>CSP</code> e
-                      <code>docs/DEPLOYMENT.md</code>
+                      Validação técnica HTTPS (<code>/api/health</code>,
+                      <code>/login</code>, 8 rotas privadas <code>307</code>, anti-Open
+                      Redirect, <code>HSTS</code>, <code>CSP</code>, mobile
+                      <code>390x844</code> / desktop <code>1280x800</code>)
                     </td>
                     <td>
-                      <strong
-                        >Integrados em <code>main</code> (<code>v0.4.0</code>)</strong
-                      >
-                      e validados localmente em <code>next start</code>
+                      <strong>100% aprovada</strong> (<code>allPassed: true</code>, 0
+                      erros de console, 0 violações CSP)
                     </td>
                     <td>Nenhuma</td>
                   </tr>
                   <tr>
-                    <td><strong>Login Connection com GitHub na Vercel</strong></td>
-                    <td>
-                      <strong>Ainda pendente</strong> (<code>git_namespaces = []</code>)
-                    </td>
-                    <td><strong>Depende de você</strong> (passo 1 abaixo)</td>
-                  </tr>
-                  <tr>
-                    <td><strong>Primeiro deployment de produção</strong></td>
-                    <td>
-                      <strong>Ainda não executado</strong> (<code>deployments = 0</code
-                      >, <code>live = false</code>)
-                    </td>
-                    <td>Automático logo após o passo 1</td>
-                  </tr>
-                  <tr>
                     <td><strong>Site URL / Redirect URLs no Supabase Auth</strong></td>
                     <td>
+                      <strong>Configuradas pelo responsável</strong> (<code
+                        >https://soc-academy-three.vercel.app/auth/callback</code
+                      >
+                      e <code>/auth/confirm</code>, preservando <code>localhost</code>)
+                    </td>
+                    <td>Confirmar no login/recuperação real</td>
+                  </tr>
+                  <tr>
+                    <td>
                       <strong
-                        >Não verificável via API; requer confirmação no painel</strong
+                        >Validação pessoal autenticada em produção
+                        (<code>P0.3</code>)</strong
                       >
                     </td>
-                    <td><strong>Depende de você</strong> (passo 2 abaixo)</td>
+                    <td><strong>Pendente de execução com sua senha pessoal</strong></td>
+                    <td>
+                      Entrar em
+                      <code>https://soc-academy-three.vercel.app/login</code> (desktop e
+                      celular)
+                    </td>
                   </tr>
                 </tbody>
               </table>
             </div>
-            <h3
-              id="instrucoes-curtas-e-exatas-para-desbloquear-a-publicacao-agora"
-              class="doc-h3"
-            >
-              Instruções curtas e exatas para desbloquear a publicação agora<a
-                class="anchor-link"
-                href="#instrucoes-curtas-e-exatas-para-desbloquear-a-publicacao-agora"
-                aria-label="Link para Instruções curtas e exatas para desbloquear a publicação agora"
-                >#</a
-              >
-            </h3>
-            <ol>
-              <li>
-                <strong>Conectar GitHub na Vercel:</strong> abra
-                <a
-                  href="https://vercel.com/account/login-connections"
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  >https://vercel.com/account/login-connections</a
-                >
-                → clique em <strong>Connect</strong> em <strong>GitHub</strong> → depois
-                abra
-                <a
-                  href="https://vercel.com/josue-dc6d/soc-academy/settings/git"
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  >https://vercel.com/josue-dc6d/soc-academy/settings/git</a
-                >
-                e vincule
-                <strong><code>JosueTrajano21/soc-academy</code></strong> (branch
-                <code>main</code>).
-              </li>
-              <li>
-                <strong>Autorizar domínio HTTPS no Supabase Auth:</strong> abra
-                <a
-                  href="https://supabase.com/dashboard/project/unohkjmnlddbharoebnz/auth/url-configuration"
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  >https://supabase.com/dashboard/project/unohkjmnlddbharoebnz/auth/url-configuration</a
-                >
-                → defina <strong>Site URL</strong> como
-                <code>https://soc-academy-three.vercel.app</code> e adicione nas
-                <strong>Redirect URLs</strong> (mantendo <code>localhost</code>):
-                <ul>
-                  <li>
-                    <code>https://soc-academy-three.vercel.app/auth/callback</code>
-                  </li>
-                  <li>
-                    <code>https://soc-academy-three.vercel.app/auth/confirm</code>
-                  </li>
-                </ul>
-              </li>
-            </ol>
-            <p>
-              Assim que concluir esses dois passos e avisar, toda a validação de
-              produção (build logs, <code>/api/health</code>, bloqueio
-              <code>307 → /login</code>, cabeçalhos <code>HSTS</code>/<code>CSP</code>,
-              runtime errors e navegação responsiva) será executada autonomamente.
-            </p>
           </div>
 
           <nav class="chapter-pager" aria-label="Navegação entre capítulos">
@@ -4490,11 +4426,11 @@
           <nav class="chapter-pager" aria-label="Navegação entre capítulos">
             <a
               class="pager-btn pager-prev"
-              href="#12-situacao-especifica-da-publicacao-re-auditoria-atualizada"
+              href="#12-situacao-especifica-da-publicacao-producao-ativa-em-https"
             >
               <span class="pager-meta">Capítulo anterior</span>
               <span class="pager-title"
-                >12. Situação Específica da Publicação (Re-auditoria Atualizada)</span
+                >12. Situação Específica da Publicação (Produção Ativa em HTTPS)</span
               >
             </a>
             <span></span>
@@ -4744,10 +4680,11 @@
             <ul class="toc-sublist">
               <li>
                 <a
-                  href="#p0-bloqueia-a-utilizacao-em-producao-ou-a-publicacao-web"
+                  href="#p0-bloqueia-a-confirmacao-completa-do-uso-autenticado-em-producao"
                   class="toc-sublink"
-                  data-toc-link="p0-bloqueia-a-utilizacao-em-producao-ou-a-publicacao-web"
-                  >P0 — Bloqueia a utilização em produção ou a publicação web</a
+                  data-toc-link="p0-bloqueia-a-confirmacao-completa-do-uso-autenticado-em-producao"
+                  >P0 — Bloqueia a confirmação completa do uso autenticado em
+                  produção</a
                 >
               </li>
               <li>
@@ -4780,24 +4717,14 @@
           </li>
           <li
             class="toc-group"
-            data-toc-chapter="12-situacao-especifica-da-publicacao-re-auditoria-atualizada"
+            data-toc-chapter="12-situacao-especifica-da-publicacao-producao-ativa-em-https"
           >
             <a
-              href="#12-situacao-especifica-da-publicacao-re-auditoria-atualizada"
+              href="#12-situacao-especifica-da-publicacao-producao-ativa-em-https"
               class="toc-link"
-              data-toc-link="12-situacao-especifica-da-publicacao-re-auditoria-atualizada"
-              >12. Situação Específica da Publicação (Re-auditoria Atualizada)</a
+              data-toc-link="12-situacao-especifica-da-publicacao-producao-ativa-em-https"
+              >12. Situação Específica da Publicação (Produção Ativa em HTTPS)</a
             >
-            <ul class="toc-sublist">
-              <li>
-                <a
-                  href="#instrucoes-curtas-e-exatas-para-desbloquear-a-publicacao-agora"
-                  class="toc-sublink"
-                  data-toc-link="instrucoes-curtas-e-exatas-para-desbloquear-a-publicacao-agora"
-                  >Instruções curtas e exatas para desbloquear a publicação agora</a
-                >
-              </li>
-            </ul>
           </li>
           <li
             class="toc-group"
@@ -4862,8 +4789,8 @@
             title: "11. O que falta para a SOC Academy ficar pronta?",
           },
           {
-            id: "12-situacao-especifica-da-publicacao-re-auditoria-atualizada",
-            title: "12. Situação Específica da Publicação (Re-auditoria Atualizada)",
+            id: "12-situacao-especifica-da-publicacao-producao-ativa-em-https",
+            title: "12. Situação Específica da Publicação (Produção Ativa em HTTPS)",
           },
           {
             id: "13-mapa-da-documentacao-tecnica-relacionada",
