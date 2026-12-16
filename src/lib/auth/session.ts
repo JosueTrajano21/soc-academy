@@ -25,6 +25,35 @@ export function sanitizeNextPath(nextPath: string | null | undefined): string {
   return trimmed;
 }
 
+export async function getAuthenticatedApiUser(): Promise<AuthenticatedContext | null> {
+  const supabase = await createSupabaseServerClient();
+
+  const {
+    data: { user },
+    error: authError,
+  } = await supabase.auth.getUser();
+
+  if (authError || !user || !user.email) {
+    return null;
+  }
+
+  const { data: profile, error: profileError } = await supabase
+    .from("profiles")
+    .select("*")
+    .eq("id", user.id)
+    .single();
+
+  if (profileError || !profile) {
+    return null;
+  }
+
+  return {
+    userId: user.id,
+    email: user.email,
+    profile,
+  };
+}
+
 export async function requireAuthenticatedUser(): Promise<AuthenticatedContext> {
   const supabase = await createSupabaseServerClient();
 

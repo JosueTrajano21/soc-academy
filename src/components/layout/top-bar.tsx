@@ -56,7 +56,7 @@ export function TopBar({ onOpenMobileNav, onOpenSearch }: TopBarProps) {
           className="flex h-10 w-full max-w-md items-center gap-2.5 rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-3.5 text-left text-sm text-[var(--text-muted)] transition-colors hover:border-[var(--border-strong)] hover:text-[var(--text-secondary)]"
         >
           <Search aria-hidden="true" className="h-4 w-4 shrink-0" />
-          <span className="truncate">Buscar cursos, conteúdos, dicas...</span>
+          <span className="truncate">Buscar tópicos, conteúdos, biblioteca...</span>
           <kbd className="ml-auto hidden shrink-0 rounded border border-[var(--border-subtle)] bg-[var(--bg-surface-elevated)] px-1.5 py-0.5 font-mono text-[11px] text-[var(--text-secondary)] sm:inline-block">
             Ctrl + K
           </kbd>
@@ -119,11 +119,11 @@ export function TopBar({ onOpenMobileNav, onOpenSearch }: TopBarProps) {
               <p className="text-xs font-semibold text-[var(--text-primary)]">
                 Acesso Rápido
               </p>
-              <Badge variant="accent">Fase 4</Badge>
+              <Badge variant="accent">v0.5.0</Badge>
             </div>
             <p className="text-xs leading-relaxed text-[var(--text-secondary)]">
-              Indicadores consolidados de progresso serão alimentados automaticamente a
-              partir do Motor de Roadmaps (Fase 5) e do Diário de Estudos (Fase 8).
+              Acesse diretamente o Roadmap progressivo (7 etapas), os conteúdos
+              publicados em Cursos ou as referências oficiais na Biblioteca.
             </p>
             <div className="mt-3 flex items-center gap-2 border-t border-[var(--border-subtle)] pt-3">
               <Link
@@ -134,11 +134,18 @@ export function TopBar({ onOpenMobileNav, onOpenSearch }: TopBarProps) {
                 Roadmap
               </Link>
               <Link
-                href="/configuracoes"
+                href="/cursos"
                 onClick={() => setOpenPopover(null)}
                 className="flex-1 rounded-lg bg-[var(--bg-surface-elevated)] px-2.5 py-1.5 text-center text-xs font-medium text-[var(--text-primary)] hover:bg-[var(--bg-surface-hover)]"
               >
-                Configurações
+                Cursos
+              </Link>
+              <Link
+                href="/biblioteca"
+                onClick={() => setOpenPopover(null)}
+                className="flex-1 rounded-lg bg-[var(--bg-surface-elevated)] px-2.5 py-1.5 text-center text-xs font-medium text-[var(--text-primary)] hover:bg-[var(--bg-surface-hover)]"
+              >
+                Biblioteca
               </Link>
             </div>
           </div>
