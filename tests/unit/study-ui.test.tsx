@@ -285,7 +285,7 @@ describe("TopicStudyWorkspace (Experiência de Leitura, Segurança XSS e Progres
 
     expect(screen.getByText("Conteúdo editorial em preparação")).toBeInTheDocument();
     expect(
-      screen.getByRole("link", { name: /Estudar Tópico Piloto \(SO2\.1\)/i }),
+      screen.getByRole("link", { name: /Estudar tópico publicado \(SO2\.1\)/i }),
     ).toHaveAttribute(
       "href",
       "/estudos/m01-arquitetura-so-processos-memoria-permissoes",
