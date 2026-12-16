@@ -1,7 +1,8 @@
 # SOC Academy — Memória Central do Projeto, Visão e Auditoria Técnica
 
-**Versão de referência:** `v0.4.0` (commit `17ed29f` na branch `main`)  
+**Versão de referência:** `v0.4.0` (branch `main`, publicação web ativa em `https://soc-academy-three.vercel.app`)  
 **Data da auditoria:** 2026-12-15  
+**URL pública HTTPS (acesso privado):** https://soc-academy-three.vercel.app  
 **Repositório oficial:** https://github.com/JosueTrajano21/soc-academy  
 **Documento normativo de origem:** `SOC_Academy_Documento_Mestre_v1.0.pdf` (DMP v1.0) e ADRs `0001`–`0007`
 
@@ -291,38 +292,39 @@ Nenhum ADR oficial deve ser alterado silenciosamente ou substituído por interpr
 
 | Categoria | Itens Verificados |
 | :--- | :--- |
-| **Concluído e comprovado** | Fundação Next.js 16 + TS strict + Tailwind v4; CI/CD + Ruleset `Protect main` (`ID 29546561`); Supabase dedicado `soc-academy` com 7 migrations sincronizadas e RLS ativo nas 9 tabelas públicas; trava de conta única `private.authorized_accounts`; Design System e App Shell; Motor de Roadmaps v2 (7 etapas / 43 tópicos / 81 arestas DAG / UX progressiva); Piloto publicado `SO2.1` + Biblioteca com 25 recursos verificados e 35 vínculos; `HSTS` + `CSP` validados em `next start`; 83 testes unitários/UI + 18 testes RLS ao vivo + `npm audit` com 0 vulnerabilidades; `ntfy` operacional validado; projeto Vercel Hobby `soc-academy` criado com 4 variáveis de ambiente e domínio verificado `soc-academy-three.vercel.app`. |
-| **Implementado, mas não validado em uso real autenticado** | Experiência completa autenticada da `v0.4.0` no navegador (Dashboard real, novo `/roadmap` progressivo em desktop e celular, leitura de `SO2.1`, `/biblioteca`, `/cursos`, `/configuracoes`, fluxo de marcação/reabertura de progresso e recuperação de senha ponta a ponta). Na auditoria local de navegador da `v0.4.0`, apenas `/login` e os redirecionamentos `307 → /login` foram verificados sem contornar autenticação. |
-| **Pendente (próximas fases / backlog técnico)** | Escala editorial dos 42 tópicos restantes (começando por `E01`: `F1.1`–`F1.4`); Fase 7 (Laboratórios, entregas com evidências no Storage privado e Avaliações com banco de questões); Fase 8 (Diário de Estudos, tempo real de estudo, atividades recentes e conquistas); Fase 9 (testes E2E Playwright e revisão de segurança completa); Fase 10 (backup/restauração `docs/BACKUP_AND_RECOVERY.md` e monitoramento contínuo); busca global real no `Ctrl + K`; triagem dos 5 PRs abertos do Dependabot (`#3`–`#7`); sincronização de versões em `docs/PRODUCT_SPECIFICATION.md` e `docs/ARCHITECTURE.md`. |
-| **Dependente de ação do responsável** | (1) Autorizar **Login Connection com GitHub** na conta Vercel e vincular o repositório `JosueTrajano21/soc-academy` ao projeto `soc-academy`; (2) Configurar **Site URL** e **Redirect URLs** HTTPS de produção (`https://soc-academy-three.vercel.app/auth/callback` e `/auth/confirm`) no painel de Auth do Supabase; (3) Avaliar qualitativamente o tópico piloto `SO2.1` e testar pessoalmente a sessão autenticada; (4) Habilitar **MFA (TOTP)** na conta única do Supabase após o acesso em produção. |
-| **Bloqueado por serviço externo** | Primeiro deploy automático de produção na Vercel a partir da `main` (aguardando vínculo OAuth GitHub na conta Vercel — API retorna `You need to add a Login Connection to your GitHub account first` e `git_namespaces = []`). Aviso externo `auth_leaked_password_protection` no Supabase Advisor (recurso dependente de configuração/plano do Auth). Política de pausa após 7 dias de inatividade no plano Supabase Free. |
+| **Concluído e comprovado** | Fundação Next.js 16 + TS strict + Tailwind v4; CI/CD (`actions/checkout@v7` + `actions/setup-node@v7`) + Ruleset `Protect main` (`ID 29546561`) + Dependabot triado; Supabase dedicado `soc-academy` com 7 migrations sincronizadas e RLS ativo nas 9 tabelas públicas; trava de conta única `private.authorized_accounts`; Design System e App Shell; Motor de Roadmaps v2 (7 etapas / 43 tópicos / 81 arestas DAG / UX progressiva); Piloto publicado `SO2.1` + Biblioteca com 25 recursos verificados e 35 vínculos; **1º deploy de produção ativo (`READY`, `dpl_46ggFNoC5QQP7ce8aJE9WszpZB7z`) em `https://soc-academy-three.vercel.app`** com integração GitHub–Vercel (`main`), `/api/health` (`200`, `0.4.0`), `/login` (`200` desktop e mobile `390x844` sem overflow), `307 → /login` nas 8 rotas privadas, anti-Open Redirect, `HSTS` + `CSP` (`upgrade-insecure-requests`, sem `unsafe-eval`) e **0 erros de runtime**; 88 testes unitários/UI + 18 testes RLS ao vivo + `npm audit` com 0 vulnerabilidades; `ntfy` operacional validado; documentação sincronizada e portal HTML offline (`docs/project-guide/index.html`). |
+| **Implementado, mas não validado em uso real autenticado** | Fluxo autenticado completo em produção (`https://soc-academy-three.vercel.app`) com a senha pessoal da conta autorizada: login real, callback/recuperação de senha via e-mail, navegação autenticada em Dashboard, Roadmap v2 (7 etapas), leitura de `SO2.1`, Biblioteca, persistência de progresso entre dispositivos (desktop/celular) e logout. Sem contornar autenticação, apenas `/login`, redirecionamentos `307 → /login`, segurança HTTP e ausência de erros de runtime foram verificados em produção. |
+| **Pendente (próximas fases / backlog técnico)** | Escala editorial dos 42 tópicos restantes (começando por `E01`: `F1.1`–`F1.4` após validação do piloto `SO2.1`); busca global real no `Ctrl + K`; Fase 7 (Laboratórios, entregas com evidências no Storage privado e Avaliações com banco de questões); Fase 8 (Diário de Estudos, tempo real de estudo e atividades recentes); Fase 9 (testes E2E Playwright e revisão final de segurança); Fase 10 (backup/restauração `docs/BACKUP_AND_RECOVERY.md` e mitigação de pausa de 7 dias do Supabase Free). |
+| **Dependente de ação do responsável** | (1) Realizar o teste pessoal autenticado em `https://soc-academy-three.vercel.app/login` (login, recuperação de senha se desejar validar o e-mail, Dashboard, Roadmap, `SO2.1`, Biblioteca, progresso entre dispositivos e logout); (2) Avaliar qualitativamente o tópico piloto `SO2.1` para liberar a produção da Etapa `E01` (`F1.1`–`F1.4`); (3) Habilitar **MFA (TOTP)** na conta única do Supabase Auth e confirmar *Allow new users to sign up* desabilitado no painel. |
+| **Bloqueado / limitado por serviço externo** | Aviso externo `auth_leaked_password_protection` no Supabase Advisor (dependente de configuração/plano do Auth). Política de pausa após 7 dias sem atividade no plano Supabase Free. |
 
 ### 10.2. Auditoria detalhada por pilar
 
 #### GitHub (`JosueTrajano21/soc-academy`)
 - **Visibilidade:** pública (`private: false` — preservada conforme diretriz).
-- **Branch `main`:** commit `17ed29f` (`2026-12-15T13:47:58Z`), 15 PRs totais (10 integrados; PR #15 mais recente).
+- **Branch `main`:** sincronizada após PR #15 (`v0.4.0`), PR #16 (memória central + portal HTML) e PR de sincronização pós-publicação.
 - **Tags publicadas:** `v0.1.0`, `v0.1.1`, `v0.2.0`, `v0.3.0`, `v0.4.0`.
-- **Governança e CI:** Ruleset `Protect main` (`ID 29546561`, `enforcement: active`), checks obrigatórios `Quality & Build` e `Dependency Security` aprovados no PR #15.
-- **Dependabot:** `0` alertas abertos de vulnerabilidade; **5 PRs automáticos abertos** aguardando triagem (`#3` `actions/setup-node 4→7`, `#4` `actions/checkout 4→7`, `#5` `@types/node 22→26`, `#6` `eslint 9→10`, `#7` `typescript 5.9→7.0` — este último com falha esperada no CI por ser major breaking).
-- **Integridade da documentação detectada na auditoria:** `docs/PRODUCT_SPECIFICATION.md` (ainda sinaliza `v0.2.0`) e `docs/ARCHITECTURE.md` (ainda sinaliza `v0.3.0` / 81 testes) ficaram atrasados em relação à `v0.4.0`; `docs/BACKUP_AND_RECOVERY.md` ainda não existe (Fase 10).
+- **Governança e CI:** Ruleset `Protect main` (`ID 29546561`, `enforcement: active`), checks obrigatórios `Quality & Build` e `Dependency Security` operando com `actions/checkout@v7` e `actions/setup-node@v7`.
+- **Dependabot:** `0` alertas abertos de vulnerabilidade; os 5 PRs anteriores (`#3`–`#7`) foram triados com critérios técnicos (`#3`/`#4` consolidados em `ci.yml`; `#7` `typescript 7.0.2`, `#5` `@types/node 26` e `#6` `eslint 10` fechados por incompatibilidade ou risco major fora de ciclo, com regras `ignore` de `semver-major` adicionadas em `.github/dependabot.yml`).
+- **Integridade da documentação:** `docs/PRODUCT_SPECIFICATION.md`, `docs/ARCHITECTURE.md`, `docs/DEPLOYMENT.md`, `docs/PROJECT_CONTEXT.md` e `docs/project-guide/index.html` sincronizados com `v0.4.0`; `docs/BACKUP_AND_RECOVERY.md` permanece planejado para a Fase 10.
 
 #### Supabase (`soc-academy` · `unohkjmnlddbharoebnz` · `sa-east-1` · Free)
 - **Migrations:** 7 aplicadas, 100% sincronizadas com `supabase/migrations/`.
 - **Segurança e RLS:** 9 tabelas em `public`, todas com `rowsecurity = true`; `private.authorized_accounts = 1`; `public.profiles = 1`; 18 testes de integração RLS passando ao vivo.
 - **Integridade de dados:** 1 roadmap ativo + 2 planejados; 7 etapas ativas + 3 arquivadas; 43 tópicos ativos + 1 arquivado; 81 dependências acíclicas; 43 linhas de progresso ativas (`1` disponível `F1.1`, `0` em andamento, `0` concluído); 1 conteúdo publicado (`SO2.1`) + 0 rascunhos; 25 recursos ativos; 35 vínculos `topic_resources`.
-- **Limitação de verificação:** a tela **Authentication → URL Configuration** (Site URL / Redirect URLs) e o toggle **Allow new users to sign up** do Dashboard do Supabase não são consultáveis via SQL/MCP — requerem conferência visual no painel pelo responsável.
+- **URLs de Auth:** configuradas pelo responsável para `https://soc-academy-three.vercel.app` (`/auth/callback` e `/auth/confirm`) preservando `localhost` (por limitação da API SQL/MCP, a comprovação definitiva se dará no login/callback real em produção).
 
 #### Vercel (`soc-academy` · `prj_Rcje5qzOiEh9roZmOpn44V2fCw1U` · equipe `josue-dc6d` · Hobby Free)
 - **Plano:** `hobby` (`excessBillingEnabled: false`).
+- **Integração GitHub:** ativa (`JosueTrajano21/soc-academy`, `installationId: 193449435`, branch de produção `main`).
 - **Configuração:** framework `nextjs`, Node `24.x`, região `gru1`, `ssoProtection: preview`, domínio `soc-academy-three.vercel.app` (`verified: true`).
 - **Variáveis de ambiente:** 4 cadastradas (`NEXT_PUBLIC_APP_NAME`, `NEXT_PUBLIC_APP_URL`, `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` criptografada), `securityIssues: []`.
-- **Integração GitHub e Deployments:** `git_namespaces: []`, `deployments: 0`, `live: false`, `latestDeployment: null`. Nenhum build de produção foi executado ainda.
+- **Deployment de Produção:** `dpl_46ggFNoC5QQP7ce8aJE9WszpZB7z` com status **`READY`** (`aliasError: null`, build em 50s), **0 erros de runtime** (`get_runtime_errors` e `get_runtime_logs`).
 
-#### Aplicação (`v0.4.0`)
+#### Aplicação (`v0.4.0` — Local e Produção HTTPS)
 - **Rotas funcionais:** `/login`, `/auth/callback`, `/auth/confirm`, `/auth/update-password`, `/auth/signout`, `/api/health`, `/`, `/roadmap`, `/trilhas`, `/estudos/[slug]`, `/cursos`, `/biblioteca`, `/recursos`, `/configuracoes`.
 - **Rotas placeholder honestas (aguardando Fases 7 e 8):** `/avaliacoes` e `/diario`.
-- **Testes automatizados:** 83 unitários/UI (18 arquivos) + 18 integração RLS (3 arquivos) + build + smoke test `next start` + `npm audit` (0 vulnerabilidades). Sem suíte E2E Playwright ainda (`tests/e2e/`).
+- **Testes automatizados:** 88 unitários/UI (19 arquivos) + 18 integração RLS (3 arquivos) + build + auditoria HTTPS ao vivo em produção + `npm audit` (0 vulnerabilidades). Sem suíte E2E Playwright ainda (`tests/e2e/`).
 
 ---
 
@@ -330,28 +332,20 @@ Nenhum ADR oficial deve ser alterado silenciosamente ou substituído por interpr
 
 Esta análise crítica classifica todas as pendências reais da plataforma por prioridade operacional e educacional, sem inflar escopo e sem dar nada como concluído sem evidência.
 
-### P0 — Bloqueia a utilização em produção ou a publicação web
+### P0 — Bloqueia a confirmação completa do uso autenticado em produção
 
-#### P0.1 — Concluir o vínculo GitHub → Vercel e publicar o 1º deployment de produção
-- **O que falta:** conectar a conta GitHub na Vercel (`Login Connections`), vincular `JosueTrajano21/soc-academy` ao projeto `soc-academy` e concluir o primeiro build `READY` em `https://soc-academy-three.vercel.app`.
-- **Por que é necessário:** hoje existem `0` deployments (`live: false`), impedindo o acesso fora de `localhost` (trabalho, faculdade e celular) exigido pelo `ADR 0005`.
-- **O que depende de você:** autorizar o OAuth do GitHub na Vercel e vincular o repositório nas configurações do projeto.
-- **O que pode ser executado autonomamente:** após o vínculo, acompanhar/disparar o deploy, verificar build logs, executar auditoria HTTP (`200` em `/api/health`, `307 → /login` nas 8 rotas privadas, cabeçalhos `HSTS`/`CSP`), escanear `get_runtime_errors`, testar responsividade e enviar confirmação no `ntfy`.
-- **Como validar que foi concluído:** deployment com status `READY` em `https://soc-academy-three.vercel.app`, zero erros de runtime e checklist da Seção 6 de `docs/DEPLOYMENT.md` comprovado.
+#### P0.1 — ~~Concluir o vínculo GitHub → Vercel e publicar o 1º deployment de produção~~ *(CONCLUÍDO)*
+- **Status:** **Concluído e comprovado** em `https://soc-academy-three.vercel.app` (`dpl_46ggFNoC5QQP7ce8aJE9WszpZB7z`, `READY`, 0 erros de runtime, cabeçalhos `HSTS`/`CSP` e bloqueio `307 → /login` verificados).
 
-#### P0.2 — Configurar Site URL e Redirect URLs HTTPS no Supabase Auth
-- **O que falta:** cadastrar `https://soc-academy-three.vercel.app` como Site URL e adicionar `/auth/callback` e `/auth/confirm` nas Redirect URLs do projeto Supabase `soc-academy`.
-- **Por que é necessário:** sem essas URLs autorizadas no Supabase Auth, links de recuperação de senha e callbacks PKCE/OTP em produção falham ou redirecionam para `localhost`.
-- **O que depende de você:** salvar as URLs no painel do Supabase Auth (e confirmar *Allow new users to sign up* desabilitado).
-- **O que pode ser executado autonomamente:** verificar o comportamento de `/login` e `/auth/confirm` após sua configuração.
-- **Como validar que foi concluído:** fluxo real de login, recuperação de senha e logout funcionando em `https://soc-academy-three.vercel.app` sem redirecionar para `localhost`.
+#### P0.2 — ~~Configurar Site URL e Redirect URLs HTTPS no Supabase Auth~~ *(CONFIGURADO — AGUARDANDO TESTE REAL)*
+- **Status:** configurado pelo responsável no painel do Supabase Auth (Site URL + `/auth/callback` + `/auth/confirm` preservando `localhost`); confirmação prática vinculada ao item `P0.3`.
 
 #### P0.3 — Validação real da sessão autenticada em produção (desktop e celular)
-- **O que falta:** login real com a conta autorizada testando Dashboard, Roadmap v2 (Guiada + Mapa), `SO2.1`, Biblioteca, atualização/reversão de progresso, Configurações e sincronização entre dois dispositivos.
-- **Por que é necessário:** testes automatizados não substituem a verificação real de cookies SSR `Secure`, UX mobile e ausência de falhas de sessão na internet.
+- **O que falta:** login real com a conta autorizada em `https://soc-academy-three.vercel.app/login` testando callback, recuperação de senha (se desejar confirmar o e-mail), Dashboard, Roadmap v2 (7 etapas), leitura de `SO2.1`, Biblioteca, atualização/reversão de progresso, sincronização entre desktop e celular e logout.
+- **Por que é necessário:** testes automatizados não substituem a verificação real de cookies SSR `Secure`, e-mail de recuperação e UX autenticada em dispositivos reais.
 - **O que depende de você:** autenticar-se com sua senha pessoal (e opcionalmente habilitar MFA TOTP) em desktop e celular.
 - **O que pode ser executado autonomamente:** corrigir imediatamente qualquer defeito visual, de CSP ou de fluxo encontrado na sua inspeção.
-- **Como validar que foi concluído:** acesso bem-sucedido na sua conta, bloqueio de acesso anônimo confirmado e progresso persistido entre dispositivos.
+- **Como validar que foi concluído:** acesso bem-sucedido na sua conta em produção, progresso persistido entre desktop e smartphone e logout encerrando a sessão corretamente.
 
 ---
 
@@ -378,12 +372,8 @@ Esta análise crítica classifica todas as pendências reais da plataforma por p
 - **O que pode ser executado autonomamente:** implementação segura respeitando RLS, testes de UI e PR via CI.
 - **Como validar que foi concluído:** digitar `Sysmon`, `4688` ou `Wireshark` no `Ctrl + K` retorna tópicos e recursos reais clicáveis.
 
-#### P1.4 — Sincronização de docs defasadas e triagem dos 5 PRs do Dependabot (`#3`–`#7`)
-- **O que falta:** atualizar `docs/PRODUCT_SPECIFICATION.md` e `docs/ARCHITECTURE.md` para refletir `v0.4.0` e revisar/fechar ou integrar os 5 PRs abertos do Dependabot (em especial fechar/adiar major breaking como `typescript 7` e `eslint 10` caso quebrem `eslint-config-next`).
-- **Por que é necessário:** mantém a documentação íntegra e evita ruído permanente na fila de PRs do repositório.
-- **O que depende de você:** nenhuma ação obrigatória (pode ser feito autonomamente).
-- **O que pode ser executado autonomamente:** atualizar os 2 docs, avaliar compatibilidade dos 5 PRs com Next.js 16 e atualizar regras do `.github/dependabot.yml` se necessário para agrupar/ignorar majors incompatíveis.
-- **Como validar que foi concluído:** documentação alinhada à versão atual e zero PRs quebrados parados no GitHub.
+#### P1.4 — ~~Sincronização de docs defasadas e triagem dos 5 PRs do Dependabot (`#3`–`#7`)~~ *(CONCLUÍDO)*
+- **Status:** **Concluído** — `PRODUCT_SPECIFICATION.md`, `ARCHITECTURE.md`, `DEPLOYMENT.md`, `PROJECT_CONTEXT.md` e `docs/project-guide/index.html` sincronizados com `v0.4.0`; PRs `#5`, `#6` e `#7` fechados com justificativa técnica; PRs `#3` e `#4` consolidados em `.github/workflows/ci.yml`; `.github/dependabot.yml` ajustado para ignorar `semver-major` incompatíveis.
 
 ---
 
@@ -437,27 +427,20 @@ Esta análise crítica classifica todas as pendências reais da plataforma por p
 
 ---
 
-## 12. Situação Específica da Publicação (Re-auditoria Atualizada)
+## 12. Situação Específica da Publicação (Produção Ativa em HTTPS)
 
-Na re-auditoria realizada diretamente na API da Vercel e no Supabase em **2026-12-15**, o estado real permanece exatamente o seguinte:
+A publicação inicial em produção na **Vercel Hobby (gratuita)** foi concluída e verificada em **2026-12-15**:
 
 | Item | Estado Real Verificado | Ação Necessária |
 | :--- | :--- | :--- |
-| Projeto Vercel Hobby `soc-academy` (`prj_Rcje5qzOiEh9roZmOpn44V2fCw1U`) | **Concluído** (`nextjs`, Node `24.x`, região `gru1`, `ssoProtection: preview`, plano `hobby` gratuito) | Nenhuma |
-| Domínio gratuito `soc-academy-three.vercel.app` | **Atribuído e verificado** (`verified: true`) | Nenhuma |
+| Projeto Vercel Hobby `soc-academy` (`prj_Rcje5qzOiEh9roZmOpn44V2fCw1U`) | **Concluído e ativo** (`nextjs`, Node `24.x`, região `gru1`, `ssoProtection: preview`, plano `hobby` gratuito) | Nenhuma |
+| Integração GitHub–Vercel (`JosueTrajano21/soc-academy`, `main`) | **Ativa e verificada** (`installationId: 193449435`) | Nenhuma |
+| Domínio público HTTPS `https://soc-academy-three.vercel.app` | **Ativo e respondendo** (`verified: true`, `aliasError: null`) | Nenhuma |
+| Primeiro deployment de produção (`dpl_46ggFNoC5QQP7ce8aJE9WszpZB7z`) | **`READY`** (commit `8a51096`, build 50s, **0 erros de runtime**) | Nenhuma |
 | 4 variáveis de ambiente na Vercel | **Cadastradas** (`securityIssues: []`) | Nenhuma |
-| Cabeçalhos `HSTS` + `CSP` e `docs/DEPLOYMENT.md` | **Integrados em `main` (`v0.4.0`)** e validados localmente em `next start` | Nenhuma |
-| **Login Connection com GitHub na Vercel** | **Ainda pendente** (`git_namespaces = []`) | **Depende de você** (passo 1 abaixo) |
-| **Primeiro deployment de produção** | **Ainda não executado** (`deployments = 0`, `live = false`) | Automático logo após o passo 1 |
-| **Site URL / Redirect URLs no Supabase Auth** | **Não verificável via API; requer confirmação no painel** | **Depende de você** (passo 2 abaixo) |
-
-### Instruções curtas e exatas para desbloquear a publicação agora
-1. **Conectar GitHub na Vercel:** abra https://vercel.com/account/login-connections → clique em **Connect** em **GitHub** → depois abra https://vercel.com/josue-dc6d/soc-academy/settings/git e vincule **`JosueTrajano21/soc-academy`** (branch `main`).
-2. **Autorizar domínio HTTPS no Supabase Auth:** abra https://supabase.com/dashboard/project/unohkjmnlddbharoebnz/auth/url-configuration → defina **Site URL** como `https://soc-academy-three.vercel.app` e adicione nas **Redirect URLs** (mantendo `localhost`):
-   - `https://soc-academy-three.vercel.app/auth/callback`
-   - `https://soc-academy-three.vercel.app/auth/confirm`
-
-Assim que concluir esses dois passos e avisar, toda a validação de produção (build logs, `/api/health`, bloqueio `307 → /login`, cabeçalhos `HSTS`/`CSP`, runtime errors e navegação responsiva) será executada autonomamente.
+| Validação técnica HTTPS (`/api/health`, `/login`, 8 rotas privadas `307`, anti-Open Redirect, `HSTS`, `CSP`, mobile `390x844` / desktop `1280x800`) | **100% aprovada** (`allPassed: true`, 0 erros de console, 0 violações CSP) | Nenhuma |
+| **Site URL / Redirect URLs no Supabase Auth** | **Configuradas pelo responsável** (`https://soc-academy-three.vercel.app/auth/callback` e `/auth/confirm`, preservando `localhost`) | Confirmar no login/recuperação real |
+| **Validação pessoal autenticada em produção (`P0.3`)** | **Pendente de execução com sua senha pessoal** | Entrar em `https://soc-academy-three.vercel.app/login` (desktop e celular) |
 
 ---
 

@@ -1,7 +1,22 @@
 # Guia de Implantação Web e Operação em Produção — SOC Academy
 
-**Versão:** 1.0 (`v0.4.0`)  
+**Versão:** 1.1 (`v0.4.0` — Produção Ativa em `https://soc-academy-three.vercel.app`)  
 **Decisão Arquitetural:** [docs/ADR/0005-public-https-private-access-hosting.md](./ADR/0005-public-https-private-access-hosting.md)
+
+---
+
+## 0. Estado Real da Implantação de Produção (2026-12-15)
+
+| Propriedade | Valor Verificado |
+| :--- | :--- |
+| **URL Pública HTTPS** | `https://soc-academy-three.vercel.app` |
+| **Projeto Vercel** | `soc-academy` (`prj_Rcje5qzOiEh9roZmOpn44V2fCw1U` · equipe `josue-dc6d` · plano `hobby` gratuito) |
+| **Integração GitHub** | Ativa (`JosueTrajano21/soc-academy`, branch de produção `main`) |
+| **Primeiro Deployment Validado** | `dpl_46ggFNoC5QQP7ce8aJE9WszpZB7z` · status **`READY`** · commit `8a51096` · duração `50s` |
+| **Runtime e Região** | Next.js `16.5.1` · Node `24.x` · região `gru1` (São Paulo, co-localizada com Supabase `sa-east-1`) |
+| **Proteção de Deployments** | `ssoProtection: preview` (previews protegidos pela Vercel; produção protegida pelo Auth/RLS próprio da SOC Academy) |
+| **Validação Automatizada HTTPS** | `/api/health` (`200`, `0.4.0`), `/login` (`200`), 8 rotas privadas (`307 → /login` com `Cache-Control: no-store`), bloqueio de Open Redirect em `/auth/callback` e `/auth/confirm`, cabeçalhos `HSTS` + `CSP` (`upgrade-insecure-requests`, sem `unsafe-eval`), **0 erros de runtime** (`get_runtime_errors`) e responsividade mobile `390x844` / desktop `1280x800` sem overflow nem violações CSP. |
+| **Validação Autenticada em Produção** | **Pendente de execução pessoal pelo responsável** (login com senha privada, recuperação de senha por e-mail, navegação autenticada em Dashboard/Roadmap/`SO2.1`/Biblioteca, persistência de progresso entre dispositivos e logout). |
 
 ---
 
