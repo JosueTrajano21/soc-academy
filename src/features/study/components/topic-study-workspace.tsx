@@ -232,7 +232,7 @@ export function TopicStudyWorkspace({ study }: TopicStudyWorkspaceProps) {
               <EmptyState
                 icon={<BookOpen aria-hidden="true" className="h-5 w-5" />}
                 title="Conteúdo editorial em preparação"
-                description={`Este tópico faz parte do currículo oficial da SOC Academy, mas seu material teórico aprofundado será produzido após a validação qualitativa do tópico piloto${study.pilotTopicCode ? ` (${study.pilotTopicCode})` : ""}. Nenhum texto provisório ou genérico foi inserido.`}
+                description="Este tópico faz parte do currículo oficial da SOC Academy, mas seu material teórico aprofundado ainda está em produção editorial. Nenhum texto provisório ou genérico foi inserido."
                 action={
                   <div className="flex flex-wrap items-center justify-center gap-2">
                     {study.pilotTopicSlug ? (
@@ -242,7 +242,7 @@ export function TopicStudyWorkspace({ study }: TopicStudyWorkspaceProps) {
                       >
                         <Sparkles aria-hidden="true" className="h-3.5 w-3.5" />
                         <span>
-                          Estudar Tópico Piloto
+                          Estudar tópico publicado
                           {study.pilotTopicCode ? ` (${study.pilotTopicCode})` : ""}
                         </span>
                       </Link>

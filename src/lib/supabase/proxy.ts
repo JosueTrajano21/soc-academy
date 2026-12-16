@@ -45,6 +45,16 @@ export async function updateSession(request: NextRequest) {
   const { pathname } = request.nextUrl;
 
   if (!isAuthenticated && !isPublicPath(pathname)) {
+    if (pathname.startsWith("/api/")) {
+      return NextResponse.json(
+        { error: "Autenticação obrigatória." },
+        {
+          status: 401,
+          headers: { "Cache-Control": "no-store, max-age=0" },
+        },
+      );
+    }
+
     const redirectUrl = request.nextUrl.clone();
     redirectUrl.pathname = "/login";
     redirectUrl.search = "";

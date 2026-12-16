@@ -1,6 +1,6 @@
 # Modelagem e Governança de Banco de Dados — SOC Academy
 
-**Versão:** 3.1 (Roadmap v2 — 7 Etapas / 43 Tópicos — `v0.4.0`)  
+**Versão:** 3.2 (Etapa E01 Publicada + 50 Recursos Oficiais — `v0.5.0`)  
 **Engine:** PostgreSQL 17 (Supabase dedicado `soc-academy`, região `sa-east-1` — São Paulo)
 
 ---
@@ -66,6 +66,8 @@ A migration `20261215051143_seed_official_soc_n1_roadmap.sql` provisionou a base
 | `20261215060215` | `supabase/migrations/20261215060215_create_topic_contents_and_library_tables.sql` | Tabelas `public.topic_contents`, `public.resources` e `public.topic_resources`, constraints de publicação/URL, triggers de propriedade, índices e RLS. | `0` alertas de segurança / `0` FKs sem índice |
 | `20261215060439` | `supabase/migrations/20261215060439_seed_pilot_topic_1_1_and_library_resources.sql` | Publicação idempotente do tópico piloto `1.1` (v1) + 25 recursos oficiais verificados (HTTP 200) nas 7 categorias e 35 vínculos N:N (`12` no piloto `1.1`). | Invariantes e RLS validados |
 | `20261215133652` | `supabase/migrations/20261215133652_reorganize_roadmap_to_7_stages_43_topics.sql` | Consolidação não destrutiva para 7 Grandes Etapas (`E01`–`E07`), 43 tópicos ativos (`F1.1`–`AP7.5`) e 81 arestas DAG, preservando UUIDs/slugs, piloto `SO2.1`, progresso, 25 recursos e 35 vínculos (`ADR 0007`). | `0` alertas em tabelas / DAG acíclico validado |
+| `20261216003703` | `supabase/migrations/20261216003703_seed_e01_contents_and_resources.sql` | Publicação idempotente dos 4 conteúdos da Etapa E01 (`F1.1`–`F1.4`) preservando integralmente `SO2.1` e progresso + 25 novas referências oficiais verificadas (HTTP 200) e vínculos N:N. | `0` alterações DDL / RLS e invariantes validados |
+| `20261216004413` | `supabase/migrations/20261216004413_align_e01_cross_reference_codes.sql` | Alinhamento dos códigos de referência cruzada (`RD3.x` / `IR6.x`) em `F1.2`–`F1.4` e vínculo oficial MDN HTTP ao tópico `RD3.2` (total: 50 recursos / 67 vínculos). | `0` referências defasadas |
 
 ---
 
