@@ -1,7 +1,7 @@
 # Especificação do Produto — SOC Academy
 
 **Referência normativa:** `SOC_Academy_Documento_Mestre_v1.0.pdf` (DMP v1.0) e ADRs `0001`–`0007`  
-**Estado de implementação:** `v0.4.0` publicado em produção (`https://soc-academy-three.vercel.app`) — Fundação, CI/CD, Supabase/Auth, Design System/Dashboard, Motor de Roadmaps v2 progressivo (7 Grandes Etapas `E01`–`E07` / 43 tópicos), Conteúdo Piloto (`SO2.1`) e Biblioteca (25 recursos oficiais). Fases 7 a 10 (Laboratórios/Avaliações, Diário, E2E/Hardening final e Backup/Recuperação) permanecem planejadas em sequência incremental.
+**Estado de implementação:** `v0.5.0` publicado em produção (`https://soc-academy-three.vercel.app`) — Fundação, CI/CD, Supabase/Auth, Design System/Dashboard, Motor de Roadmaps v2 progressivo (7 Grandes Etapas `E01`–`E07` / 43 tópicos), **5 conteúdos publicados (`F1.1`–`F1.4` da Etapa E01 + piloto `SO2.1` aprovado)**, Biblioteca (50 recursos oficiais / 67 vínculos) e **Busca Global Real (`Ctrl + K` / `GET /api/search`)**. Fases 7 a 10 (Laboratórios/Avaliações, Diário, E2E/Hardening final e Backup/Recuperação) permanecem planejadas em sequência incremental.
 
 ---
 
@@ -19,7 +19,7 @@ A **SOC Academy** é uma plataforma web **privada, de uso individual**, projetad
 | **Autenticação e Conta** | Acesso privado via Supabase Auth (signups públicos desabilitados), proteção de rotas no servidor e logout seguro. | Fase 3 |
 | **Configurações** | Atualização de perfil, preferências de interface e gestão de conta/dados. | Fase 4 |
 | **Roadmaps** | CRUD, ordenação e arquivamento lógico de trilhas, etapas e tópicos; pré-requisitos com bloqueio automático e proteção anti-ciclo (DAG); visualizações **guiada progressiva (espinha dorsal)** e **mapa em 2 níveis (macro + foco React Flow)** sincronizadas (`v0.4.0` — 7 etapas / 43 tópicos). | Fase 5 + Roadmap v2 (`v0.4.0`) |
-| **Estudos** | Página por tópico estruturada em 12 blocos educacionais (objetivo, pré-requisitos, teoria, conceitos, cenários, aplicações SOC, ferramentas, comandos, atividade/lab, critérios objetivos, avaliação e referências), com edição interna em Markdown seguro anti-XSS. **Regra editorial:** validar qualitativamente o tópico piloto publicado (**`SO2.1`**, antigo `1.1`) antes de escalar os demais 42 tópicos do Roadmap Principal. | Fase 6 (`v0.3.0`) |
+| **Estudos** | Página por tópico estruturada com objetivos, teoria aprofundada, funcionamento interno, diagramas/tabelas, exemplos práticos, relação com infraestrutura/SOC, erros comuns, resumo e referências oficiais, com edição interna em Markdown seguro anti-XSS. **Estado editorial (`v0.5.0`):** tópico piloto **`SO2.1`** aprovado e toda a **Etapa `E01` (`F1.1`–`F1.4`) publicada**; demais 38 tópicos permanecem em produção incremental por etapa. | Fase 6 (`v0.3.0`) + Etapa E01 (`v0.5.0`) |
 | **Biblioteca** | Cadastro de documentações, cursos, vídeos, artigos, livros, ferramentas, repositórios e laboratórios externos, com pesquisa, filtros e associação N:N a tópicos. | Fase 6 |
 | **Laboratórios e Atividades** | Roteiros estruturados (objetivo, cenário, pré-requisitos, ferramentas, procedimentos, desafio, critérios) e registro de entregas/evidências privadas no Storage. Sem execução de VMs dentro da plataforma no MVP. | Fase 7 |
 | **Avaliações** | Questões de múltipla escolha e verdadeiro/falso com correção automática no servidor, nota mínima configurável (padrão 70%), histórico imutável de tentativas e explicações pós-envio. | Fase 7 |

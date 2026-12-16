@@ -5,7 +5,23 @@ O formato segue [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/) e o 
 
 ## [Unreleased]
 
+## [0.5.0] - 2026-12-16
+
 ### Added
+- **Conteúdos Educacionais Completos da Etapa E01 — Fundamentos de Computação e Arquitetura de Sistemas (`F1.1`–`F1.4`):**
+  - Migrations estritamente aditivas e idempotentes (`supabase/migrations/20261216003703_seed_e01_contents_and_resources.sql` e `20261216004413_align_e01_cross_reference_codes.sql`) publicando os 4 primeiros conteúdos da jornada sem alterar UUIDs, slugs, dependências, progresso ou o tópico piloto `SO2.1` aprovado:
+    - **`F1.1` — Hardware, Arquitetura de Computadores e Fluxo de Inicialização** (~30 min): placa-mãe/barramentos, CPU (CU/ALU/registradores), ciclo busca-decodifica-executa, hierarquia de memória/cache, BIOS/UEFI, POST, GPT/ESP, Secure Boot (`PK/KEK/db/dbx`), Trusted Boot, TPM/Measured Boot, NIST SP 800-193 e `MITRE ATT&CK T1542`.
+    - **`F1.2` — Sistemas Numéricos, Binário e Representação de Dados** (~25 min): bases decimal/binária/octal/hexadecimal, conversões passo a passo, SI vs. IEC e `Mbps` vs. `MB/s`, complemento de dois/endianness, ASCII/Unicode/UTF-8 (`RFC 3629`), Base64 (`RFC 4648`), Magic Bytes (`MZ`, `.ELF`, `%PDF-`, `PK`), portas lógicas (`AND`/`OR`/`NOT`/`XOR`) e `T1027`.
+    - **`F1.3` — Software, Arquitetura de Aplicações e Gerenciamento de Pacotes** (~28 min): hardware vs. firmware/sistema/aplicativo, processos e serviços, executáveis nativos `PE`/`ELF`, interpretados e runtimes, bibliotecas compartilhadas (`.dll`/`.so`), arquitetura cliente-servidor/Web (HTTP), gerenciadores de pacotes (`apt`, `dnf`, `winget`), versionamento, patches (`NIST SP 800-40 Rev. 4`) e menor privilégio.
+    - **`F1.4` — Virtualização, Máquinas Virtuais e Noções de Containers** (~28 min): hipervisores Tipo 1 (`KVM`, `Hyper-V`, `ESXi`) e Tipo 2 (`VirtualBox`, `VMware`), VT-x/AMD-V, recursos e modos de rede virtual (NAT, Bridged, Host-Only, Internal), snapshots vs. backups, containers Docker (`namespaces(7)` + `cgroups(7)`), comparação VMs vs. containers, Home Lab SOC, `NIST SP 800-190` e `MITRE ATT&CK T1611`.
+  - **25 novas referências oficiais verificadas (HTTP 200)** adicionadas à Biblioteca (`Microsoft Learn`, `NIST`, `Intel`, `Cisco NetAcad`, `IETF RFC 3629/4648`, `Unicode`, `Linux man-pages`, `Debian`, `MDN`, `Linux Kernel KVM`, `Oracle VirtualBox`, `Docker` e `MITRE ATT&CK`), elevando o acervo para **50 recursos oficiais e 67 vínculos N:N**.
+- **Busca Global Real (`Ctrl + K` / `GET /api/search`):**
+  - Motor de busca puro e determinístico (`src/features/search/domain/search-engine.ts`) insensível a acentos, multi-token, com ranqueamento por relevância, extração de trechos contextuais preservando acentuação e sanitização estrita de URLs externas.
+  - Endpoint privado autenticado `GET /api/search` (`src/app/api/search/route.ts` + `src/features/search/repositories/search-repository.ts`) consultando em tempo real tópicos do roadmap, conteúdos publicados, recursos da Biblioteca, etapas/cursos, trilhas e navegação sob sessão SSR + RLS (`HTTP 401` + `Cache-Control: no-store` para requisições não autenticadas, reforçado também em `src/lib/supabase/proxy.ts`).
+  - Atualização de `CommandSearchDialog` (`src/components/layout/command-search-dialog.tsx`) com filtros por categoria (`Tudo`, `Tópicos`, `Conteúdos`, `Biblioteca`, `Cursos e Trilhas`, `Navegação`), debounce com `AbortController`, navegação completa por teclado e abertura segura de links externos (`noopener,noreferrer`).
+  - Suíte expandida para **98 testes unitários/UI (22 arquivos)** + **18 testes de integração RLS (3 arquivos)**.
+
+### Added (Deploy Inicial e Memória Central — integrado antes da tag `v0.5.0`)
 - **Primeiro Deploy de Produção em HTTPS (`https://soc-academy-three.vercel.app`):**
   - Integração GitHub–Vercel concluída no projeto Hobby gratuito `soc-academy` (`prj_Rcje5qzOiEh9roZmOpn44V2fCw1U`, branch `main`, região `gru1`, Node `24.x`) e primeiro deployment de produção `dpl_46ggFNoC5QQP7ce8aJE9WszpZB7z` validado em estado `READY`.
   - Validação completa em HTTPS de `/api/health` (`200`, `0.4.0`), `/login` (`200` desktop e mobile `390x844` sem overflow), `307 → /login` nas 8 rotas privadas com `Cache-Control: no-store`, proteção anti-Open Redirect em `/auth/callback` e `/auth/confirm`, cabeçalhos `HSTS` + `CSP` (`upgrade-insecure-requests`, sem `unsafe-eval`) e **0 erros de runtime** nos logs da Vercel.

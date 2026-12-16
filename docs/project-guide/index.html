@@ -6,7 +6,7 @@
     <meta name="soc-source-file" content="docs/PROJECT_CONTEXT.md" />
     <meta
       name="soc-source-sha256"
-      content="756a08bd45475532c36ffb31100efa0ed93822fb2fbeda44d092193c57a6a84b"
+      content="5aa8da638cc19af456939ad11e332b3ee0d72ecca01e4ebf96db908f30df42c5"
     />
     <title>SOC Academy — Memória Central do Projeto, Visão e Auditoria Técnica</title>
     <style>
@@ -1191,13 +1191,13 @@
           </li>
           <li>
             <a
-              href="#10-auditoria-tecnica-do-estado-atual-2026-12-15"
+              href="#10-auditoria-tecnica-do-estado-atual-2026-12-16"
               class="nav-link"
-              data-chapter-link="10-auditoria-tecnica-do-estado-atual-2026-12-15"
+              data-chapter-link="10-auditoria-tecnica-do-estado-atual-2026-12-16"
             >
               <span class="nav-num">10</span>
               <span class="nav-label"
-                >Auditoria Técnica do Estado Atual (2026-12-15)</span
+                >Auditoria Técnica do Estado Atual (2026-12-16)</span
               >
             </a>
           </li>
@@ -1292,12 +1292,12 @@
           </h1>
           <div class="hero-intro">
             <p>
-              <strong>Versão de referência:</strong> <code>v0.4.0</code> (branch
+              <strong>Versão de referência:</strong> <code>v0.5.0</code> (branch
               <code>main</code>, publicação web ativa em
               <code>https://soc-academy-three.vercel.app</code>)<br /><strong
                 >Data da auditoria:</strong
               >
-              2026-12-15<br /><strong>URL pública HTTPS (acesso privado):</strong>
+              2026-12-16<br /><strong>URL pública HTTPS (acesso privado):</strong>
               <a
                 href="https://soc-academy-three.vercel.app"
                 target="_blank"
@@ -2900,15 +2900,15 @@
 ├── .github/                  # CI (ci.yml), Dependabot (dependabot.yml) e templates de Issue/PR
 ├── docs/                     # Documentação normativa, ADRs 0001-0007, RUNBOOK, PROJECT_CONTEXT e project-guide/
 ├── scripts/                  # notify-ntfy.mjs e build-project-guide.mjs
-├── supabase/migrations/      # 7 migrations SQL versionadas e sincronizadas com o banco remoto
+├── supabase/migrations/      # 9 migrations SQL versionadas e sincronizadas com o banco remoto
 ├── tests/
 │   ├── unit/                 # Testes unitários e de UI (jsdom) executados no CI
 │   ├── integration/          # Testes ao vivo de RLS e trava de cadastro contra o Supabase
 │   └── e2e/                  # Reservado para Playwright (Fase 9)
 └── src/
-    ├── app/                  # Rotas App Router: (auth), (platform), auth/*, api/health, layout e globals.css
-    ├── components/           # Design System (ui/), App Shell (layout/) e componentes compartilhados (shared/)
-    ├── features/             # Domínio modular: auth, dashboard, roadmaps, settings, study
+    ├── app/                  # Rotas App Router: (auth), (platform), auth/*, api/health, api/search, layout e globals.css
+    ├── components/           # Design System (ui/), App Shell (layout/ com Ctrl + K real) e componentes compartilhados (shared/)
+    ├── features/             # Domínio modular: auth, dashboard, roadmaps, search, settings, study
     ├── lib/                  # Clientes Supabase SSR, sessão (requireAuthenticatedUser), env Zod e erros
     ├── styles/tokens.css     # Tokens semânticos oficiais Dark/Light
     ├── types/database.types.ts # Tipos TypeScript gerados do schema real do Supabase
@@ -2929,14 +2929,17 @@
               <li>
                 <strong>Borda (<code>src/proxy.ts</code>):</strong> valida JWT com
                 <code>supabase.auth.getClaims()</code>, renova cookies SSR, aplica
-                <code>Cache-Control: no-store</code> e redireciona anônimos para
+                <code>Cache-Control: no-store</code>, retorna
+                <code>HTTP 401 JSON</code> para rotas privadas
+                <code>/api/*</code> anônimas e redireciona páginas privadas para
                 <code>/login</code> (rotas públicas restritas a <code>/login</code>,
                 <code>/auth/callback</code>, <code>/auth/confirm</code> e
                 <code>/api/health</code>).
               </li>
               <li>
                 <strong
-                  >Servidor (<code>requireAuthenticatedUser()</code> + Server Actions +
+                  >Servidor (<code>requireAuthenticatedUser()</code> /
+                  <code>getAuthenticatedApiUser()</code> + Server Actions +
                   Zod):</strong
                 >
                 revalida sessão com <code>supabase.auth.getUser()</code>, valida perfil
@@ -2972,9 +2975,9 @@
               </li>
               <li>
                 <strong>Deploy (ADR 0005):</strong> Vercel Hobby + Supabase Free +
-                GitHub Actions, com deploy contínuo a partir da <code>main</code> assim
-                que o vínculo OAuth GitHub da conta Vercel for concluído pelo
-                responsável.
+                GitHub Actions, com deploy contínuo automático a partir da
+                <code>main</code> validado e ativo em
+                <code>https://soc-academy-three.vercel.app</code>.
               </li>
             </ul>
           </div>
@@ -3100,7 +3103,7 @@
                       <strong><code>v0.4.0</code></strong>
                     </td>
                     <td>Roadmap v2 Progressivo e Prontidão Web</td>
-                    <td>PR #15 (<code>17ed29f</code>)</td>
+                    <td>PRs #15, #16, #17 (<code>9c078c6</code>)</td>
                     <td>
                       Consolidação curricular não destrutiva para
                       <strong
@@ -3109,11 +3112,36 @@
                       >
                       (<code>ADR 0007</code>) preservando 100% dos dados (piloto
                       <code>SO2.1</code>, 25 recursos, 35 vínculos e progresso); nova UX
-                      progressiva em <code>/roadmap</code> (Espinha Dorsal Guiada + Mapa
-                      Macro em 2 níveis com redução transitiva + Foco em React Flow);
-                      cabeçalhos <code>HSTS</code> e <code>CSP</code> em
-                      <code>next.config.ts</code>; guia operacional
-                      <code>docs/DEPLOYMENT.md</code>.
+                      progressiva em <code>/roadmap</code>; cabeçalhos
+                      <code>HSTS</code> e <code>CSP</code>; primeiro deploy de produção
+                      em HTTPS (<code>https://soc-academy-three.vercel.app</code>),
+                      memória central <code>PROJECT_CONTEXT.md</code> + portal HTML
+                      offline e triagem Dependabot (<code>actions/*@v7</code>).
+                    </td>
+                  </tr>
+                  <tr>
+                    <td>
+                      <strong><code>v0.5.0</code></strong>
+                    </td>
+                    <td>
+                      Conteúdos da Etapa E01 (<code>F1.1</code>–<code>F1.4</code>) e
+                      Busca Global Real (<code>Ctrl + K</code>)
+                    </td>
+                    <td>PR #18 (<code>main</code>)</td>
+                    <td>
+                      Publicação integral dos 4 tópicos fundamentais da Etapa E01 (<code
+                        >F1.1</code
+                      >
+                      Hardware/Boot, <code>F1.2</code> Binário/Representação,
+                      <code>F1.3</code> Software/Pacotes e
+                      <code>F1.4</code> Virtualização/Containers) preservando
+                      <code>SO2.1</code> e progresso; +25 referências oficiais
+                      verificadas (HTTP 200), totalizando
+                      <strong>50 recursos / 67 vínculos</strong>; busca global
+                      autenticada (<code>GET /api/search</code> +
+                      <code>CommandSearchDialog</code> com filtros por categoria, busca
+                      insensível a acentos e trechos contextuais);
+                      <code>98</code> testes unitários/UI + <code>18</code> testes RLS.
                     </td>
                   </tr>
                 </tbody>
@@ -3280,30 +3308,30 @@
             </a>
             <a
               class="pager-btn pager-next"
-              href="#10-auditoria-tecnica-do-estado-atual-2026-12-15"
+              href="#10-auditoria-tecnica-do-estado-atual-2026-12-16"
             >
               <span class="pager-meta">Próximo capítulo</span>
               <span class="pager-title"
-                >10. Auditoria Técnica do Estado Atual (2026-12-15)</span
+                >10. Auditoria Técnica do Estado Atual (2026-12-16)</span
               >
             </a>
           </nav>
         </section>
 
         <section
-          id="10-auditoria-tecnica-do-estado-atual-2026-12-15"
+          id="10-auditoria-tecnica-do-estado-atual-2026-12-16"
           class="chapter-card"
-          data-chapter-section="10-auditoria-tecnica-do-estado-atual-2026-12-15"
-          data-chapter-title="10. Auditoria Técnica do Estado Atual (2026-12-15)"
+          data-chapter-section="10-auditoria-tecnica-do-estado-atual-2026-12-16"
+          data-chapter-title="10. Auditoria Técnica do Estado Atual (2026-12-16)"
         >
           <div class="chapter-header">
             <span class="chapter-pill">Capítulo 10</span>
             <h2 class="chapter-title">
-              10. Auditoria Técnica do Estado Atual (2026-12-15)
+              10. Auditoria Técnica do Estado Atual (2026-12-16)
               <a
                 class="anchor-link"
-                href="#10-auditoria-tecnica-do-estado-atual-2026-12-15"
-                aria-label="Link para 10. Auditoria Técnica do Estado Atual (2026-12-15)"
+                href="#10-auditoria-tecnica-do-estado-atual-2026-12-16"
+                aria-label="Link para 10. Auditoria Técnica do Estado Atual (2026-12-16)"
                 >#</a
               >
             </h2>
@@ -3334,48 +3362,58 @@
                       >
                       + <code>actions/setup-node@v7</code>) + Ruleset
                       <code>Protect main</code> (<code>ID 29546561</code>) + Dependabot
-                      triado; Supabase dedicado <code>soc-academy</code> com 7
-                      migrations sincronizadas e RLS ativo nas 9 tabelas públicas; trava
-                      de conta única <code>private.authorized_accounts</code>; Design
-                      System e App Shell; Motor de Roadmaps v2 (7 etapas / 43 tópicos /
-                      81 arestas DAG / UX progressiva); Piloto publicado
-                      <code>SO2.1</code> + Biblioteca com 25 recursos verificados e 35
-                      vínculos;
+                      triado; Supabase dedicado <code>soc-academy</code> com
+                      <strong>9 migrations sincronizadas</strong> e RLS ativo nas 9
+                      tabelas públicas; trava de conta única
+                      <code>private.authorized_accounts</code>; Design System e App
+                      Shell com
                       <strong
-                        >1º deploy de produção ativo (<code>READY</code>,
-                        <code>dpl_46ggFNoC5QQP7ce8aJE9WszpZB7z</code>) em
-                        <code>https://soc-academy-three.vercel.app</code></strong
+                        >Busca Global Real (<code>Ctrl + K</code> /
+                        <code>GET /api/search</code>)</strong
                       >
-                      com integração GitHub–Vercel (<code>main</code>),
-                      <code>/api/health</code> (<code>200</code>, <code>0.4.0</code>),
-                      <code>/login</code> (<code>200</code> desktop e mobile
-                      <code>390x844</code> sem overflow), <code>307 → /login</code> nas
-                      8 rotas privadas, anti-Open Redirect, <code>HSTS</code> +
-                      <code>CSP</code> (<code>upgrade-insecure-requests</code>, sem
-                      <code>unsafe-eval</code>) e <strong>0 erros de runtime</strong>;
-                      88 testes unitários/UI + 18 testes RLS ao vivo +
-                      <code>npm audit</code> com 0 vulnerabilidades;
-                      <code>ntfy</code> operacional validado; documentação sincronizada
-                      e portal HTML offline
+                      protegida por autenticação (<code>401</code> para anônimos); Motor
+                      de Roadmaps v2 (7 etapas / 43 tópicos / 81 arestas DAG / UX
+                      progressiva);
+                      <strong>5 conteúdos publicados</strong> (<code>F1.1</code>,
+                      <code>F1.2</code>, <code>F1.3</code>, <code>F1.4</code> + piloto
+                      <code>SO2.1</code> aprovado editorialmente) +
+                      <strong
+                        >Biblioteca com 50 recursos oficiais verificados (HTTP 200) e 67
+                        vínculos N:N</strong
+                      >;
+                      <strong
+                        >produção HTTPS ativa e validada pelo proprietário (<code
+                          >P0.3</code
+                        >
+                        aprovado)</strong
+                      >
+                      em <code>https://soc-academy-three.vercel.app</code> com deploy
+                      contínuo automático na Vercel Hobby (<code>READY</code>,
+                      <strong>0 erros de runtime</strong>, <code>HSTS</code> +
+                      <code>CSP</code>, rotas privadas protegidas);
+                      <strong
+                        >98 testes unitários/UI + 18 testes RLS ao vivo +
+                        <code>npm audit</code> com 0 vulnerabilidades</strong
+                      >; <code>ntfy</code> operacional validado; documentação
+                      sincronizada e portal HTML offline
                       (<code>docs/project-guide/index.html</code>).
                     </td>
                   </tr>
                   <tr>
                     <td>
                       <strong
-                        >Implementado, mas não validado em uso real autenticado</strong
+                        >Implementado, mas pendente de inspeção pessoal na nova versão
+                        (<code>v0.5.0</code>)</strong
                       >
                     </td>
                     <td>
-                      Fluxo autenticado completo em produção
-                      (<code>https://soc-academy-three.vercel.app</code>) com a senha
-                      pessoal da conta autorizada: login real, callback/recuperação de
-                      senha via e-mail, navegação autenticada em Dashboard, Roadmap v2
-                      (7 etapas), leitura de <code>SO2.1</code>, Biblioteca,
-                      persistência de progresso entre dispositivos (desktop/celular) e
-                      logout. Sem contornar autenticação, apenas <code>/login</code>,
-                      redirecionamentos <code>307 → /login</code>, segurança HTTP e
-                      ausência de erros de runtime foram verificados em produção.
+                      Leitura pessoal pelo responsável dos 4 novos conteúdos da Etapa
+                      <code>E01</code> (<code>F1.1</code>–<code>F1.4</code>) e uso
+                      interativo autenticado da nova Busca Global (<code>Ctrl + K</code
+                      >) em desktop e celular (a lógica de busca, a proteção
+                      <code>401</code> e a UI estão cobertas por testes automatizados e
+                      o banco foi validado, mas a sessão autenticada no navegador do
+                      proprietário é pessoal e nunca é contornada).
                     </td>
                   </tr>
                   <tr>
@@ -3383,31 +3421,28 @@
                       <strong>Pendente (próximas fases / backlog técnico)</strong>
                     </td>
                     <td>
-                      Escala editorial dos 42 tópicos restantes (começando por
-                      <code>E01</code>: <code>F1.1</code>–<code>F1.4</code> após
-                      validação do piloto <code>SO2.1</code>); busca global real no
-                      <code>Ctrl + K</code>; Fase 7 (Laboratórios, entregas com
-                      evidências no Storage privado e Avaliações com banco de questões);
-                      Fase 8 (Diário de Estudos, tempo real de estudo e atividades
-                      recentes); Fase 9 (testes E2E Playwright e revisão final de
-                      segurança); Fase 10 (backup/restauração
-                      <code>docs/BACKUP_AND_RECOVERY.md</code> e mitigação de pausa de 7
-                      dias do Supabase Free).
+                      Fase 7 (Laboratórios Práticos, entregas com evidências no Storage
+                      privado e Avaliações verificáveis em <code>/avaliacoes</code>);
+                      escala editorial progressiva dos 38 tópicos restantes
+                      (<code>E02</code>–<code>E07</code>, exceto <code>SO2.1</code> já
+                      publicado); Fase 8 (Diário de Estudos em <code>/diario</code>,
+                      tempo real de estudo e atividades recentes no Dashboard); Fase 9
+                      (testes E2E Playwright e revisão final de segurança); Fase 10
+                      (backup/restauração <code>docs/BACKUP_AND_RECOVERY.md</code> e
+                      mitigação de pausa de 7 dias do Supabase Free).
                     </td>
                   </tr>
                   <tr>
                     <td><strong>Dependente de ação do responsável</strong></td>
                     <td>
-                      (1) Realizar o teste pessoal autenticado em
-                      <code>https://soc-academy-three.vercel.app/login</code> (login,
-                      recuperação de senha se desejar validar o e-mail, Dashboard,
-                      Roadmap, <code>SO2.1</code>, Biblioteca, progresso entre
-                      dispositivos e logout); (2) Avaliar qualitativamente o tópico
-                      piloto <code>SO2.1</code> para liberar a produção da Etapa
-                      <code>E01</code> (<code>F1.1</code>–<code>F1.4</code>); (3)
-                      Habilitar <strong>MFA (TOTP)</strong> na conta única do Supabase
-                      Auth e confirmar <em>Allow new users to sign up</em> desabilitado
-                      no painel.
+                      (1) Inspecionar os novos conteúdos <code>F1.1</code>–<code
+                        >F1.4</code
+                      >
+                      e a busca global <code>Ctrl + K</code> autenticado; (2) Habilitar
+                      <strong>MFA (TOTP)</strong> na conta única do Supabase Auth e
+                      confirmar <em>Allow new users to sign up</em> desabilitado no
+                      painel; (3) Autorizar a próxima frente (Fase 7 — Laboratórios e
+                      Avaliações ou conteúdo da Etapa <code>E02</code>).
                     </td>
                   </tr>
                   <tr>
@@ -3444,14 +3479,13 @@
                 preservada conforme diretriz).
               </li>
               <li>
-                <strong>Branch <code>main</code>:</strong> sincronizada após PR #15
-                (<code>v0.4.0</code>), PR #16 (memória central + portal HTML) e PR de
-                sincronização pós-publicação.
+                <strong>Branch <code>main</code>:</strong> sincronizada com deploy
+                contínuo automático na Vercel Hobby.
               </li>
               <li>
                 <strong>Tags publicadas:</strong> <code>v0.1.0</code>,
                 <code>v0.1.1</code>, <code>v0.2.0</code>, <code>v0.3.0</code>,
-                <code>v0.4.0</code>.
+                <code>v0.4.0</code>, <code>v0.5.0</code>.
               </li>
               <li>
                 <strong>Governança e CI:</strong> Ruleset
@@ -3463,23 +3497,17 @@
               </li>
               <li>
                 <strong>Dependabot:</strong> <code>0</code> alertas abertos de
-                vulnerabilidade; os 5 PRs anteriores (<code>#3</code>–<code>#7</code>)
-                foram triados com critérios técnicos (<code>#3</code>/<code>#4</code>
-                consolidados em <code>ci.yml</code>; <code>#7</code>
-                <code>typescript 7.0.2</code>, <code>#5</code>
-                <code>@types/node 26</code> e <code>#6</code>
-                <code>eslint 10</code> fechados por incompatibilidade ou risco major
-                fora de ciclo, com regras <code>ignore</code> de
-                <code>semver-major</code> adicionadas em
-                <code>.github/dependabot.yml</code>).
+                vulnerabilidade e <code>0</code> PRs pendentes após a triagem técnica de
+                <code>#3</code>–<code>#7</code> e ajuste de
+                <code>.github/dependabot.yml</code>.
               </li>
               <li>
                 <strong>Integridade da documentação:</strong>
                 <code>docs/PRODUCT_SPECIFICATION.md</code>,
-                <code>docs/ARCHITECTURE.md</code>, <code>docs/DEPLOYMENT.md</code>,
-                <code>docs/PROJECT_CONTEXT.md</code> e
+                <code>docs/ARCHITECTURE.md</code>, <code>docs/DATABASE.md</code>,
+                <code>docs/DEPLOYMENT.md</code>, <code>docs/PROJECT_CONTEXT.md</code> e
                 <code>docs/project-guide/index.html</code> sincronizados com
-                <code>v0.4.0</code>; <code>docs/BACKUP_AND_RECOVERY.md</code> permanece
+                <code>v0.5.0</code>; <code>docs/BACKUP_AND_RECOVERY.md</code> permanece
                 planejado para a Fase 10.
               </li>
             </ul>
@@ -3497,8 +3525,8 @@
             </h4>
             <ul>
               <li>
-                <strong>Migrations:</strong> 7 aplicadas, 100% sincronizadas com
-                <code>supabase/migrations/</code>.
+                <strong>Migrations:</strong> <strong>9 aplicadas</strong>, 100%
+                sincronizadas com <code>supabase/migrations/</code>.
               </li>
               <li>
                 <strong>Segurança e RLS:</strong> 9 tabelas em <code>public</code>,
@@ -3510,19 +3538,22 @@
               <li>
                 <strong>Integridade de dados:</strong> 1 roadmap ativo + 2 planejados; 7
                 etapas ativas + 3 arquivadas; 43 tópicos ativos + 1 arquivado; 81
-                dependências acíclicas; 43 linhas de progresso ativas (<code>1</code>
-                disponível <code>F1.1</code>, <code>0</code> em andamento,
-                <code>0</code> concluído); 1 conteúdo publicado (<code>SO2.1</code>) + 0
-                rascunhos; 25 recursos ativos; 35 vínculos <code>topic_resources</code>.
+                dependências acíclicas; 43 linhas de progresso ativas (progresso em
+                <code>F1.1</code> preservado integralmente);
+                <strong
+                  >5 conteúdos publicados (<code>F1.1</code>, <code>F1.2</code>,
+                  <code>F1.3</code>, <code>F1.4</code> e <code>SO2.1</code>)</strong
+                >
+                + 0 rascunhos;
+                <strong>50 recursos ativos verificados (HTTP 200)</strong>;
+                <strong>67 vínculos <code>topic_resources</code></strong
+                >.
               </li>
               <li>
-                <strong>URLs de Auth:</strong> configuradas pelo responsável para
-                <code>https://soc-academy-three.vercel.app</code> (<code
-                  >/auth/callback</code
-                >
-                e <code>/auth/confirm</code>) preservando <code>localhost</code> (por
-                limitação da API SQL/MCP, a comprovação definitiva se dará no
-                login/callback real em produção).
+                <strong>URLs de Auth:</strong> configuradas e validadas pelo responsável
+                no login autenticado em produção
+                (<code>https://soc-academy-three.vercel.app</code>) mantendo
+                <code>localhost</code>.
               </li>
             </ul>
             <h4
@@ -3548,7 +3579,8 @@
                 <strong>Integração GitHub:</strong> ativa
                 (<code>JosueTrajano21/soc-academy</code>,
                 <code>installationId: 193449435</code>, branch de produção
-                <code>main</code>).
+                <code>main</code>) com preview de PR e deploy contínuo automático de
+                produção comprovados.
               </li>
               <li>
                 <strong>Configuração:</strong> framework <code>nextjs</code>, Node
@@ -3564,20 +3596,16 @@
                 <code>securityIssues: []</code>.
               </li>
               <li>
-                <strong>Deployment de Produção:</strong>
-                <code>dpl_46ggFNoC5QQP7ce8aJE9WszpZB7z</code> com status
-                <strong><code>READY</code></strong> (<code>aliasError: null</code>,
-                build em 50s), <strong>0 erros de runtime</strong> (<code
-                  >get_runtime_errors</code
-                >
-                e <code>get_runtime_logs</code>).
+                <strong>Observabilidade:</strong>
+                <strong>0 erros de runtime</strong> (<code>get_runtime_errors</code> e
+                <code>get_runtime_logs</code>).
               </li>
             </ul>
-            <h4 id="aplicacao-v0-4-0-local-e-producao-https" class="doc-h4">
-              Aplicação (<code>v0.4.0</code> — Local e Produção HTTPS)<a
+            <h4 id="aplicacao-v0-5-0-local-e-producao-https" class="doc-h4">
+              Aplicação (<code>v0.5.0</code> — Local e Produção HTTPS)<a
                 class="anchor-link"
-                href="#aplicacao-v0-4-0-local-e-producao-https"
-                aria-label="Link para Aplicação (v0.4.0 — Local e Produção HTTPS)"
+                href="#aplicacao-v0-5-0-local-e-producao-https"
+                aria-label="Link para Aplicação (v0.5.0 — Local e Produção HTTPS)"
                 >#</a
               >
             </h4>
@@ -3586,7 +3614,8 @@
                 <strong>Rotas funcionais:</strong> <code>/login</code>,
                 <code>/auth/callback</code>, <code>/auth/confirm</code>,
                 <code>/auth/update-password</code>, <code>/auth/signout</code>,
-                <code>/api/health</code>, <code>/</code>, <code>/roadmap</code>,
+                <code>/api/health</code>, <code>/api/search</code> (privada
+                autenticada), <code>/</code>, <code>/roadmap</code>,
                 <code>/trilhas</code>, <code>/estudos/[slug]</code>,
                 <code>/cursos</code>, <code>/biblioteca</code>, <code>/recursos</code>,
                 <code>/configuracoes</code>.
@@ -3596,10 +3625,14 @@
                 <code>/avaliacoes</code> e <code>/diario</code>.
               </li>
               <li>
-                <strong>Testes automatizados:</strong> 88 unitários/UI (19 arquivos) +
-                18 integração RLS (3 arquivos) + build + auditoria HTTPS ao vivo em
-                produção + <code>npm audit</code> (0 vulnerabilidades). Sem suíte E2E
-                Playwright ainda (<code>tests/e2e/</code>).
+                <strong>Testes automatizados:</strong>
+                <strong
+                  >98 unitários/UI (22 arquivos) + 18 integração RLS (3
+                  arquivos)</strong
+                >
+                + build + auditoria HTTPS ao vivo em produção +
+                <code>npm audit</code> (0 vulnerabilidades). Sem suíte E2E Playwright
+                ainda (<code>tests/e2e/</code>).
               </li>
             </ul>
           </div>
@@ -3651,14 +3684,15 @@
               como concluído sem evidência.
             </p>
             <h3
-              id="p0-bloqueia-a-confirmacao-completa-do-uso-autenticado-em-producao"
+              id="p0-publicacao-inicial-e-validacao-autenticada-em-producao-concluido"
               class="doc-h3"
             >
-              <span class="prio-badge prio-p0">P0</span> — Bloqueia a confirmação
-              completa do uso autenticado em produção<a
+              <span class="prio-badge prio-p0">P0</span> — ~~Publicação inicial e
+              validação autenticada em produção~~ <em>(CONCLUÍDO)</em
+              ><a
                 class="anchor-link"
-                href="#p0-bloqueia-a-confirmacao-completa-do-uso-autenticado-em-producao"
-                aria-label="Link para P0 — Bloqueia a confirmação completa do uso autenticado em produção"
+                href="#p0-publicacao-inicial-e-validacao-autenticada-em-producao-concluido"
+                aria-label="Link para P0 — ~~Publicação inicial e validação autenticada em produção~~ (CONCLUÍDO)"
                 >#</a
               >
             </h3>
@@ -3678,139 +3712,87 @@
             <ul>
               <li>
                 <strong>Status:</strong> <strong>Concluído e comprovado</strong> em
-                <code>https://soc-academy-three.vercel.app</code>
-                (<code>dpl_46ggFNoC5QQP7ce8aJE9WszpZB7z</code>, <code>READY</code>, 0
-                erros de runtime, cabeçalhos <code>HSTS</code>/<code>CSP</code> e
-                bloqueio <code>307 → /login</code> verificados).
+                <code>https://soc-academy-three.vercel.app</code> com deploy contínuo
+                automático ativo na <code>main</code> (<code>READY</code>, 0 erros de
+                runtime, cabeçalhos <code>HSTS</code>/<code>CSP</code> e bloqueio de
+                rotas privadas verificados).
               </li>
             </ul>
             <h4
-              id="p0-2-configurar-site-url-e-redirect-urls-https-no-supabase-auth-configurado-aguardando-teste-real"
+              id="p0-2-configurar-site-url-e-redirect-urls-https-no-supabase-auth-concluido"
               class="doc-h4"
             >
               <span class="prio-badge prio-p0">P0.2</span> — ~~Configurar Site URL e
-              Redirect URLs HTTPS no Supabase Auth~~
-              <em>(CONFIGURADO — AGUARDANDO TESTE REAL)</em
+              Redirect URLs HTTPS no Supabase Auth~~ <em>(CONCLUÍDO)</em
               ><a
                 class="anchor-link"
-                href="#p0-2-configurar-site-url-e-redirect-urls-https-no-supabase-auth-configurado-aguardando-teste-real"
-                aria-label="Link para P0.2 — ~~Configurar Site URL e Redirect URLs HTTPS no Supabase Auth~~ (CONFIGURADO — AGUARDANDO TESTE REAL)"
+                href="#p0-2-configurar-site-url-e-redirect-urls-https-no-supabase-auth-concluido"
+                aria-label="Link para P0.2 — ~~Configurar Site URL e Redirect URLs HTTPS no Supabase Auth~~ (CONCLUÍDO)"
                 >#</a
               >
             </h4>
             <ul>
               <li>
-                <strong>Status:</strong> configurado pelo responsável no painel do
-                Supabase Auth (Site URL + <code>/auth/callback</code> +
-                <code>/auth/confirm</code> preservando <code>localhost</code>);
-                confirmação prática vinculada ao item <code>P0.3</code>.
+                <strong>Status:</strong> <strong>Concluído e comprovado</strong> no
+                fluxo autenticado de produção preservando <code>localhost</code>.
               </li>
             </ul>
             <h4
-              id="p0-3-validacao-real-da-sessao-autenticada-em-producao-desktop-e-celular"
+              id="p0-3-validacao-real-da-sessao-autenticada-em-producao-concluido-e-aprovado"
               class="doc-h4"
             >
-              <span class="prio-badge prio-p0">P0.3</span> — Validação real da sessão
-              autenticada em produção (desktop e celular)<a
+              <span class="prio-badge prio-p0">P0.3</span> — ~~Validação real da sessão
+              autenticada em produção~~ <em>(CONCLUÍDO E APROVADO)</em
+              ><a
                 class="anchor-link"
-                href="#p0-3-validacao-real-da-sessao-autenticada-em-producao-desktop-e-celular"
-                aria-label="Link para P0.3 — Validação real da sessão autenticada em produção (desktop e celular)"
+                href="#p0-3-validacao-real-da-sessao-autenticada-em-producao-concluido-e-aprovado"
+                aria-label="Link para P0.3 — ~~Validação real da sessão autenticada em produção~~ (CONCLUÍDO E APROVADO)"
                 >#</a
               >
             </h4>
             <ul>
               <li>
-                <strong>O que falta:</strong> login real com a conta autorizada em
-                <code>https://soc-academy-three.vercel.app/login</code> testando
-                callback, recuperação de senha (se desejar confirmar o e-mail),
-                Dashboard, Roadmap v2 (7 etapas), leitura de <code>SO2.1</code>,
-                Biblioteca, atualização/reversão de progresso, sincronização entre
-                desktop e celular e logout.
-              </li>
-              <li>
-                <strong>Por que é necessário:</strong> testes automatizados não
-                substituem a verificação real de cookies SSR <code>Secure</code>, e-mail
-                de recuperação e UX autenticada em dispositivos reais.
-              </li>
-              <li>
-                <strong>O que depende de você:</strong> autenticar-se com sua senha
-                pessoal (e opcionalmente habilitar MFA TOTP) em desktop e celular.
-              </li>
-              <li>
-                <strong>O que pode ser executado autonomamente:</strong> corrigir
-                imediatamente qualquer defeito visual, de CSP ou de fluxo encontrado na
-                sua inspeção.
-              </li>
-              <li>
-                <strong>Como validar que foi concluído:</strong> acesso bem-sucedido na
-                sua conta em produção, progresso persistido entre desktop e smartphone e
-                logout encerrando a sessão corretamente.
+                <strong>Status:</strong>
+                <strong>Aprovado pelo proprietário</strong> (login autenticado em
+                produção, páginas privadas e experiência de uso validados; tópico piloto
+                <code>SO2.1</code> aprovado editorialmente).
               </li>
             </ul>
             <h3
-              id="p1-importante-para-a-primeira-versao-publica-realmente-util-para-estudo-diario"
+              id="p1-importante-para-consolidar-a-primeira-versao-completa-de-estudo-e-comprovacao"
               class="doc-h3"
             >
-              <span class="prio-badge prio-p1">P1</span> — Importante para a primeira
-              versão pública realmente útil para estudo diário<a
+              <span class="prio-badge prio-p1">P1</span> — Importante para consolidar a
+              primeira versão completa de estudo e comprovação<a
                 class="anchor-link"
-                href="#p1-importante-para-a-primeira-versao-publica-realmente-util-para-estudo-diario"
-                aria-label="Link para P1 — Importante para a primeira versão pública realmente útil para estudo diário"
+                href="#p1-importante-para-consolidar-a-primeira-versao-completa-de-estudo-e-comprovacao"
+                aria-label="Link para P1 — Importante para consolidar a primeira versão completa de estudo e comprovação"
                 >#</a
               >
             </h3>
             <h4
-              id="p1-1-validacao-do-piloto-so2-1-e-producao-imediata-da-etapa-e01-f1-1-f1-4"
+              id="p1-1-validacao-do-piloto-so2-1-e-producao-imediata-da-etapa-e01-f1-1-f1-4-concluido-em-v0-5-0"
               class="doc-h4"
             >
-              <span class="prio-badge prio-p1">P1.1</span> — Validação do piloto
+              <span class="prio-badge prio-p1">P1.1</span> — ~~Validação do piloto
               <code>SO2.1</code> e produção imediata da Etapa
-              <code>E01</code> (<code>F1.1</code>–<code>F1.4</code>)<a
+              <code>E01</code> (<code>F1.1</code>–<code>F1.4</code>)~~
+              <em>(CONCLUÍDO EM <code>v0.5.0</code>)</em
+              ><a
                 class="anchor-link"
-                href="#p1-1-validacao-do-piloto-so2-1-e-producao-imediata-da-etapa-e01-f1-1-f1-4"
-                aria-label="Link para P1.1 — Validação do piloto SO2.1 e produção imediata da Etapa E01 (F1.1–F1.4)"
+                href="#p1-1-validacao-do-piloto-so2-1-e-producao-imediata-da-etapa-e01-f1-1-f1-4-concluido-em-v0-5-0"
+                aria-label="Link para P1.1 — ~~Validação do piloto SO2.1 e produção imediata da Etapa E01 (F1.1–F1.4)~~ (CONCLUÍDO EM v0.5.0)"
                 >#</a
               >
             </h4>
             <ul>
               <li>
-                <strong>O que falta:</strong> revisão qualitativa do piloto
-                <code>SO2.1</code> pelo responsável e redação dos 4 tópicos iniciais de
-                <code>E01</code> (<code>F1.1</code>, <code>F1.2</code>,
-                <code>F1.3</code>, <code>F1.4</code>), hoje em estado
-                <em>&quot;Conteúdo editorial em preparação&quot;</em>.
-              </li>
-              <li>
-                <strong>Por que é necessário:</strong>
-                <strong
-                  >gap crítico de experiência de estudo detectado na auditoria</strong
-                >
-                — <code>F1.1</code> é a porta de entrada única do Roadmap v2
-                (<code>available</code>), mas ainda não tem conteúdo publicado, enquanto
-                o único conteúdo pronto (<code>SO2.1</code>) fica na Etapa 2 (<code
-                  >locked</code
-                >
-                atrás de <code>F1.1</code> e <code>F1.3</code>). Publicar
-                <code>E01</code> torna a jornada imediatamente estudável do início sem
-                fricção.
-              </li>
-              <li>
-                <strong>O que depende de você:</strong> aprovar o padrão didático e
-                técnico do piloto <code>SO2.1</code> (ou indicar ajustes de
-                tom/profundidade).
-              </li>
-              <li>
-                <strong>O que pode ser executado autonomamente:</strong> após aprovação
-                do padrão do piloto, pesquisar fontes oficiais, produzir e publicar
-                <code>F1.1</code>–<code>F1.4</code> com recursos verificados na
-                Biblioteca e testes.
-              </li>
-              <li>
-                <strong>Como validar que foi concluído:</strong> todos os 4 tópicos de
-                <code>E01</code> publicados no banco, legíveis em
-                <code>/estudos/[slug]</code> com TOC, exemplos práticos e referências
-                HTTP 200, e progressão real desbloqueando <code>SO2.1</code> e
-                <code>RD3.1</code>.
+                <strong>Status:</strong> <strong>Concluído e publicado</strong> —
+                <code>F1.1</code>, <code>F1.2</code>, <code>F1.3</code> e
+                <code>F1.4</code> publicados em <code>public.topic_contents</code> (com
+                objetivos, diagramas, tabelas, comandos seguros, erros comuns, resumo e
+                25 novas referências oficiais HTTP 200 vinculadas na Biblioteca),
+                preservando integralmente <code>SO2.1</code> e o progresso existente.
               </li>
             </ul>
             <h4
@@ -3857,39 +3839,29 @@
                 persistida e cobertura de testes verdes.
               </li>
             </ul>
-            <h4 id="p1-3-busca-global-real-no-ctrl-k" class="doc-h4">
-              <span class="prio-badge prio-p1">P1.3</span> — Busca Global Real no
-              <code>Ctrl + K</code
+            <h4
+              id="p1-3-busca-global-real-no-ctrl-k-concluido-em-v0-5-0"
+              class="doc-h4"
+            >
+              <span class="prio-badge prio-p1">P1.3</span> — ~~Busca Global Real no
+              <code>Ctrl + K</code>~~ <em>(CONCLUÍDO EM <code>v0.5.0</code>)</em
               ><a
                 class="anchor-link"
-                href="#p1-3-busca-global-real-no-ctrl-k"
-                aria-label="Link para P1.3 — Busca Global Real no Ctrl + K"
+                href="#p1-3-busca-global-real-no-ctrl-k-concluido-em-v0-5-0"
+                aria-label="Link para P1.3 — ~~Busca Global Real no Ctrl + K~~ (CONCLUÍDO EM v0.5.0)"
                 >#</a
               >
             </h4>
             <ul>
               <li>
-                <strong>O que falta:</strong> conectar a barra de pesquisa superior
-                (<code>CommandSearchDialog</code>) para pesquisar dinamicamente os 43
-                tópicos, conteúdos publicados e 25 recursos da Biblioteca (hoje lista
-                apenas atalhos estáticos de navegação).
-              </li>
-              <li>
-                <strong>Por que é necessário:</strong> melhora diretamente a usabilidade
-                de estudo diário quando o acervo de tópicos e recursos cresce.
-              </li>
-              <li>
-                <strong>O que depende de você:</strong> nenhuma ação externa (apenas
-                priorização).
-              </li>
-              <li>
-                <strong>O que pode ser executado autonomamente:</strong> implementação
-                segura respeitando RLS, testes de UI e PR via CI.
-              </li>
-              <li>
-                <strong>Como validar que foi concluído:</strong> digitar
-                <code>Sysmon</code>, <code>4688</code> ou <code>Wireshark</code> no
-                <code>Ctrl + K</code> retorna tópicos e recursos reais clicáveis.
+                <strong>Status:</strong> <strong>Concluído</strong> — endpoint privado
+                autenticado <code>GET /api/search</code> (protegido por
+                <code>proxy.ts</code> + <code>getAuthenticatedApiUser()</code> + RLS,
+                retornando <code>HTTP 401</code> para anônimos) e
+                <code>CommandSearchDialog</code> pesquisando dinamicamente tópicos do
+                roadmap, conteúdos publicados (com extração de trechos contextuais),
+                recursos da Biblioteca, etapas/cursos, trilhas e navegação com filtros
+                por categoria e busca insensível a acentos.
               </li>
             </ul>
             <h4
@@ -3908,16 +3880,11 @@
             </h4>
             <ul>
               <li>
-                <strong>Status:</strong> <strong>Concluído</strong> —
-                <code>PRODUCT_SPECIFICATION.md</code>, <code>ARCHITECTURE.md</code>,
-                <code>DEPLOYMENT.md</code>, <code>PROJECT_CONTEXT.md</code> e
-                <code>docs/project-guide/index.html</code> sincronizados com
-                <code>v0.4.0</code>; PRs <code>#5</code>, <code>#6</code> e
-                <code>#7</code> fechados com justificativa técnica; PRs
-                <code>#3</code> e <code>#4</code> consolidados em
-                <code>.github/workflows/ci.yml</code>;
-                <code>.github/dependabot.yml</code> ajustado para ignorar
-                <code>semver-major</code> incompatíveis.
+                <strong>Status:</strong> <strong>Concluído</strong> — documentação
+                normativa e portal HTML sincronizados; PRs <code>#3</code>–<code
+                  >#7</code
+                >
+                encerrados/consolidados (<code>0</code> PRs pendentes).
               </li>
             </ul>
             <h3
@@ -4172,11 +4139,11 @@
           <nav class="chapter-pager" aria-label="Navegação entre capítulos">
             <a
               class="pager-btn pager-prev"
-              href="#10-auditoria-tecnica-do-estado-atual-2026-12-15"
+              href="#10-auditoria-tecnica-do-estado-atual-2026-12-16"
             >
               <span class="pager-meta">Capítulo anterior</span>
               <span class="pager-title"
-                >10. Auditoria Técnica do Estado Atual (2026-12-15)</span
+                >10. Auditoria Técnica do Estado Atual (2026-12-16)</span
               >
             </a>
             <a
@@ -4296,12 +4263,12 @@
                   <tr>
                     <td><strong>Site URL / Redirect URLs no Supabase Auth</strong></td>
                     <td>
-                      <strong>Configuradas pelo responsável</strong> (<code
+                      <strong>Configuradas e validadas</strong> (<code
                         >https://soc-academy-three.vercel.app/auth/callback</code
                       >
                       e <code>/auth/confirm</code>, preservando <code>localhost</code>)
                     </td>
-                    <td>Confirmar no login/recuperação real</td>
+                    <td>Nenhuma</td>
                   </tr>
                   <tr>
                     <td>
@@ -4310,11 +4277,14 @@
                         (<code>P0.3</code>)</strong
                       >
                     </td>
-                    <td><strong>Pendente de execução com sua senha pessoal</strong></td>
                     <td>
-                      Entrar em
-                      <code>https://soc-academy-three.vercel.app/login</code> (desktop e
-                      celular)
+                      <strong>Aprovada pelo proprietário</strong> (login, páginas
+                      privadas, experiência de uso e piloto
+                      <code>SO2.1</code> aprovados)
+                    </td>
+                    <td>
+                      Inspecionar novos conteúdos <code>F1.1</code>–<code>F1.4</code> e
+                      <code>Ctrl + K</code> na <code>v0.5.0</code>
                     </td>
                   </tr>
                 </tbody>
@@ -4386,7 +4356,7 @@
               </li>
               <li>
                 <a href="../DATABASE.md">docs/DATABASE.md</a> — Modelagem PostgreSQL,
-                RLS e histórico das 7 migrations.
+                RLS e histórico das 9 migrations.
               </li>
               <li>
                 <a href="../SECURITY.md">docs/SECURITY.md</a> — Autenticação SSR em 3
@@ -4640,13 +4610,13 @@
           </li>
           <li
             class="toc-group"
-            data-toc-chapter="10-auditoria-tecnica-do-estado-atual-2026-12-15"
+            data-toc-chapter="10-auditoria-tecnica-do-estado-atual-2026-12-16"
           >
             <a
-              href="#10-auditoria-tecnica-do-estado-atual-2026-12-15"
+              href="#10-auditoria-tecnica-do-estado-atual-2026-12-16"
               class="toc-link"
-              data-toc-link="10-auditoria-tecnica-do-estado-atual-2026-12-15"
-              >10. Auditoria Técnica do Estado Atual (2026-12-15)</a
+              data-toc-link="10-auditoria-tecnica-do-estado-atual-2026-12-16"
+              >10. Auditoria Técnica do Estado Atual (2026-12-16)</a
             >
             <ul class="toc-sublist">
               <li>
@@ -4680,20 +4650,20 @@
             <ul class="toc-sublist">
               <li>
                 <a
-                  href="#p0-bloqueia-a-confirmacao-completa-do-uso-autenticado-em-producao"
+                  href="#p0-publicacao-inicial-e-validacao-autenticada-em-producao-concluido"
                   class="toc-sublink"
-                  data-toc-link="p0-bloqueia-a-confirmacao-completa-do-uso-autenticado-em-producao"
-                  >P0 — Bloqueia a confirmação completa do uso autenticado em
-                  produção</a
+                  data-toc-link="p0-publicacao-inicial-e-validacao-autenticada-em-producao-concluido"
+                  >P0 — ~~Publicação inicial e validação autenticada em produção~~
+                  (CONCLUÍDO)</a
                 >
               </li>
               <li>
                 <a
-                  href="#p1-importante-para-a-primeira-versao-publica-realmente-util-para-estudo-diario"
+                  href="#p1-importante-para-consolidar-a-primeira-versao-completa-de-estudo-e-comprovacao"
                   class="toc-sublink"
-                  data-toc-link="p1-importante-para-a-primeira-versao-publica-realmente-util-para-estudo-diario"
-                  >P1 — Importante para a primeira versão pública realmente útil para
-                  estudo diário</a
+                  data-toc-link="p1-importante-para-consolidar-a-primeira-versao-completa-de-estudo-e-comprovacao"
+                  >P1 — Importante para consolidar a primeira versão completa de estudo
+                  e comprovação</a
                 >
               </li>
               <li>
@@ -4781,8 +4751,8 @@
             title: "9. Decisões Arquiteturais e Restrições Oficiais (ADRs)",
           },
           {
-            id: "10-auditoria-tecnica-do-estado-atual-2026-12-15",
-            title: "10. Auditoria Técnica do Estado Atual (2026-12-15)",
+            id: "10-auditoria-tecnica-do-estado-atual-2026-12-16",
+            title: "10. Auditoria Técnica do Estado Atual (2026-12-16)",
           },
           {
             id: "11-o-que-falta-para-a-soc-academy-ficar-pronta",
