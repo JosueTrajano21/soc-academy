@@ -59,6 +59,7 @@ Consulte `.env.example` para a lista atualizada de chaves. Nunca versione `.env.
 | `npm run test:unit` | Executa a suíte de testes unitários com Vitest (`tests/unit/`). |
 | `npm run test:integration` | Executa a suíte de testes de integração/RLS contra o Supabase (`tests/integration/`). |
 | `npm run test:watch` | Executa Vitest em modo watch para desenvolvimento local. |
+| `npm run docs:guide` | Regenera `docs/project-guide/index.html` a partir de `docs/PROJECT_CONTEXT.md`. |
 | `npm run notify -- --title "..." --message "..."` | Envia resumo operacional ao tópico configurado no `ntfy`. |
 
 ## Testes, CI e Deploy
@@ -73,6 +74,8 @@ A branch `main` é protegida no GitHub pelo Ruleset ativo **`Protect main`** (`I
 
 ## Documentação Técnica
 
+- [docs/PROJECT_CONTEXT.md](./docs/PROJECT_CONTEXT.md) — **Memória Central do Projeto:** visão, objetivos, filosofia pedagógica, currículo oficial (7 etapas / 43 tópicos), preferências, arquitetura, histórico, auditoria técnica e pendências priorizadas (`P0`–`P3`).
+- [docs/project-guide/index.html](./docs/project-guide/index.html) — **Portal HTML Navegável Offline:** versão interativa com tema escuro, sidebar recolhível, busca instantânea (`Ctrl+K`), índice lateral e breadcrumbs, gerada diretamente de `docs/PROJECT_CONTEXT.md`.
 - [CHANGELOG.md](./CHANGELOG.md) — Histórico de alterações por versão SemVer.
 - [docs/PRODUCT_SPECIFICATION.md](./docs/PRODUCT_SPECIFICATION.md) — Especificação do produto, módulos e regras de negócio.
 - [docs/ARCHITECTURE.md](./docs/ARCHITECTURE.md) — Arquitetura em camadas, separação de responsabilidades e estado real de implementação.

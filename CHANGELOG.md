@@ -5,6 +5,12 @@ O formato segue [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/) e o 
 
 ## [Unreleased]
 
+### Added
+- **Memória Central do Projeto e Portal de Documentação Offline:**
+  - Criado `docs/PROJECT_CONTEXT.md` como referência central consolidando visão, objetivos de aprendizagem, filosofia pedagógica, currículo oficial atual (7 Grandes Etapas / 43 tópicos verificados no Supabase), preferências de UX e engenharia, arquitetura real, histórico `v0.1.0`–`v0.4.0`, síntese fiel dos ADRs `0001`–`0007`, auditoria técnica real (GitHub, Supabase, Vercel e Aplicação), análise crítica priorizada (`P0`–`P3`) de pendências e re-auditoria da publicação web.
+  - Criado o gerador sem dependências externas `scripts/build-project-guide.mjs` (`npm run docs:guide`) e o portal navegável offline `docs/project-guide/index.html` (Dark Mode oficial, sidebar recolhível + drawer mobile, pesquisa em JavaScript sem acento-sensibilidade com atalho `Ctrl+K`, índice lateral, breadcrumbs, navegação entre capítulos, botão voltar ao topo e links para os documentos técnicos).
+  - Adicionada suíte de verificação `tests/unit/project-guide.test.ts` (5 testes) garantindo sincronia SHA-256 entre Markdown e HTML, 100% de links internos e relativos válidos, validade sintática do JS embutido e ausência de segredos.
+
 ## [0.4.0] - 2026-12-15
 
 ### Added
