@@ -6,7 +6,10 @@ import { Card, CardContent } from "@/components/ui/card";
 import { EmptyState } from "@/components/ui/empty-state";
 import { RoadmapWorkspace } from "@/features/roadmaps/components/roadmap-workspace";
 import { getRoadmapViewModel } from "@/features/roadmaps/repositories/roadmap-repository";
-import { getActiveContentSummaryByTopicId } from "@/features/study/repositories/study-repository";
+import {
+  getActiveContentSummaryByTopicId,
+  getLessonProgressSummaryByTopicId,
+} from "@/features/study/repositories/study-repository";
 import { requireAuthenticatedUser } from "@/lib/auth/session";
 
 export const metadata: Metadata = {
@@ -27,12 +30,14 @@ export default async function RoadmapPage({ searchParams }: RoadmapPageProps) {
   const { userId } = await requireAuthenticatedUser();
   const params = await searchParams;
 
-  const [viewModel, contentSummaryByTopicId] = await Promise.all([
-    getRoadmapViewModel(userId, {
-      slug: typeof params.slug === "string" ? params.slug : undefined,
-    }),
-    getActiveContentSummaryByTopicId(userId),
-  ]);
+  const [viewModel, contentSummaryByTopicId, lessonProgressByTopicId] =
+    await Promise.all([
+      getRoadmapViewModel(userId, {
+        slug: typeof params.slug === "string" ? params.slug : undefined,
+      }),
+      getActiveContentSummaryByTopicId(userId),
+      getLessonProgressSummaryByTopicId(userId),
+    ]);
 
   if (!viewModel) {
     return (
@@ -70,6 +75,7 @@ export default async function RoadmapPage({ searchParams }: RoadmapPageProps) {
       initialTopicSlug={typeof params.topic === "string" ? params.topic : undefined}
       initialView={initialView}
       publishedTopicIds={publishedTopicIds}
+      lessonProgressByTopicId={lessonProgressByTopicId}
     />
   );
 }

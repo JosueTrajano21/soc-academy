@@ -25,6 +25,9 @@ import {
   toggleTheoryCompletionAction,
 } from "@/features/roadmaps/actions";
 import type { TopicViewModel } from "@/features/roadmaps/domain/types";
+import type { TopicLessonProgressSummary } from "@/features/study/domain/types";
+import { describeLessonCompletionState } from "@/features/study/domain/lessons";
+import { ProgressBar } from "@/components/ui/progress-bar";
 import {
   DIFFICULTY_META,
   formatEstimatedDuration,
@@ -36,6 +39,7 @@ interface TopicDetailPanelProps {
   roadmapSlug?: string;
   topicVm: TopicViewModel;
   hasPublishedContent?: boolean;
+  lessonProgress?: TopicLessonProgressSummary;
   onSelectTopic: (topicId: string) => void;
   onClose?: () => void;
   onMutated: () => void;
@@ -46,6 +50,7 @@ export function TopicDetailPanel({
   roadmapSlug,
   topicVm,
   hasPublishedContent = false,
+  lessonProgress,
   onSelectTopic,
   onClose,
   onMutated,
@@ -159,19 +164,26 @@ export function TopicDetailPanel({
       <CardContent className="space-y-5 pt-4">
         {feedback ? <Alert variant={feedback.variant}>{feedback.text}</Alert> : null}
 
-        {/* Acesso direto à página de estudo do tópico (Fase 6) */}
-        <div className="rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-surface-elevated)] p-3">
+        {/* Acesso direto à página de estudo do tópico (modular ou em preparação) */}
+        <div className="space-y-2.5 rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-surface-elevated)] p-3">
           <div className="flex flex-wrap items-center justify-between gap-2">
             <div className="space-y-0.5">
               <p className="text-xs font-semibold text-[var(--text-primary)]">
-                {hasPublishedContent
-                  ? "Material de estudo publicado"
-                  : "Conteúdo editorial em preparação"}
+                {lessonProgress && lessonProgress.totalLessons > 0
+                  ? `Curso modular (${lessonProgress.totalLessons} lições)`
+                  : hasPublishedContent
+                    ? "Material de estudo publicado"
+                    : "Conteúdo editorial em preparação"}
               </p>
               <p className="text-[11px] text-[var(--text-muted)]">
-                {hasPublishedContent
-                  ? "Acesse a leitura completa, comandos e referências oficiais."
-                  : "Este tópico ainda não possui conteúdo publicado."}
+                {lessonProgress && lessonProgress.totalLessons > 0
+                  ? describeLessonCompletionState(
+                      lessonProgress,
+                      criteria.theoryCompleted,
+                    ).label
+                  : hasPublishedContent
+                    ? "Acesse a leitura completa, comandos e referências oficiais."
+                    : "Este tópico ainda não possui conteúdo publicado."}
               </p>
             </div>
             <Link
@@ -186,9 +198,26 @@ export function TopicDetailPanel({
               })}
             >
               <BookOpen aria-hidden="true" className="h-3.5 w-3.5" />
-              <span>{hasPublishedContent ? "Estudar tópico" : "Abrir página"}</span>
+              <span>
+                {hasPublishedContent
+                  ? status === "locked"
+                    ? "Ver sumário"
+                    : lessonProgress &&
+                        lessonProgress.completedLessons > 0 &&
+                        !lessonProgress.allLessonsCompleted
+                      ? "Continuar curso"
+                      : "Estudar tópico"
+                  : "Abrir página"}
+              </span>
             </Link>
           </div>
+
+          {lessonProgress && lessonProgress.totalLessons > 0 ? (
+            <ProgressBar
+              value={lessonProgress.progressPercent}
+              label={`Progresso nas lições de ${topic.code}`}
+            />
+          ) : null}
         </div>
 
         {topic.objective ? (

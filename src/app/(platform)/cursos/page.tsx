@@ -6,7 +6,10 @@ import { Card, CardContent } from "@/components/ui/card";
 import { EmptyState } from "@/components/ui/empty-state";
 import { getPrimaryRoadmapViewModel } from "@/features/roadmaps/repositories/roadmap-repository";
 import { CoursesCatalogWorkspace } from "@/features/study/components/courses-catalog-workspace";
-import { getActiveContentSummaryByTopicId } from "@/features/study/repositories/study-repository";
+import {
+  getActiveContentSummaryByTopicId,
+  getLessonProgressSummaryByTopicId,
+} from "@/features/study/repositories/study-repository";
 import { requireAuthenticatedUser } from "@/lib/auth/session";
 
 export const metadata: Metadata = {
@@ -17,9 +20,10 @@ export const dynamic = "force-dynamic";
 
 export default async function CoursesPage() {
   const { userId } = await requireAuthenticatedUser();
-  const [roadmap, contentByTopicId] = await Promise.all([
+  const [roadmap, contentByTopicId, lessonProgressByTopicId] = await Promise.all([
     getPrimaryRoadmapViewModel(userId),
     getActiveContentSummaryByTopicId(userId),
+    getLessonProgressSummaryByTopicId(userId),
   ]);
 
   if (!roadmap) {
@@ -46,6 +50,10 @@ export default async function CoursesPage() {
   }
 
   return (
-    <CoursesCatalogWorkspace roadmap={roadmap} contentByTopicId={contentByTopicId} />
+    <CoursesCatalogWorkspace
+      roadmap={roadmap}
+      contentByTopicId={contentByTopicId}
+      lessonProgressByTopicId={lessonProgressByTopicId}
+    />
   );
 }

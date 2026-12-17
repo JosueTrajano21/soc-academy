@@ -22,6 +22,7 @@ import { Input } from "@/components/ui/input";
 import { ProgressBar } from "@/components/ui/progress-bar";
 import { deriveStageDependencyGraph } from "@/features/roadmaps/domain/dag";
 import type { RoadmapViewModel, TopicStatus } from "@/features/roadmaps/domain/types";
+import type { TopicLessonProgressSummary } from "@/features/study/domain/types";
 import {
   DIFFICULTY_META,
   formatEstimatedDuration,
@@ -40,6 +41,7 @@ interface GuidedRoadmapViewProps {
   onCollapseToFocusModules: () => void;
   onSelectTopic: (topicId: string) => void;
   publishedTopicIds?: readonly string[];
+  lessonProgressByTopicId?: Record<string, TopicLessonProgressSummary>;
 }
 
 type StatusFilter = "all" | TopicStatus;
@@ -63,6 +65,7 @@ export function GuidedRoadmapView({
   onCollapseToFocusModules,
   onSelectTopic,
   publishedTopicIds = [],
+  lessonProgressByTopicId = {},
 }: GuidedRoadmapViewProps) {
   const publishedSet = useMemo(() => new Set(publishedTopicIds), [publishedTopicIds]);
   const [statusFilter, setStatusFilter] = useState<StatusFilter>("all");
@@ -347,129 +350,176 @@ export function GuidedRoadmapView({
                           Nenhum tópico ativo nesta etapa.
                         </p>
                       ) : (
-                        <div className="grid gap-3 md:grid-cols-2">
-                          {topics.map((topicVm) => {
+                        <ol
+                          aria-label={`Sequência ordenada de tópicos da etapa ${modVm.module.code}`}
+                          className="flex flex-col gap-2.5"
+                        >
+                          {topics.map((topicVm, topicIndex) => {
                             const isSelected = selectedTopicId === topicVm.topic.id;
                             const isRecommended =
                               recommendedTopicId === topicVm.topic.id;
                             const hasPublished = publishedSet.has(topicVm.topic.id);
+                            const lessonProg =
+                              lessonProgressByTopicId[topicVm.topic.id];
                             const statusMeta = TOPIC_STATUS_META[topicVm.status];
                             const diffMeta = DIFFICULTY_META[topicVm.topic.difficulty];
 
-                            const cardStateClasses = isSelected
+                            const rowStateClasses = isSelected
                               ? "border-[var(--accent-cyan)] bg-[var(--bg-surface-active)] ring-1 ring-[var(--accent-cyan)]/25"
                               : isRecommended
                                 ? "border-[var(--border-accent)] bg-[var(--bg-surface-active)]/75 hover:border-[var(--accent-cyan)]"
                                 : topicVm.status === "completed"
                                   ? "border-[var(--status-success)]/40 bg-[var(--bg-surface-elevated)] hover:border-[var(--status-success)]/70"
                                   : topicVm.status === "locked"
-                                    ? "border-[var(--border-subtle)] bg-[var(--bg-surface-elevated)]/70 opacity-80 hover:border-[var(--border-strong)] hover:opacity-100"
+                                    ? "border-[var(--border-subtle)] bg-[var(--bg-surface-elevated)]/70 opacity-85 hover:border-[var(--border-strong)] hover:opacity-100"
                                     : "border-[var(--border-subtle)] bg-[var(--bg-surface-elevated)] hover:border-[var(--border-accent)]";
 
+                            const stepNumber = String(topicIndex + 1).padStart(2, "0");
+
                             return (
-                              <button
-                                key={topicVm.topic.id}
-                                type="button"
-                                onClick={() => onSelectTopic(topicVm.topic.id)}
-                                aria-current={isSelected ? "true" : undefined}
-                                className={`group flex flex-col justify-between gap-3 rounded-xl border p-4 text-left transition-all ${cardStateClasses}`}
-                              >
-                                <div className="space-y-2">
-                                  <div className="flex flex-wrap items-center justify-between gap-2">
-                                    <div className="inline-flex items-center gap-2">
-                                      <span
-                                        aria-hidden="true"
-                                        className="h-2 w-2 rounded-full"
-                                        style={{ backgroundColor: statusMeta.dotColor }}
-                                      />
-                                      <span className="font-mono text-xs font-bold text-[var(--accent-cyan)]">
-                                        {topicVm.topic.code}
-                                      </span>
-                                    </div>
-
-                                    <div className="flex flex-wrap items-center gap-1.5">
-                                      {isRecommended ? (
-                                        <Badge
-                                          variant="accent"
-                                          className="inline-flex items-center gap-1"
-                                        >
-                                          <Star
-                                            aria-hidden="true"
-                                            className="h-3 w-3"
-                                          />
-                                          <span>Próximo passo</span>
-                                        </Badge>
-                                      ) : null}
-                                      {hasPublished ? (
-                                        <Badge
-                                          variant="success"
-                                          className="inline-flex items-center gap-1"
-                                        >
-                                          <BookOpen
-                                            aria-hidden="true"
-                                            className="h-3 w-3"
-                                          />
-                                          <span>Conteúdo</span>
-                                        </Badge>
-                                      ) : null}
-                                      <TopicStatusBadge
-                                        status={topicVm.status}
-                                        compact
-                                      />
-                                    </div>
-                                  </div>
-
-                                  <p className="text-sm font-semibold leading-snug text-[var(--text-primary)]">
-                                    {topicVm.topic.title}
-                                  </p>
-
-                                  {topicVm.topic.objective ? (
-                                    <p className="line-clamp-2 text-xs leading-relaxed text-[var(--text-secondary)]">
-                                      {topicVm.topic.objective}
-                                    </p>
-                                  ) : null}
-                                </div>
-
-                                <div className="flex flex-wrap items-center justify-between gap-2 border-t border-[var(--border-subtle)] pt-2.5 text-[11px] text-[var(--text-muted)]">
-                                  <div className="inline-flex items-center gap-2">
-                                    <span>{diffMeta.label}</span>
-                                    <span>·</span>
-                                    <span className="inline-flex items-center gap-1">
-                                      <Clock aria-hidden="true" className="h-3 w-3" />
-                                      {formatEstimatedDuration(
-                                        topicVm.topic.estimated_minutes,
+                              <li key={topicVm.topic.id}>
+                                <button
+                                  type="button"
+                                  onClick={() => onSelectTopic(topicVm.topic.id)}
+                                  aria-current={isSelected ? "true" : undefined}
+                                  className={`group flex w-full flex-col gap-3 rounded-xl border p-3.5 text-left transition-all sm:flex-row sm:items-center sm:justify-between sm:p-4 ${rowStateClasses}`}
+                                >
+                                  <div className="flex min-w-0 flex-1 items-start gap-3">
+                                    <span
+                                      aria-hidden="true"
+                                      className={`mt-0.5 flex h-7 w-7 shrink-0 items-center justify-center rounded-lg border font-mono text-[11px] font-semibold ${
+                                        topicVm.status === "completed"
+                                          ? "border-[var(--status-success)]/40 bg-[var(--status-success-soft)] text-[var(--status-success)]"
+                                          : isRecommended
+                                            ? "border-[var(--border-accent)] bg-[var(--accent-primary-soft)] text-[var(--accent-cyan)]"
+                                            : "border-[var(--border-subtle)] bg-[var(--bg-surface)] text-[var(--text-muted)]"
+                                      }`}
+                                    >
+                                      {topicVm.status === "completed" ? (
+                                        <Check className="h-3.5 w-3.5" />
+                                      ) : (
+                                        stepNumber
                                       )}
                                     </span>
+
+                                    <div className="min-w-0 flex-1 space-y-1.5">
+                                      <div className="flex flex-wrap items-center gap-2">
+                                        <span
+                                          aria-hidden="true"
+                                          className="h-2 w-2 rounded-full"
+                                          style={{
+                                            backgroundColor: statusMeta.dotColor,
+                                          }}
+                                        />
+                                        <span className="font-mono text-xs font-bold text-[var(--accent-cyan)]">
+                                          {topicVm.topic.code}
+                                        </span>
+                                        {isRecommended ? (
+                                          <Badge
+                                            variant="accent"
+                                            className="inline-flex items-center gap-1"
+                                          >
+                                            <Star
+                                              aria-hidden="true"
+                                              className="h-3 w-3"
+                                            />
+                                            <span>Próximo passo</span>
+                                          </Badge>
+                                        ) : null}
+                                        {lessonProg && lessonProg.totalLessons > 0 ? (
+                                          <Badge
+                                            variant="success"
+                                            className="inline-flex items-center gap-1 font-mono"
+                                          >
+                                            <BookOpen
+                                              aria-hidden="true"
+                                              className="h-3 w-3"
+                                            />
+                                            <span>
+                                              {lessonProg.completedLessons}/
+                                              {lessonProg.totalLessons} lições
+                                            </span>
+                                          </Badge>
+                                        ) : hasPublished ? (
+                                          <Badge
+                                            variant="success"
+                                            className="inline-flex items-center gap-1"
+                                          >
+                                            <BookOpen
+                                              aria-hidden="true"
+                                              className="h-3 w-3"
+                                            />
+                                            <span>Conteúdo</span>
+                                          </Badge>
+                                        ) : null}
+                                      </div>
+
+                                      <p className="text-sm font-semibold leading-snug text-[var(--text-primary)]">
+                                        {topicVm.topic.title}
+                                      </p>
+
+                                      {topicVm.topic.objective ? (
+                                        <p className="line-clamp-2 text-xs leading-relaxed text-[var(--text-secondary)]">
+                                          {topicVm.topic.objective}
+                                        </p>
+                                      ) : null}
+
+                                      <div className="flex flex-wrap items-center gap-x-3 gap-y-1 pt-0.5 text-[11px] text-[var(--text-muted)]">
+                                        <span>{diffMeta.label}</span>
+                                        <span>·</span>
+                                        <span className="inline-flex items-center gap-1">
+                                          <Clock
+                                            aria-hidden="true"
+                                            className="h-3 w-3"
+                                          />
+                                          {formatEstimatedDuration(
+                                            topicVm.topic.estimated_minutes,
+                                          )}
+                                        </span>
+                                        <span>·</span>
+                                        {topicVm.status === "locked" &&
+                                        topicVm.pendingPrerequisites.length > 0 ? (
+                                          <span className="inline-flex items-center gap-1 font-mono text-[var(--text-secondary)]">
+                                            <Lock
+                                              aria-hidden="true"
+                                              className="h-3 w-3"
+                                            />
+                                            <span>
+                                              Requer:{" "}
+                                              {topicVm.pendingPrerequisites
+                                                .map((p) => p.code)
+                                                .join(", ")}
+                                            </span>
+                                          </span>
+                                        ) : topicVm.prerequisites.length > 0 ? (
+                                          <span className="font-mono">
+                                            Pré-req.:{" "}
+                                            {topicVm.prerequisites
+                                              .map((p) => p.code)
+                                              .join(", ")}
+                                          </span>
+                                        ) : (
+                                          <span className="text-[var(--accent-cyan)]">
+                                            Tópico inicial
+                                          </span>
+                                        )}
+                                      </div>
+                                    </div>
                                   </div>
 
-                                  {topicVm.status === "locked" &&
-                                  topicVm.pendingPrerequisites.length > 0 ? (
-                                    <span className="inline-flex items-center gap-1 font-mono text-[var(--text-secondary)]">
-                                      <Lock aria-hidden="true" className="h-3 w-3" />
-                                      <span>
-                                        Requer:{" "}
-                                        {topicVm.pendingPrerequisites
-                                          .map((p) => p.code)
-                                          .join(", ")}
+                                  <div className="flex shrink-0 items-center justify-between gap-2 border-t border-[var(--border-subtle)] pt-2.5 sm:flex-col sm:items-end sm:border-t-0 sm:pt-0">
+                                    <TopicStatusBadge status={topicVm.status} compact />
+                                    {lessonProg && lessonProg.totalLessons > 0 ? (
+                                      <span className="font-mono text-[11px] text-[var(--text-muted)]">
+                                        {lessonProg.progressPercent}% das lições
                                       </span>
-                                    </span>
-                                  ) : topicVm.prerequisites.length > 0 ? (
-                                    <span className="font-mono">
-                                      Pré-req.:{" "}
-                                      {topicVm.prerequisites
-                                        .map((p) => p.code)
-                                        .join(", ")}
-                                    </span>
-                                  ) : (
-                                    <span className="text-[var(--accent-cyan)]">
-                                      Tópico inicial
-                                    </span>
-                                  )}
-                                </div>
-                              </button>
+                                    ) : null}
+                                  </div>
+                                </button>
+                              </li>
                             );
                           })}
-                        </div>
+                        </ol>
                       )}
                     </div>
                   ) : null}
