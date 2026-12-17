@@ -1,7 +1,7 @@
 # SOC Academy — Memória Central do Projeto, Visão e Auditoria Técnica
 
-**Versão de referência:** `v0.5.0` (branch `main`, publicação web ativa em `https://soc-academy-three.vercel.app`)  
-**Data da auditoria:** 2026-12-16  
+**Versão de referência:** `v0.6.0` (branch `main`, publicação web ativa em `https://soc-academy-three.vercel.app`)  
+**Data da auditoria:** 2026-12-17  
 **URL pública HTTPS (acesso privado):** https://soc-academy-three.vercel.app  
 **Repositório oficial:** https://github.com/JosueTrajano21/soc-academy  
 **Documento normativo de origem:** `SOC_Academy_Documento_Mestre_v1.0.pdf` (DMP v1.0) e ADRs `0001`–`0007`
@@ -89,22 +89,23 @@ A estrutura abaixo reflete **exatamente os dados reais persistidos no Supabase (
   - `in_progress` — estudo iniciado pelo usuário (`0`)
   - `awaiting_assessment` — teoria/atividade concluídas, aguardando aprovação em avaliação obrigatória da Fase 7 (`0`)
   - `completed` — todos os critérios obrigatórios atendidos (`0`)
-- **Conteúdos publicados:** `1` de `43` — tópico piloto **`SO2.1`** (antigo `1.1`, slug preservado `m01-arquitetura-so-processos-memoria-permissoes`, com 12 recursos vinculados)
+- **Conteúdos publicados (`v0.6.0`):** **`5` cursos modulares publicados (`F1.1`, `F1.2`, `F1.3`, `F1.4` e `SO2.1`) somando `38` lições sequenciais** (`F1.1`: 10 lições; `F1.2`: 7; `F1.3`: 7; `F1.4`: 7; `SO2.1`: 7 preservando o piloto aprovado e o log literal `Event ID 4688`), ilustradas por **6 fotografias reais de hardware licenciadas** e **19 diagramas vetoriais SVG em Dark Mode** (zero diagramas ASCII).
+- **Estado do progresso (após reset autorizado de testes na `v0.6.0`):** `F1.1` em `available` (`0/10` lições concluídas); os `42` tópicos dependentes (`F1.2`–`AP7.5`) em `locked`, prontos para o início limpo da jornada modular.
 
 ### 4.2. Mapa completo das 7 Grandes Etapas e 43 Tópicos
 
 #### `E01` — Fundamentos de Computação e Arquitetura de Sistemas *(Sem pré-requisitos de etapa)*
 | Código | Tópico | Nível | Carga | Pré-requisitos | Estado / Conteúdo |
 | :--- | :--- | :--- | :---: | :--- | :--- |
-| `F1.1` | Hardware, Arquitetura de Computadores e Fluxo de Inicialização | Iniciante | 75 min | Nenhum | `available` · Em preparação |
-| `F1.2` | Sistemas Numéricos, Binário e Representação de Dados | Iniciante | 60 min | `F1.1` | `locked` · Em preparação |
-| `F1.3` | Software, Arquitetura de Aplicações e Gerenciamento de Pacotes | Iniciante | 75 min | `F1.1` | `locked` · Em preparação |
-| `F1.4` | Virtualização, Máquinas Virtuais e Noções de Containers | Iniciante | 75 min | `F1.1`, `F1.3` | `locked` · Em preparação |
+| `F1.1` | Hardware, Arquitetura de Computadores e Fluxo de Inicialização | Iniciante | 75 min | Nenhum | `available` · **Publicado (10 lições)** |
+| `F1.2` | Sistemas Numéricos, Binário e Representação de Dados | Iniciante | 60 min | `F1.1` | `locked` · **Publicado (7 lições)** |
+| `F1.3` | Software, Arquitetura de Aplicações e Gerenciamento de Pacotes | Iniciante | 75 min | `F1.1` | `locked` · **Publicado (7 lições)** |
+| `F1.4` | Virtualização, Máquinas Virtuais e Noções de Containers | Iniciante | 75 min | `F1.1`, `F1.3` | `locked` · **Publicado (7 lições)** |
 
 #### `E02` — Sistemas Operacionais e Ambiente Corporativo *(Depende de `E01` · Paralela à `E03`)*
 | Código | Tópico | Nível | Carga | Pré-requisitos | Estado / Conteúdo |
 | :--- | :--- | :--- | :---: | :--- | :--- |
-| `SO2.1` | Arquitetura de SO, Processos, Memória e Permissões | Iniciante | 60 min | `F1.1`, `F1.3` | `locked` · **Publicado (Piloto v1)** |
+| `SO2.1` | Arquitetura de SO, Processos, Memória e Permissões | Iniciante | 60 min | `F1.1`, `F1.3` | `locked` · **Publicado (Piloto · 7 lições)** |
 | `SO2.2` | Linux Essencial: Linha de Comando, Administração e Defesa | Iniciante | 90 min | `F1.4`, `SO2.1` | `locked` · Em preparação |
 | `SO2.3` | Windows Internals e Administração Defensiva | Iniciante | 90 min | `F1.4`, `SO2.1` | `locked` · Em preparação |
 | `SO2.4` | Fundamentos de Active Directory e Identidade Corporativa | Iniciante | 90 min | `SO2.3` | `locked` · Em preparação |
@@ -252,7 +253,7 @@ soc-academy/
 - **Defesa em profundidade em 3 camadas:**
   1. **Borda (`src/proxy.ts`):** valida JWT com `supabase.auth.getClaims()`, renova cookies SSR, aplica `Cache-Control: no-store`, retorna `HTTP 401 JSON` para rotas privadas `/api/*` anônimas e redireciona páginas privadas para `/login` (rotas públicas restritas a `/login`, `/auth/callback`, `/auth/confirm` e `/api/health`).
   2. **Servidor (`requireAuthenticatedUser()` / `getAuthenticatedApiUser()` + Server Actions + Zod):** revalida sessão com `supabase.auth.getUser()`, valida perfil em `public.profiles`, bloqueia Open Redirect (`sanitizeNextPath()`) e rejeita chaves `sb_secret_` em variáveis públicas.
-  3. **Banco de dados (PostgreSQL):** `private.authorized_accounts` + trigger `private.handle_new_user()` impedem qualquer cadastro fora da conta autorizada (`SQLSTATE 42501`); **todas as 9 tabelas em `public`** (`profiles`, `roadmaps`, `modules`, `topics`, `topic_dependencies`, `topic_progress`, `topic_contents`, `resources`, `topic_resources`) possuem RLS habilitada com privilégio mínimo para `authenticated` e zero acesso à role `anon`.
+  3. **Banco de dados (PostgreSQL):** `private.authorized_accounts` + trigger `private.handle_new_user()` impedem qualquer cadastro fora da conta autorizada (`SQLSTATE 42501`); **todas as 11 tabelas em `public`** (`profiles`, `roadmaps`, `modules`, `topics`, `topic_dependencies`, `topic_progress`, `topic_contents`, `topic_lessons`, `lesson_progress`, `resources`, `topic_resources`) possuem RLS habilitada com privilégio mínimo para `authenticated` e zero acesso à role `anon`.
 - **Cabeçalhos HTTP de segurança (`next.config.ts`):** `Strict-Transport-Security`, `Content-Security-Policy` restritiva (sem `unsafe-eval` em produção), `X-Content-Type-Options: nosniff`, `X-Frame-Options: DENY`, `Referrer-Policy`, `Permissions-Policy` e remoção de `X-Powered-By`.
 - **Deploy (ADR 0005):** Vercel Hobby + Supabase Free + GitHub Actions, com deploy contínuo automático a partir da `main` validado e ativo em `https://soc-academy-three.vercel.app`.
 
@@ -267,7 +268,8 @@ soc-academy/
 | **`v0.2.0`** | Fase 5 — Motor de Roadmaps (DAG) | PRs #11, #12 (`b9fb493`) | 5 tabelas de roadmaps sob RLS + trigger PostgreSQL CTE anti-ciclo; motor puro `dag.ts`/`progress.ts` (fonte única `RoadmapViewModel`); carga inicial oficial (9 módulos / 39 tópicos); `/roadmap` (Guiada, React Flow e CRUD administrativo), `/trilhas` e integração real ao Dashboard. Hotfix PR #12 preservando atribuição MIT do React Flow em dark mode. |
 | **`v0.3.0`** | Fase 6 — Conteúdo Educacional e Biblioteca | PRs #13, #14 (`4bb4ee7`) | Formalização da decisão permanente de hospedagem web gratuita com acesso privado (`ADR 0005`); 3 novas tabelas sob RLS (`topic_contents`, `resources`, `topic_resources`); publicação do **tópico piloto completo `1.1`** (12 seções técnicas com fontes oficiais); `/estudos/[slug]` com Markdown seguro anti-XSS, TOC e integração direta ao progresso; `/cursos`; Biblioteca `/biblioteca` com 25 recursos verificados (HTTP 200) em 7 categorias e 35 vínculos N:N. |
 | **`v0.4.0`** | Roadmap v2 Progressivo e Prontidão Web | PRs #15, #16, #17 (`9c078c6`) | Consolidação curricular não destrutiva para **7 Grandes Etapas (`E01`–`E07`) e 43 tópicos** (`ADR 0007`) preservando 100% dos dados (piloto `SO2.1`, 25 recursos, 35 vínculos e progresso); nova UX progressiva em `/roadmap`; cabeçalhos `HSTS` e `CSP`; primeiro deploy de produção em HTTPS (`https://soc-academy-three.vercel.app`), memória central `PROJECT_CONTEXT.md` + portal HTML offline e triagem Dependabot (`actions/*@v7`). |
-| **`v0.5.0`** | Conteúdos da Etapa E01 (`F1.1`–`F1.4`) e Busca Global Real (`Ctrl + K`) | PR #18 (`main`) | Publicação integral dos 4 tópicos fundamentais da Etapa E01 (`F1.1` Hardware/Boot, `F1.2` Binário/Representação, `F1.3` Software/Pacotes e `F1.4` Virtualização/Containers) preservando `SO2.1` e progresso; +25 referências oficiais verificadas (HTTP 200), totalizando **50 recursos / 67 vínculos**; busca global autenticada (`GET /api/search` + `CommandSearchDialog` com filtros por categoria, busca insensível a acentos e trechos contextuais); `98` testes unitários/UI + `18` testes RLS. |
+| **`v0.5.0`** | Conteúdos da Etapa E01 (`F1.1`–`F1.4`) e Busca Global Real (`Ctrl + K`) | PR #18 (`d8f6cd8`) | Publicação integral dos 4 tópicos fundamentais da Etapa E01 (`F1.1` Hardware/Boot, `F1.2` Binário/Representação, `F1.3` Software/Pacotes e `F1.4` Virtualização/Containers) preservando `SO2.1` e progresso; +25 referências oficiais verificadas (HTTP 200), totalizando **50 recursos / 67 vínculos**; busca global autenticada (`GET /api/search` + `CommandSearchDialog` com filtros por categoria, busca insensível a acentos e trechos contextuais); `98` testes unitários/UI + `18` testes RLS. |
+| **`v0.6.0`** | Reestruturação Pedagógica Modular (38 Lições) e Redesign Visual | PR #19 (`main`) | Criação de `public.topic_lessons` e `public.lesson_progress` sob RLS (12 migrations / 11 tabelas); decomposição dos 5 cursos publicados em **38 lições granulares** (`F1.1` [10 incl. Von Neumann/Harvard, CPUs específicas e Remanescência/Higienização NIST SP 800-88 Rev. 2], `F1.2` [7], `F1.3` [7], `F1.4` [7], `SO2.1` [7]); **6 fotos reais licenciadas + 19 diagramas SVG Dark Mode** (zero ASCII, créditos em `public/images/CREDITS.md`); Visão Geral `/estudos/[slug]` + Leitor focado `/estudos/[slug]/[lessonSlug]` (estilo LetsDefend Dark Mode); listas verticais ordenadas em `/roadmap` e `/cursos` com filtros reais de estado; busca global indexando lições; reset autorizado do progresso de testes (`F1.1 = available`); **106 testes unitários/UI + 22 testes RLS**. |
 
 ---
 
@@ -287,16 +289,16 @@ Nenhum ADR oficial deve ser alterado silenciosamente ou substituído por interpr
 
 ---
 
-## 10. Auditoria Técnica do Estado Atual (2026-12-16)
+## 10. Auditoria Técnica do Estado Atual (2026-12-17)
 
 ### 10.1. Classificação rigorosa do estado atual
 
 | Categoria | Itens Verificados |
 | :--- | :--- |
-| **Concluído e comprovado** | Fundação Next.js 16 + TS strict + Tailwind v4; CI/CD (`actions/checkout@v7` + `actions/setup-node@v7`) + Ruleset `Protect main` (`ID 29546561`) + Dependabot triado; Supabase dedicado `soc-academy` com **9 migrations sincronizadas** e RLS ativo nas 9 tabelas públicas; trava de conta única `private.authorized_accounts`; Design System e App Shell com **Busca Global Real (`Ctrl + K` / `GET /api/search`)** protegida por autenticação (`401` para anônimos); Motor de Roadmaps v2 (7 etapas / 43 tópicos / 81 arestas DAG / UX progressiva); **5 conteúdos publicados** (`F1.1`, `F1.2`, `F1.3`, `F1.4` + piloto `SO2.1` aprovado editorialmente) + **Biblioteca com 50 recursos oficiais verificados (HTTP 200) e 67 vínculos N:N**; **produção HTTPS ativa e validada pelo proprietário (`P0.3` aprovado)** em `https://soc-academy-three.vercel.app` com deploy contínuo automático na Vercel Hobby (`READY`, **0 erros de runtime**, `HSTS` + `CSP`, rotas privadas protegidas); **98 testes unitários/UI + 18 testes RLS ao vivo + `npm audit` com 0 vulnerabilidades**; `ntfy` operacional validado; documentação sincronizada e portal HTML offline (`docs/project-guide/index.html`). |
-| **Implementado, mas pendente de inspeção pessoal na nova versão (`v0.5.0`)** | Leitura pessoal pelo responsável dos 4 novos conteúdos da Etapa `E01` (`F1.1`–`F1.4`) e uso interativo autenticado da nova Busca Global (`Ctrl + K`) em desktop e celular (a lógica de busca, a proteção `401` e a UI estão cobertas por testes automatizados e o banco foi validado, mas a sessão autenticada no navegador do proprietário é pessoal e nunca é contornada). |
-| **Pendente (próximas fases / backlog técnico)** | Fase 7 (Laboratórios Práticos, entregas com evidências no Storage privado e Avaliações verificáveis em `/avaliacoes`); escala editorial progressiva dos 38 tópicos restantes (`E02`–`E07`, exceto `SO2.1` já publicado); Fase 8 (Diário de Estudos em `/diario`, tempo real de estudo e atividades recentes no Dashboard); Fase 9 (testes E2E Playwright e revisão final de segurança); Fase 10 (backup/restauração `docs/BACKUP_AND_RECOVERY.md` e mitigação de pausa de 7 dias do Supabase Free). |
-| **Dependente de ação do responsável** | (1) Inspecionar os novos conteúdos `F1.1`–`F1.4` e a busca global `Ctrl + K` autenticado; (2) Habilitar **MFA (TOTP)** na conta única do Supabase Auth e confirmar *Allow new users to sign up* desabilitado no painel; (3) Autorizar a próxima frente (Fase 7 — Laboratórios e Avaliações ou conteúdo da Etapa `E02`). |
+| **Concluído e comprovado** | Fundação Next.js 16 + TS strict + Tailwind v4; CI/CD (`actions/checkout@v7` + `actions/setup-node@v7`) + Ruleset `Protect main` (`ID 29546561`) + Dependabot triado; Supabase dedicado `soc-academy` com **12 migrations sincronizadas** e RLS ativo nas **11 tabelas públicas**; trava de conta única `private.authorized_accounts`; Design System e App Shell com **Busca Global Real (`Ctrl + K` / `GET /api/search`)** indexando inclusive as **38 lições modulares**; Motor de Roadmaps v2 em lista vertical ordenada (7 etapas / 43 tópicos / 81 arestas DAG) + catálogo `/cursos` com filtros reais de estado do estudante; **5 cursos modulares publicados somando 38 lições** (`F1.1` [10 incl. NIST SP 800-88 Rev. 2], `F1.2` [7], `F1.3` [7], `F1.4` [7], `SO2.1` [7]) com **6 fotografias reais licenciadas + 19 diagramas SVG Dark Mode** (zero ASCII) e **Biblioteca com 51 recursos oficiais verificados (HTTP 200) e 68 vínculos N:N**; **produção HTTPS ativa e validada pelo proprietário (`P0.3` aprovado)** em `https://soc-academy-three.vercel.app` com deploy contínuo automático na Vercel Hobby (`READY`, **0 erros de runtime**, `HSTS` + `CSP`, rotas privadas protegidas); **106 testes unitários/UI + 22 testes RLS ao vivo + `npm audit` com 0 vulnerabilidades**; `ntfy` operacional validado; documentação sincronizada e portal HTML offline (`docs/project-guide/index.html`). |
+| **Implementado, mas pendente de inspeção pessoal na nova versão (`v0.6.0`)** | Inspeção pessoal autenticada da nova experiência modular em `/roadmap`, `/cursos`, `/estudos/[slug]` e `/estudos/[slug]/[lessonSlug]` começando do zero em `F1.1` (após reset autorizado do progresso de testes). |
+| **Pendente (próximas fases / backlog técnico)** | Fase 7 (Laboratórios Práticos, entregas com evidências no Storage privado e Avaliações verificáveis em `/avaliacoes`); escala editorial modular progressiva dos 38 tópicos restantes (`E02`–`E07`, exceto `SO2.1` já publicado); Fase 8 (Diário de Estudos em `/diario`, tempo real de estudo e atividades recentes no Dashboard); Fase 9 (testes E2E Playwright e revisão final de segurança); Fase 10 (backup/restauração `docs/BACKUP_AND_RECOVERY.md` e mitigação de pausa de 7 dias do Supabase Free). |
+| **Dependente de ação do responsável** | (1) Inspecionar a nova experiência modular (`v0.6.0`) no navegador local/produção; (2) Habilitar **MFA (TOTP)** na conta única do Supabase Auth e confirmar *Allow new users to sign up* desabilitado no painel; (3) Autorizar a próxima frente (Fase 7 — Laboratórios e Avaliações ou produção modular da Etapa `E02`). |
 | **Bloqueado / limitado por serviço externo** | Aviso externo `auth_leaked_password_protection` no Supabase Advisor (dependente de configuração/plano do Auth). Política de pausa após 7 dias sem atividade no plano Supabase Free. |
 
 ### 10.2. Auditoria detalhada por pilar
@@ -304,15 +306,15 @@ Nenhum ADR oficial deve ser alterado silenciosamente ou substituído por interpr
 #### GitHub (`JosueTrajano21/soc-academy`)
 - **Visibilidade:** pública (`private: false` — preservada conforme diretriz).
 - **Branch `main`:** sincronizada com deploy contínuo automático na Vercel Hobby.
-- **Tags publicadas:** `v0.1.0`, `v0.1.1`, `v0.2.0`, `v0.3.0`, `v0.4.0`, `v0.5.0`.
+- **Tags publicadas:** `v0.1.0`, `v0.1.1`, `v0.2.0`, `v0.3.0`, `v0.4.0`, `v0.5.0`, `v0.6.0`.
 - **Governança e CI:** Ruleset `Protect main` (`ID 29546561`, `enforcement: active`), checks obrigatórios `Quality & Build` e `Dependency Security` operando com `actions/checkout@v7` e `actions/setup-node@v7`.
 - **Dependabot:** `0` alertas abertos de vulnerabilidade e `0` PRs pendentes após a triagem técnica de `#3`–`#7` e ajuste de `.github/dependabot.yml`.
-- **Integridade da documentação:** `docs/PRODUCT_SPECIFICATION.md`, `docs/ARCHITECTURE.md`, `docs/DATABASE.md`, `docs/DEPLOYMENT.md`, `docs/PROJECT_CONTEXT.md` e `docs/project-guide/index.html` sincronizados com `v0.5.0`; `docs/BACKUP_AND_RECOVERY.md` permanece planejado para a Fase 10.
+- **Integridade da documentação:** `docs/PRODUCT_SPECIFICATION.md`, `docs/ARCHITECTURE.md`, `docs/DATABASE.md`, `docs/DEPLOYMENT.md`, `docs/PROJECT_CONTEXT.md`, `public/images/CREDITS.md` e `docs/project-guide/index.html` sincronizados com `v0.6.0`; `docs/BACKUP_AND_RECOVERY.md` permanece planejado para a Fase 10.
 
 #### Supabase (`soc-academy` · `unohkjmnlddbharoebnz` · `sa-east-1` · Free)
-- **Migrations:** **9 aplicadas**, 100% sincronizadas com `supabase/migrations/`.
-- **Segurança e RLS:** 9 tabelas em `public`, todas com `rowsecurity = true`; `private.authorized_accounts = 1`; `public.profiles = 1`; 18 testes de integração RLS passando ao vivo.
-- **Integridade de dados:** 1 roadmap ativo + 2 planejados; 7 etapas ativas + 3 arquivadas; 43 tópicos ativos + 1 arquivado; 81 dependências acíclicas; 43 linhas de progresso ativas (progresso em `F1.1` preservado integralmente); **5 conteúdos publicados (`F1.1`, `F1.2`, `F1.3`, `F1.4` e `SO2.1`)** + 0 rascunhos; **50 recursos ativos verificados (HTTP 200)**; **67 vínculos `topic_resources`**.
+- **Migrations:** **12 aplicadas**, 100% sincronizadas com `supabase/migrations/`.
+- **Segurança e RLS:** **11 tabelas em `public`**, todas com `rowsecurity = true`; `private.authorized_accounts = 1`; `public.profiles = 1`; **22 testes de integração RLS passando ao vivo**.
+- **Integridade de dados:** 1 roadmap ativo + 2 planejados; 7 etapas ativas + 3 arquivadas; 43 tópicos ativos + 1 arquivado; 81 dependências acíclicas; 43 linhas de progresso ativas (`F1.1 = available`, `F1.2`–`AP7.5 = locked` após reset autorizado de testes); **5 cursos modulares / 38 lições publicadas** (`0` diagramas ASCII); **51 recursos ativos verificados (HTTP 200)**; **68 vínculos `topic_resources`**.
 - **URLs de Auth:** configuradas e validadas pelo responsável no login autenticado em produção (`https://soc-academy-three.vercel.app`) mantendo `localhost`.
 
 #### Vercel (`soc-academy` · `prj_Rcje5qzOiEh9roZmOpn44V2fCw1U` · equipe `josue-dc6d` · Hobby Free)
@@ -322,10 +324,10 @@ Nenhum ADR oficial deve ser alterado silenciosamente ou substituído por interpr
 - **Variáveis de ambiente:** 4 cadastradas (`NEXT_PUBLIC_APP_NAME`, `NEXT_PUBLIC_APP_URL`, `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` criptografada), `securityIssues: []`.
 - **Observabilidade:** **0 erros de runtime** (`get_runtime_errors` e `get_runtime_logs`).
 
-#### Aplicação (`v0.5.0` — Local e Produção HTTPS)
-- **Rotas funcionais:** `/login`, `/auth/callback`, `/auth/confirm`, `/auth/update-password`, `/auth/signout`, `/api/health`, `/api/search` (privada autenticada), `/`, `/roadmap`, `/trilhas`, `/estudos/[slug]`, `/cursos`, `/biblioteca`, `/recursos`, `/configuracoes`.
+#### Aplicação (`v0.6.0` — Local e Produção HTTPS)
+- **Rotas funcionais:** `/login`, `/auth/callback`, `/auth/confirm`, `/auth/update-password`, `/auth/signout`, `/api/health`, `/api/search` (privada autenticada), `/`, `/roadmap`, `/trilhas`, `/estudos/[slug]`, `/estudos/[slug]/[lessonSlug]`, `/cursos`, `/biblioteca`, `/recursos`, `/configuracoes`.
 - **Rotas placeholder honestas (aguardando Fases 7 e 8):** `/avaliacoes` e `/diario`.
-- **Testes automatizados:** **98 unitários/UI (22 arquivos) + 18 integração RLS (3 arquivos)** + build + auditoria HTTPS ao vivo em produção + `npm audit` (0 vulnerabilidades). Sem suíte E2E Playwright ainda (`tests/e2e/`).
+- **Testes automatizados:** **106 unitários/UI (23 arquivos) + 22 integração RLS (3 arquivos)** + build + auditoria HTTPS ao vivo em produção + `npm audit` (0 vulnerabilidades). Sem suíte E2E Playwright ainda (`tests/e2e/`).
 
 ---
 
@@ -440,7 +442,7 @@ A publicação inicial em produção na **Vercel Hobby (gratuita)** foi concluí
 - [docs/PRODUCT_SPECIFICATION.md](./PRODUCT_SPECIFICATION.md) — Especificação de produto e regras de negócio.
 - [docs/CURRICULUM_RESEARCH.md](./CURRICULUM_RESEARCH.md) — Pesquisa pedagógica original e fontes oficiais SOC N1.
 - [docs/ARCHITECTURE.md](./ARCHITECTURE.md) — Arquitetura em camadas e rotas ativas.
-- [docs/DATABASE.md](./DATABASE.md) — Modelagem PostgreSQL, RLS e histórico das 9 migrations.
+- [docs/DATABASE.md](./DATABASE.md) — Modelagem PostgreSQL, RLS e histórico das 12 migrations.
 - [docs/SECURITY.md](./SECURITY.md) — Autenticação SSR em 3 camadas, cabeçalhos HTTP e gestão de segredos.
 - [docs/TESTING.md](./TESTING.md) — Pirâmide de testes e cobertura atual.
 - [docs/DEVELOPMENT_GUIDE.md](./DEVELOPMENT_GUIDE.md) — Fluxo Git, PRs, CI e Dependabot.

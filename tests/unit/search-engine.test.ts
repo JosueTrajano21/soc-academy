@@ -124,6 +124,27 @@ function createTestCorpus(): GlobalSearchCorpus {
         estimatedReadMinutes: 25,
       },
     ],
+    lessons: [
+      {
+        id: "lesson-f11-8",
+        topicId: "t-f11",
+        topicCode: "F1.1",
+        topicSlug: "e01-hardware-arquitetura-computadores-inicializacao",
+        topicTitle: "Hardware, Arquitetura de Computadores e Fluxo de Inicialização",
+        moduleCode: "E01",
+        moduleTitle: "Fundamentos de Computação e Arquitetura de Sistemas",
+        roadmapSlug: "formacao-soc-n1-blue-team-junior",
+        slug: "remanescencia-e-higienizacao-de-dados",
+        title: "Remanescência de dados e higienização segura (NIST SP 800-88 Rev. 2)",
+        summary: "Clear, Purge e Destroy segundo a NIST SP 800-88 Rev. 2 (2025).",
+        objective: "Selecionar métodos de higienização de mídia.",
+        bodyMarkdown:
+          "## NIST SP 800-88 Rev. 2\n\nO desgaste de SSDs via wear leveling impede que sobrescritas simples removam blocos ocultos.",
+        keyTakeaways: ["Use Purge ou Destroy conforme a sensibilidade da mídia."],
+        estimatedMinutes: 9,
+        sortOrder: 8,
+      },
+    ],
     resources: [
       {
         id: "res-1",
@@ -225,5 +246,16 @@ describe("search-engine (Busca Global SOC Academy)", () => {
     );
     expect(snippet).toBeDefined();
     expect(snippet).toContain("criptográficas");
+  });
+
+  it("indexa lições modulares publicadas com link direto para /estudos/[slug]/[lessonSlug]", () => {
+    const res = executeGlobalSearch(createTestCorpus(), "remanescencia");
+    const lessonMatch = res.results.find((item) => item.kind === "lesson");
+    expect(lessonMatch).toBeDefined();
+    expect(lessonMatch?.category).toBe("content");
+    expect(lessonMatch?.href).toBe(
+      "/estudos/e01-hardware-arquitetura-computadores-inicializacao/remanescencia-e-higienizacao-de-dados?roadmap=formacao-soc-n1-blue-team-junior",
+    );
+    expect(lessonMatch?.badge).toContain("Lição 8");
   });
 });

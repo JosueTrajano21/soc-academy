@@ -5,6 +5,30 @@ O formato segue [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/) e o 
 
 ## [Unreleased]
 
+## [0.6.0] - 2026-12-17
+
+### Added
+- **Reestruturação Pedagógica Modular (38 Lições em 5 Cursos Publicados):**
+  - Migrations aditivas e versionadas (`20261217034556_create_topic_lessons_and_lesson_progress.sql`, `20261217034856_seed_f11_f12_modular_lessons_and_nist_800_88_r2.sql` e `20261217035502_seed_f13_f14_so21_modular_lessons_and_reset_test_progress.sql`) criando `public.topic_lessons` e `public.lesson_progress` sob RLS estrito (`authenticated` dono apenas, `anon` revogado, `ON DELETE RESTRICT`, triggers de integridade e índices em todas as FKs).
+  - Decomposição pedagógica dos 5 tópicos publicados em **38 lições granulares sequenciais**, incorporando integralmente os temas do material base do responsável sem fragmentação artificial:
+    - **`F1.1` (10 lições, ~90 min):** inclusão de **Von Neumann vs. Harvard**, **estruturas específicas de CPU (CISC/RISC/GPU/FPGA/ASIC/SoC)**, **tipos de memória (SRAM/DRAM/ROM/Flash)** e **Remanescência e Higienização de Dados conforme NIST SP 800-88 Rev. 2 (2025)** (`https://csrc.nist.gov/pubs/sp/800/88/r2/final` adicionada à Biblioteca — total **51 recursos / 68 vínculos**).
+    - **`F1.2` (7 lições, ~60 min)**, **`F1.3` (7 lições, ~65 min)**, **`F1.4` (7 lições, ~65 min)** e **`SO2.1` (7 lições, ~37 min — preservando 100% do piloto aprovado, log literal `Event ID 4688`, cenário de triagem N1, comandos defensivos e 12 referências)**.
+- **Estratégia Visual Real sem Diagramas ASCII (`public/images/`):**
+  - **6 fotografias técnicas reais de hardware** com licenças abertas verificadas (CC0/Public Domain/CC-BY/CC-BY-SA, Wikimedia Commons) hospedadas localmente em `public/images/lessons/` (placa-mãe ATX, die de CPU, DDR4 DIMM, pratos de HDD, SSD SATA vs. M.2 NVMe e tela UEFI).
+  - **19 diagramas técnicos vetoriais SVG** originais em Dark Mode oficial da SOC Academy (`public/images/diagrams/`), eliminando 100% dos diagramas em texto ASCII sem afrouxar a `CSP` (`img-src 'self'`).
+  - Registro completo de autoria, fontes e licenças em `public/images/CREDITS.md` + renderização `<figure><img /><figcaption>` com sanitização estrita de `src` (`sanitizeMarkdownImageSrc`) e ampliação modal (*click-to-zoom* com `Esc`) em `SafeMarkdownRenderer`.
+- **Nova Experiência Modular de Estudo (Referência LetsDefend em Dark Mode SOC Academy):**
+  - **`/estudos/[slug]` (`CourseOverviewView`):** banner do curso com métricas reais (`X Lições`, `~Y min`, `Z Referências`, `Avaliação: Fase 7`), CTA contextual (`Iniciar curso` / `Continuar na lição N` / `Revisar`), **Sumário Vertical Ordenado das Lições** com linha honesta da avaliação prevista para a Fase 7, painel lateral **Seu Progresso** (distinguindo conclusão curricular de progresso granular por lição), **Objetivos Esperados** e **Pré-requisitos/Desbloqueios**.
+  - **`/estudos/[slug]/[lessonSlug]` (`LessonReaderWorkspace`):** leitor dedicado focado em uma única lição por vez com sidebar esquerda fixa (*"Todas as lições"*, `< Voltar ao curso`, `< >` anterior/próxima e checklist de progresso), corpo com imagens/SVGs/tabelas/comandos copiáveis, pontos-chave e botão explícito **"Concluir lição e ir para a próxima"** / **"Reabrir lição"** integrado ao motor DAG da Fase 5 (sem conclusão automática ao abrir; completar 100% das lições conclui o tópico e desbloqueia dependentes automaticamente).
+- **Busca Global Atualizada (`GET /api/search`):** indexação das 38 lições modulares publicadas (`kind: "lesson"`) com trechos contextuais e redirecionamento direto para `/estudos/[slug]/[lessonSlug]`.
+- **Testes Expandidos:** **106 testes unitários/UI (23 arquivos)** + **22 testes de integração RLS ao vivo (3 arquivos)** cobrindo `topic_lessons`, `lesson_progress`, sanitização anti-XSS de imagens, filtros reais de `/cursos` e fluxo de desbloqueio granular.
+
+### Changed
+- **Listas Verticais Ordenadas em `/roadmap` e `/cursos`:**
+  - `/roadmap` (`GuidedRoadmapView`): grade de 2 colunas substituída por **lista vertical ordenada (`<ol>`)** numerada dentro de cada etapa exibindo contagem granular de lições (`X/Y lições`) e pré-requisitos.
+  - `/cursos` (`CoursesCatalogWorkspace`): removido o bloco superior de 2 colunas que misturava tópicos bloqueados; adotada **lista vertical ordenada por Etapa (`E01`–`E07`)** com filtros reais de estado do estudante (**`Todos`**, **`Disponíveis`**, **`Em andamento`**, **`Concluídos`**, **`Indisponíveis / Bloqueados`**) + filtro opcional *"Apenas com conteúdo publicado"*.
+- **Reset Autorizado do Progresso de Testes:** conforme autorização explícita do responsável para iniciar a nova jornada modular do zero, o progresso de teste em `F1.1` foi resetado para `available` (`0/10` lições concluídas) e os 42 tópicos dependentes (`F1.2`–`AP7.5`) retornaram a `locked`, preservando integralmente usuários, perfil, UUIDs, slugs, 81 arestas DAG, conteúdos, recursos, vínculos e RLS.
+
 ## [0.5.0] - 2026-12-16
 
 ### Added

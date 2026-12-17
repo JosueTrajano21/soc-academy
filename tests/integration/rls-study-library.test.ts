@@ -28,7 +28,13 @@ const publishableKey =
 
 const hasSupabaseConfig = Boolean(supabaseUrl && publishableKey);
 
-const PHASE6_TABLES = ["topic_contents", "resources", "topic_resources"] as const;
+const PHASE6_TABLES = [
+  "topic_contents",
+  "topic_lessons",
+  "lesson_progress",
+  "resources",
+  "topic_resources",
+] as const;
 
 describe.skipIf(!hasSupabaseConfig)(
   "Supabase RLS nas tabelas de Conteúdo e Biblioteca (integration)",
@@ -76,6 +82,27 @@ describe.skipIf(!hasSupabaseConfig)(
         .select();
       const blocked = Boolean(error) || (Array.isArray(data) && data.length === 0);
       expect(blocked).toBe(true);
+    });
+
+    it("bloqueia inserção anônima em public.topic_lessons", async () => {
+      const { error } = await anonClient.from("topic_lessons").insert({
+        user_id: "00000000-0000-4000-8000-000000000123",
+        topic_id: "00000000-0000-4000-8000-000000000456",
+        slug: "tentativa-anonima",
+        title: "Tentativa anônima",
+        status: "draft",
+      });
+      expect(error).not.toBeNull();
+    });
+
+    it("bloqueia inserção anônima em public.lesson_progress", async () => {
+      const { error } = await anonClient.from("lesson_progress").insert({
+        user_id: "00000000-0000-4000-8000-000000000123",
+        topic_id: "00000000-0000-4000-8000-000000000456",
+        lesson_id: "00000000-0000-4000-8000-000000000789",
+        completed: true,
+      });
+      expect(error).not.toBeNull();
     });
   },
 );

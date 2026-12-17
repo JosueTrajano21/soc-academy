@@ -1,6 +1,6 @@
 # Modelagem e Governança de Banco de Dados — SOC Academy
 
-**Versão:** 3.2 (Etapa E01 Publicada + 50 Recursos Oficiais — `v0.5.0`)  
+**Versão:** 3.3 (Reestruturação Pedagógica Modular — 38 Lições + 51 Recursos Oficiais — `v0.6.0`)  
 **Engine:** PostgreSQL 17 (Supabase dedicado `soc-academy`, região `sa-east-1` — São Paulo)
 
 ---
@@ -43,6 +43,8 @@
 | **`public.topic_contents`** | `id`, `user_id`, `topic_id`, `status` (`draft \| published \| archived`), `version`, `summary`, `body_markdown`, `learning_objectives (jsonb)`, `key_takeaways (jsonb)`, `estimated_read_minutes`, `editorial_notes`, `published_at`, `archived_at` | `ON DELETE RESTRICT`, índice único parcial `topic_contents_one_active_per_topic_idx` (`archived_at IS NULL`), constraints exigindo `published_at` e `body_markdown >= 100` chars para `published`, trigger `validate_topic_content_owner()`, `set_updated_at` | `SELECT`, `INSERT`, `UPDATE` (`(select auth.uid()) = user_id`; sem `DELETE`) |
 | **`public.resources`** | `id`, `user_id`, `title`, `description`, `url` (`^https?://`), `institution`, `source_label`, `category` (7 categorias oficiais), `material_type`, `level`, `language`, `is_official`, `archived_at` | `ON DELETE RESTRICT`, índice único parcial `resources_user_active_url_idx` (`archived_at IS NULL`), validação de esquema HTTP/HTTPS no banco, `set_updated_at` | `SELECT`, `INSERT`, `UPDATE` (`(select auth.uid()) = user_id`; sem `DELETE`) |
 | **`public.topic_resources`** | `id`, `user_id`, `topic_id`, `resource_id`, `relation_role` (`primary_reference \| official_doc \| complementary \| practice_lab`), `sort_order`, `created_at` | `ON DELETE RESTRICT`, `unique (topic_id, resource_id)`, trigger `validate_topic_resource_owner()` | `SELECT`, `INSERT`, `UPDATE`, `DELETE` (`(select auth.uid()) = user_id`) |
+| **`public.topic_lessons`** | `id`, `user_id`, `topic_id`, `slug`, `title`, `summary`, `objective`, `body_markdown`, `key_takeaways (jsonb)`, `estimated_minutes`, `sort_order`, `status` (`draft \| published \| archived`), `published_at`, `archived_at` | `ON DELETE RESTRICT`, índice único parcial `(topic_id, slug)` ativo (`archived_at IS NULL`), trigger `validate_topic_lesson_owner()`, índices em `user_id` e `(topic_id, sort_order)`, `set_updated_at` | `SELECT`, `INSERT`, `UPDATE` (`(select auth.uid()) = user_id`; sem `DELETE`) |
+| **`public.lesson_progress`** | `id`, `user_id`, `topic_id`, `lesson_id`, `completed`, `completed_at`, `created_at`, `updated_at` | `ON DELETE RESTRICT`, `unique (user_id, lesson_id)`, trigger `validate_lesson_progress_consistency()`, índices em `topic_id` e `lesson_id`, `set_updated_at` | `SELECT`, `INSERT`, `UPDATE` (`(select auth.uid()) = user_id`; sem `DELETE`) |
 
 ---
 
@@ -68,6 +70,9 @@ A migration `20261215051143_seed_official_soc_n1_roadmap.sql` provisionou a base
 | `20261215133652` | `supabase/migrations/20261215133652_reorganize_roadmap_to_7_stages_43_topics.sql` | Consolidação não destrutiva para 7 Grandes Etapas (`E01`–`E07`), 43 tópicos ativos (`F1.1`–`AP7.5`) e 81 arestas DAG, preservando UUIDs/slugs, piloto `SO2.1`, progresso, 25 recursos e 35 vínculos (`ADR 0007`). | `0` alertas em tabelas / DAG acíclico validado |
 | `20261216003703` | `supabase/migrations/20261216003703_seed_e01_contents_and_resources.sql` | Publicação idempotente dos 4 conteúdos da Etapa E01 (`F1.1`–`F1.4`) preservando integralmente `SO2.1` e progresso + 25 novas referências oficiais verificadas (HTTP 200) e vínculos N:N. | `0` alterações DDL / RLS e invariantes validados |
 | `20261216004413` | `supabase/migrations/20261216004413_align_e01_cross_reference_codes.sql` | Alinhamento dos códigos de referência cruzada (`RD3.x` / `IR6.x`) em `F1.2`–`F1.4` e vínculo oficial MDN HTTP ao tópico `RD3.2` (total: 50 recursos / 67 vínculos). | `0` referências defasadas |
+| `20261217034556` | `supabase/migrations/20261217034556_create_topic_lessons_and_lesson_progress.sql` | Criação das tabelas aditivas `public.topic_lessons` e `public.lesson_progress` com `ON DELETE RESTRICT`, triggers de propriedade/consistência, índices de FK e RLS estrito. | `0` alertas em tabelas / `0` FKs sem índice |
+| `20261217034856` | `supabase/migrations/20261217034856_seed_f11_f12_modular_lessons_and_nist_800_88_r2.sql` | Adição da referência oficial **NIST SP 800-88 Rev. 2 (2025)** na Biblioteca (51 recursos / 68 vínculos), carga de 17 lições modulares (`F1.1`: 10 lições; `F1.2`: 7 lições) e substituição de diagramas ASCII por SVGs/fotos. | `0` diagramas ASCII / RLS validado |
+| `20261217035502` | `supabase/migrations/20261217035502_seed_f13_f14_so21_modular_lessons_and_reset_test_progress.sql` | Carga das 21 lições restantes (`F1.3`: 7; `F1.4`: 7; `SO2.1`: 7 preservando log literal `Event ID 4688`), totalizando **38 lições publicadas**, limpeza de ASCII remanescente e reset autorizado do progresso de testes (`F1.1 = available`, `F1.2`–`AP7.5 = locked`). | `38` lições / `0` ASCII / `22` testes RLS verdes |
 
 ---
 
