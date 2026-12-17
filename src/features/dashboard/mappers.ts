@@ -81,9 +81,12 @@ export function buildDashboardRoadmapSnapshot(
       return {
         id: topicVm.topic.id,
         label: `${actionPrefix} ${topicVm.topic.code} — ${topicVm.topic.title}`,
-        href: hasContent
-          ? `/estudos/${encodeURIComponent(topicVm.topic.slug)}?roadmap=${encodeURIComponent(roadmap.slug)}`
-          : `/roadmap?slug=${encodeURIComponent(roadmap.slug)}&topic=${encodeURIComponent(topicVm.topic.slug)}`,
+        href:
+          topicVm.status === "awaiting_assessment"
+            ? "/avaliacoes"
+            : hasContent
+              ? `/estudos/${encodeURIComponent(topicVm.topic.slug)}?roadmap=${encodeURIComponent(roadmap.slug)}`
+              : `/roadmap?slug=${encodeURIComponent(roadmap.slug)}&topic=${encodeURIComponent(topicVm.topic.slug)}`,
       };
     },
   );

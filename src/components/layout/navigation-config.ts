@@ -65,9 +65,9 @@ export const SIDEBAR_NAV_ITEMS: readonly NavItem[] = [
     label: "Avaliações",
     href: "/avaliacoes",
     icon: "assessments",
-    description: "Verificação objetiva de aprendizagem e histórico de tentativas",
-    availability: "upcoming",
-    targetPhase: "Fase 7",
+    description:
+      "Avaliações teóricas corrigidas no servidor, laboratórios práticos e histórico",
+    availability: "active",
   },
   {
     id: "diario",

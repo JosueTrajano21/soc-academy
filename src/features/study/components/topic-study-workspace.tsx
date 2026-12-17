@@ -630,9 +630,16 @@ export function TopicStudyWorkspace({ study }: TopicStudyWorkspaceProps) {
                           criteria.requireAssessment && "avaliação obrigatória",
                         ]
                           .filter(Boolean)
-                          .join(" e ")}{" "}
-                        (Fase 7). Concluir a teoria não marcará o tópico como totalmente
-                        concluído até que todos os critérios sejam atendidos.
+                          .join(" e ")}
+                        . Concluir a teoria não marcará o tópico como totalmente
+                        concluído até que todos os critérios sejam aprovados em{" "}
+                        <Link
+                          href="/avaliacoes"
+                          className="font-medium text-[var(--accent-cyan)] underline-offset-2 hover:underline"
+                        >
+                          Avaliações
+                        </Link>
+                        .
                       </Alert>
                     )}
 
@@ -812,7 +819,11 @@ function StudyContextSidebar({
                 <span>Atividade prática</span>
               </span>
               <span className="text-[11px] text-[var(--text-muted)]">
-                {criteria.requireActivity ? "Obrigatória (F7)" : "Fase 7"}
+                {criteria.activityCompleted
+                  ? "Aprovada"
+                  : criteria.requireActivity
+                    ? "Obrigatória"
+                    : "Opcional"}
               </span>
             </li>
             <li className="flex items-center justify-between gap-2">
@@ -831,7 +842,11 @@ function StudyContextSidebar({
                 <span>Avaliação</span>
               </span>
               <span className="text-[11px] text-[var(--text-muted)]">
-                {criteria.requireAssessment ? "Obrigatória (F7)" : "Fase 7"}
+                {criteria.assessmentPassed
+                  ? "Aprovada"
+                  : criteria.requireAssessment
+                    ? "Obrigatória"
+                    : "Opcional"}
               </span>
             </li>
           </ul>

@@ -6,7 +6,10 @@ import { NextStepsCard } from "@/features/dashboard/components/next-steps-card";
 import { OverallProgressCard } from "@/features/dashboard/components/overall-progress-card";
 import { QuickResourcesCard } from "@/features/dashboard/components/quick-resources-card";
 import { RecentAchievementsCard } from "@/features/dashboard/components/recent-achievements-card";
-import { RecentActivitiesCard } from "@/features/dashboard/components/recent-activities-card";
+import {
+  RecentActivitiesCard,
+  type RecentActivityItem,
+} from "@/features/dashboard/components/recent-activities-card";
 import { RoadmapPreviewCard } from "@/features/dashboard/components/roadmap-preview-card";
 import { buildDashboardRoadmapSnapshot } from "@/features/dashboard/mappers";
 import type { RoadmapViewModel } from "@/features/roadmaps/domain/types";
@@ -14,11 +17,13 @@ import type { RoadmapViewModel } from "@/features/roadmaps/domain/types";
 interface DashboardContentProps {
   roadmap: RoadmapViewModel | null;
   publishedTopicIds?: readonly string[];
+  recentActivities?: readonly RecentActivityItem[];
 }
 
 export function DashboardContent({
   roadmap,
   publishedTopicIds,
+  recentActivities = [],
 }: DashboardContentProps) {
   const snapshot = buildDashboardRoadmapSnapshot(roadmap, publishedTopicIds);
 
@@ -37,7 +42,7 @@ export function DashboardContent({
             summaryText={snapshot.roadmapSummaryText}
             totalModulesCount={snapshot.totalModulesCount}
           />
-          <RecentActivitiesCard activities={[]} />
+          <RecentActivitiesCard activities={recentActivities} />
         </div>
 
         <div className="grid gap-5 md:grid-cols-2">

@@ -8,7 +8,15 @@ export type GlobalSearchCategory =
   "all" | "topic" | "content" | "resource" | "course_track" | "navigation";
 
 export type GlobalSearchItemKind =
-  "topic" | "content" | "lesson" | "resource" | "stage" | "track" | "navigation";
+  | "topic"
+  | "content"
+  | "lesson"
+  | "assessment"
+  | "activity"
+  | "resource"
+  | "stage"
+  | "track"
+  | "navigation";
 
 export interface GlobalSearchResultItem {
   id: string;
@@ -108,6 +116,27 @@ export interface SearchCorpusLesson {
   sortOrder: number;
 }
 
+export interface SearchCorpusAssessment {
+  id: string;
+  topicCode: string;
+  moduleCode: string;
+  roadmapSlug: string;
+  slug: string;
+  title: string;
+  description: string;
+  passingScorePercent: number;
+}
+
+export interface SearchCorpusActivity {
+  id: string;
+  topicCode: string;
+  moduleCode: string;
+  roadmapSlug: string;
+  slug: string;
+  title: string;
+  description: string;
+}
+
 export interface SearchCorpusResource {
   id: string;
   title: string;
@@ -136,6 +165,8 @@ export interface GlobalSearchCorpus {
   topics: SearchCorpusTopic[];
   contents: SearchCorpusContent[];
   lessons?: SearchCorpusLesson[];
+  assessments?: SearchCorpusAssessment[];
+  activities?: SearchCorpusActivity[];
   resources: SearchCorpusResource[];
   navigation: SearchCorpusNavigation[];
 }

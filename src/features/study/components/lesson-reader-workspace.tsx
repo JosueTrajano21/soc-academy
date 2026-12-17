@@ -267,10 +267,13 @@ export function LessonReaderWorkspace({ reader }: LessonReaderWorkspaceProps) {
               </ol>
 
               <div className="mt-2 border-t border-[var(--border-subtle)] px-2.5 pt-2.5 pb-1">
-                <div className="flex items-center gap-2 text-[11px] text-[var(--text-muted)]">
+                <Link
+                  href="/avaliacoes"
+                  className="flex items-center gap-2 text-[11px] font-medium text-[var(--accent-cyan)] hover:text-[var(--accent-primary)]"
+                >
                   <GraduationCap aria-hidden="true" className="h-3.5 w-3.5 shrink-0" />
-                  <span>Avaliação do módulo · Fase 7</span>
-                </div>
+                  <span>Avaliações e Laboratórios</span>
+                </Link>
               </div>
             </nav>
           </Card>

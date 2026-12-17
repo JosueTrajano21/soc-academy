@@ -297,10 +297,10 @@ export function TopicDetailPanel({
               </span>
               <span className="text-[11px] text-[var(--text-muted)]">
                 {!criteria.requireActivity
-                  ? "Opcional (Fase 7)"
+                  ? "Opcional"
                   : criteria.activityCompleted
-                    ? "Concluída"
-                    : "Obrigatória (Fase 7)"}
+                    ? "Aprovada"
+                    : "Obrigatória"}
               </span>
             </li>
 
@@ -321,13 +321,25 @@ export function TopicDetailPanel({
               </span>
               <span className="text-[11px] text-[var(--text-muted)]">
                 {!criteria.requireAssessment
-                  ? "Opcional (Fase 7)"
+                  ? "Opcional"
                   : criteria.assessmentPassed
                     ? "Aprovado"
-                    : "Obrigatória (Fase 7)"}
+                    : "Obrigatória"}
               </span>
             </li>
           </ul>
+
+          {criteria.requireActivity || criteria.requireAssessment ? (
+            <div className="border-t border-[var(--border-subtle)] pt-2">
+              <Link
+                href="/avaliacoes"
+                className="inline-flex items-center gap-1 text-[11px] font-medium text-[var(--accent-cyan)] hover:text-[var(--accent-primary)]"
+              >
+                <span>Abrir central de Avaliações e Laboratórios</span>
+                <ArrowRight aria-hidden="true" className="h-3 w-3" />
+              </Link>
+            </div>
+          ) : null}
         </section>
 
         {/* Ações de progressão */}
@@ -408,7 +420,14 @@ export function TopicDetailPanel({
               {status === "awaiting_assessment" ? (
                 <Alert variant="warning" title="Aguardando avaliação obrigatória">
                   O estudo teórico já foi concluído. A conclusão definitiva deste tópico
-                  será liberada após aprovação na avaliação (Fase 7).
+                  será liberada após aprovação nos critérios obrigatórios em{" "}
+                  <Link
+                    href="/avaliacoes"
+                    className="font-medium text-[var(--accent-cyan)] underline-offset-2 hover:underline"
+                  >
+                    Avaliações e Laboratórios
+                  </Link>
+                  .
                 </Alert>
               ) : null}
 

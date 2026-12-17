@@ -7,8 +7,10 @@ import {
   BookOpen,
   CheckCircle2,
   Circle,
+  ClipboardCheck,
   Clock,
   ExternalLink,
+  FlaskConical,
   GraduationCap,
   Library,
   Lock,
@@ -45,7 +47,16 @@ export function CourseOverviewView({
   isPending,
   onToggleTheory,
 }: CourseOverviewViewProps) {
-  const { topicVm, content, lessons, lessonProgress, linkedResources } = study;
+  const {
+    topicVm,
+    content,
+    lessons,
+    lessonProgress,
+    practiceAndAssessments,
+    linkedResources,
+  } = study;
+  const publishedActivities = practiceAndAssessments?.activities ?? [];
+  const publishedAssessments = practiceAndAssessments?.assessments ?? [];
   const { topic, status, criteria, prerequisites, pendingPrerequisites, dependents } =
     topicVm;
   const diffMeta = DIFFICULTY_META[topic.difficulty];
@@ -150,9 +161,13 @@ export function CourseOverviewView({
                 <span className="inline-flex items-center gap-1.5">
                   <GraduationCap
                     aria-hidden="true"
-                    className="h-3.5 w-3.5 text-[var(--text-muted)]"
+                    className="h-3.5 w-3.5 text-[var(--accent-cyan)]"
                   />
-                  <span>Avaliação: Fase 7</span>
+                  <span>
+                    {publishedActivities.length > 0 || publishedAssessments.length > 0
+                      ? `${publishedActivities.length} lab(s) · ${publishedAssessments.length} avaliação(ões)`
+                      : "Prática e avaliação: Em preparação"}
+                  </span>
                 </span>
               </div>
             </div>
@@ -316,29 +331,172 @@ export function CourseOverviewView({
                   );
                 })}
 
-                {/* Linha honesta de avaliação prevista na Fase 7 */}
-                <li className="flex flex-col gap-2 bg-[var(--bg-canvas)]/40 px-4 py-3.5 sm:flex-row sm:items-center sm:justify-between sm:px-5">
-                  <div className="flex items-start gap-3">
-                    <span
-                      aria-hidden="true"
-                      className="mt-0.5 flex h-7 w-7 shrink-0 items-center justify-center rounded-full border border-[var(--border-subtle)] bg-[var(--bg-surface)] text-[var(--text-muted)]"
+                {/* Atividades práticas publicadas (Fase 7) */}
+                {publishedActivities.map((act) => (
+                  <li key={act.id}>
+                    <Link
+                      href={`/avaliacoes/laboratorios/${encodeURIComponent(act.slug)}${roadmapQuery}`}
+                      className="group flex flex-col gap-3 bg-[var(--bg-surface-elevated)]/35 px-4 py-4 transition-colors hover:bg-[var(--bg-surface-elevated)]/75 sm:flex-row sm:items-center sm:justify-between sm:px-5"
                     >
-                      <GraduationCap className="h-3.5 w-3.5" />
-                    </span>
-                    <div>
-                      <p className="text-sm font-medium text-[var(--text-secondary)]">
-                        Avaliação Prática e Teórica do Módulo
-                      </p>
-                      <p className="text-xs text-[var(--text-muted)]">
-                        Questionário de verificação e laboratório prático planejados
-                        para a Fase 7 — Avaliações e Laboratórios.
-                      </p>
+                      <div className="flex min-w-0 flex-1 items-start gap-3">
+                        <span
+                          aria-hidden="true"
+                          className={`mt-0.5 flex h-7 w-7 shrink-0 items-center justify-center rounded-full border ${
+                            act.approved
+                              ? "border-[var(--status-success)]/45 bg-[var(--status-success-soft)] text-[var(--status-success)]"
+                              : isLocked
+                                ? "border-[var(--border-subtle)] bg-[var(--bg-canvas)] text-[var(--text-muted)]"
+                                : "border-[var(--border-accent)] bg-[var(--accent-primary-soft)] text-[var(--accent-cyan)]"
+                          }`}
+                        >
+                          {act.approved ? (
+                            <CheckCircle2 className="h-4 w-4" />
+                          ) : (
+                            <FlaskConical className="h-3.5 w-3.5" />
+                          )}
+                        </span>
+                        <div className="min-w-0 flex-1 space-y-1">
+                          <div className="flex flex-wrap items-center gap-2">
+                            <span className="font-mono text-[11px] font-semibold uppercase tracking-wider text-[var(--accent-cyan)]">
+                              Laboratório Prático
+                            </span>
+                            {act.isMandatory ? (
+                              <Badge variant="default">Obrigatório</Badge>
+                            ) : null}
+                          </div>
+                          <p className="text-sm font-semibold text-[var(--text-primary)] group-hover:text-[var(--accent-cyan)]">
+                            {act.title}
+                          </p>
+                          <p className="text-xs text-[var(--text-secondary)]">
+                            {act.approved
+                              ? "Entrega prática aprovada e sincronizada com o Roadmap."
+                              : act.submissionsCount > 0
+                                ? `${act.submissionsCount} entrega(s) registrada(s) · aguardando aprovação ou revisão.`
+                                : "Execução externa com registro de relatório e evidências privadas."}
+                          </p>
+                        </div>
+                      </div>
+                      <span
+                        className={`inline-flex w-fit shrink-0 items-center gap-1 rounded-lg border px-2.5 py-1 text-xs font-medium ${
+                          act.approved
+                            ? "border-[var(--status-success)]/40 bg-[var(--status-success-soft)] text-[var(--status-success)]"
+                            : isLocked
+                              ? "border-[var(--border-subtle)] bg-[var(--bg-canvas)] text-[var(--text-muted)]"
+                              : "border-[var(--border-accent)] bg-[var(--bg-surface)] text-[var(--accent-cyan)]"
+                        }`}
+                      >
+                        <span>
+                          {act.approved
+                            ? "Aprovado"
+                            : isLocked
+                              ? "Bloqueado"
+                              : "Abrir lab"}
+                        </span>
+                        <ArrowRight aria-hidden="true" className="h-3 w-3" />
+                      </span>
+                    </Link>
+                  </li>
+                ))}
+
+                {/* Avaliações teóricas publicadas (Fase 7) */}
+                {publishedAssessments.map((asmt) => (
+                  <li key={asmt.id}>
+                    <Link
+                      href={`/avaliacoes/provas/${encodeURIComponent(asmt.slug)}${roadmapQuery}`}
+                      className="group flex flex-col gap-3 bg-[var(--bg-surface-elevated)]/35 px-4 py-4 transition-colors hover:bg-[var(--bg-surface-elevated)]/75 sm:flex-row sm:items-center sm:justify-between sm:px-5"
+                    >
+                      <div className="flex min-w-0 flex-1 items-start gap-3">
+                        <span
+                          aria-hidden="true"
+                          className={`mt-0.5 flex h-7 w-7 shrink-0 items-center justify-center rounded-full border ${
+                            asmt.passed
+                              ? "border-[var(--status-success)]/45 bg-[var(--status-success-soft)] text-[var(--status-success)]"
+                              : isLocked
+                                ? "border-[var(--border-subtle)] bg-[var(--bg-canvas)] text-[var(--text-muted)]"
+                                : "border-[var(--border-accent)] bg-[var(--accent-primary-soft)] text-[var(--accent-cyan)]"
+                          }`}
+                        >
+                          {asmt.passed ? (
+                            <CheckCircle2 className="h-4 w-4" />
+                          ) : (
+                            <ClipboardCheck className="h-3.5 w-3.5" />
+                          )}
+                        </span>
+                        <div className="min-w-0 flex-1 space-y-1">
+                          <div className="flex flex-wrap items-center gap-2">
+                            <span className="font-mono text-[11px] font-semibold uppercase tracking-wider text-[var(--accent-cyan)]">
+                              Avaliação Teórica ({asmt.questionsCount} questões · mín.{" "}
+                              {asmt.passingScorePercent}%)
+                            </span>
+                            {asmt.isMandatory ? (
+                              <Badge variant="default">Obrigatória</Badge>
+                            ) : null}
+                          </div>
+                          <p className="text-sm font-semibold text-[var(--text-primary)] group-hover:text-[var(--accent-cyan)]">
+                            {asmt.title}
+                          </p>
+                          <p className="text-xs text-[var(--text-secondary)]">
+                            {asmt.passed
+                              ? `Aprovado (melhor nota: ${asmt.bestScorePercent}%) · histórico imutável disponível.`
+                              : asmt.hasInProgressAttempt
+                                ? "Tentativa em andamento aguardando finalização."
+                                : asmt.attemptsCount > 0
+                                  ? `Última nota: ${asmt.latestScorePercent}% (${asmt.attemptsCount} tentativa(s)).`
+                                  : "Correção automática no servidor com explicações técnicas após o envio."}
+                          </p>
+                        </div>
+                      </div>
+                      <span
+                        className={`inline-flex w-fit shrink-0 items-center gap-1 rounded-lg border px-2.5 py-1 text-xs font-medium ${
+                          asmt.passed
+                            ? "border-[var(--status-success)]/40 bg-[var(--status-success-soft)] text-[var(--status-success)]"
+                            : isLocked
+                              ? "border-[var(--border-subtle)] bg-[var(--bg-canvas)] text-[var(--text-muted)]"
+                              : "border-[var(--border-accent)] bg-[var(--accent-primary)] text-white"
+                        }`}
+                      >
+                        <span>
+                          {asmt.passed
+                            ? `Aprovado (${asmt.bestScorePercent}%)`
+                            : isLocked
+                              ? "Bloqueado"
+                              : asmt.hasInProgressAttempt
+                                ? "Retomar"
+                                : "Fazer prova"}
+                        </span>
+                        <ArrowRight aria-hidden="true" className="h-3 w-3" />
+                      </span>
+                    </Link>
+                  </li>
+                ))}
+
+                {/* Estado honesto apenas quando ainda não há lab/prova publicados neste tópico */}
+                {publishedActivities.length === 0 &&
+                publishedAssessments.length === 0 ? (
+                  <li className="flex flex-col gap-2 bg-[var(--bg-canvas)]/40 px-4 py-3.5 sm:flex-row sm:items-center sm:justify-between sm:px-5">
+                    <div className="flex items-start gap-3">
+                      <span
+                        aria-hidden="true"
+                        className="mt-0.5 flex h-7 w-7 shrink-0 items-center justify-center rounded-full border border-[var(--border-subtle)] bg-[var(--bg-surface)] text-[var(--text-muted)]"
+                      >
+                        <GraduationCap className="h-3.5 w-3.5" />
+                      </span>
+                      <div>
+                        <p className="text-sm font-medium text-[var(--text-secondary)]">
+                          Laboratório Prático e Avaliação do Módulo
+                        </p>
+                        <p className="text-xs text-[var(--text-muted)]">
+                          Ainda não há laboratório ou avaliação publicados para este
+                          tópico. A central de Avaliações já está ativa para os tópicos
+                          piloto publicados.
+                        </p>
+                      </div>
                     </div>
-                  </div>
-                  <Badge variant="muted" className="w-fit shrink-0">
-                    Disponível na Fase 7
-                  </Badge>
-                </li>
+                    <Badge variant="muted" className="w-fit shrink-0">
+                      Em preparação editorial
+                    </Badge>
+                  </li>
+                ) : null}
               </ol>
             </CardContent>
           </Card>
@@ -561,31 +719,63 @@ export function CourseOverviewView({
 
                 <li className="flex items-center justify-between gap-2">
                   <span className="inline-flex items-center gap-2 text-[var(--text-secondary)]">
-                    <Circle
-                      aria-hidden="true"
-                      className="h-3.5 w-3.5 text-[var(--text-muted)]"
-                    />
+                    {criteria.activityCompleted ? (
+                      <CheckCircle2
+                        aria-hidden="true"
+                        className="h-3.5 w-3.5 text-[var(--status-success)]"
+                      />
+                    ) : (
+                      <Circle
+                        aria-hidden="true"
+                        className="h-3.5 w-3.5 text-[var(--text-muted)]"
+                      />
+                    )}
                     <span>Laboratório prático</span>
                   </span>
-                  <span className="text-[11px] text-[var(--text-muted)]">Fase 7</span>
+                  <span className="text-[11px] text-[var(--text-muted)]">
+                    {!criteria.requireActivity
+                      ? "Opcional"
+                      : criteria.activityCompleted
+                        ? "Aprovado"
+                        : "Obrigatório"}
+                  </span>
                 </li>
 
                 <li className="flex items-center justify-between gap-2">
                   <span className="inline-flex items-center gap-2 text-[var(--text-secondary)]">
-                    <Circle
-                      aria-hidden="true"
-                      className="h-3.5 w-3.5 text-[var(--text-muted)]"
-                    />
+                    {criteria.assessmentPassed ? (
+                      <CheckCircle2
+                        aria-hidden="true"
+                        className="h-3.5 w-3.5 text-[var(--status-success)]"
+                      />
+                    ) : (
+                      <Circle
+                        aria-hidden="true"
+                        className="h-3.5 w-3.5 text-[var(--text-muted)]"
+                      />
+                    )}
                     <span>Avaliação do módulo</span>
                   </span>
-                  <span className="text-[11px] text-[var(--text-muted)]">Fase 7</span>
+                  <span className="text-[11px] text-[var(--text-muted)]">
+                    {!criteria.requireAssessment
+                      ? "Opcional"
+                      : criteria.assessmentPassed
+                        ? "Aprovado"
+                        : "Obrigatória"}
+                  </span>
                 </li>
               </ul>
 
               <p className="text-[11px] leading-relaxed text-[var(--text-muted)]">
-                Ao concluir todas as {lessonProgress.totalLessons} lições, o estudo
-                teórico é finalizado automaticamente e os próximos cursos dependentes no
-                Roadmap são desbloqueados.
+                {criteria.requireActivity || criteria.requireAssessment
+                  ? `Este curso exige todos os critérios obrigatórios (${[
+                      criteria.requireTheory && "lições teóricas",
+                      criteria.requireActivity && "laboratório aprovado",
+                      criteria.requireAssessment && "aprovação na prova",
+                    ]
+                      .filter(Boolean)
+                      .join(" + ")}) para concluir no Roadmap e liberar dependentes.`
+                  : `Ao concluir todas as ${lessonProgress.totalLessons} lições, o estudo teórico é finalizado automaticamente e os próximos cursos dependentes no Roadmap são desbloqueados.`}
               </p>
 
               {!isLocked && criteria.theoryCompleted ? (
