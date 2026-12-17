@@ -227,7 +227,7 @@ export async function toggleTheoryCompletionAction(input: {
     return {
       ok: true,
       message:
-        "Estudo teórico concluído. O tópico aguarda aprovação na avaliação obrigatória (Fase 7).",
+        "Estudo teórico concluído. O tópico aguarda aprovação na avaliação obrigatória.",
       data: { status: nextStatus },
     };
   }

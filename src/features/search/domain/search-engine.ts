@@ -449,6 +449,66 @@ export function executeGlobalSearch(
       });
     }
 
+    // 2c. Published assessments (provas)
+    for (const assessment of corpus.assessments ?? []) {
+      const nCode = normalizeSearchText(assessment.topicCode);
+      const nTitle = normalizeSearchText(assessment.title);
+      const nDesc = normalizeSearchText(assessment.description);
+      const combined = `${nCode} ${nTitle} ${nDesc} avaliacao prova`;
+      if (!matchesAllTokens(combined, tokens)) continue;
+
+      const score =
+        scoreField(nTitle, normalizedQuery, tokens, 88) +
+        scoreField(nCode, normalizedQuery, tokens, 65) +
+        scoreField(nDesc, normalizedQuery, tokens, 36);
+
+      matched.push({
+        id: `assessment-${assessment.id}`,
+        kind: "assessment",
+        category: "course_track",
+        groupLabel: "Avaliações e Laboratórios",
+        title: assessment.title,
+        subtitle: assessment.description,
+        href: `/avaliacoes/provas/${encodeURIComponent(assessment.slug)}?roadmap=${encodeURIComponent(assessment.roadmapSlug)}`,
+        external: false,
+        code: assessment.topicCode,
+        badge: `Prova · mín. ${assessment.passingScorePercent}%`,
+        badgeVariant: "accent",
+        meta: `${assessment.moduleCode} · ${assessment.topicCode}`,
+        score: score || 16,
+      });
+    }
+
+    // 2d. Published practical labs (atividades)
+    for (const activity of corpus.activities ?? []) {
+      const nCode = normalizeSearchText(activity.topicCode);
+      const nTitle = normalizeSearchText(activity.title);
+      const nDesc = normalizeSearchText(activity.description);
+      const combined = `${nCode} ${nTitle} ${nDesc} laboratorio atividade pratica lab`;
+      if (!matchesAllTokens(combined, tokens)) continue;
+
+      const score =
+        scoreField(nTitle, normalizedQuery, tokens, 88) +
+        scoreField(nCode, normalizedQuery, tokens, 65) +
+        scoreField(nDesc, normalizedQuery, tokens, 36);
+
+      matched.push({
+        id: `activity-${activity.id}`,
+        kind: "activity",
+        category: "course_track",
+        groupLabel: "Avaliações e Laboratórios",
+        title: activity.title,
+        subtitle: activity.description,
+        href: `/avaliacoes/laboratorios/${encodeURIComponent(activity.slug)}?roadmap=${encodeURIComponent(activity.roadmapSlug)}`,
+        external: false,
+        code: activity.topicCode,
+        badge: "Laboratório Prático",
+        badgeVariant: "success",
+        meta: `${activity.moduleCode} · ${activity.topicCode}`,
+        score: score || 16,
+      });
+    }
+
     // 3. Library resources
     for (const resource of corpus.resources) {
       const safeUrl = sanitizeExternalUrl(resource.url);

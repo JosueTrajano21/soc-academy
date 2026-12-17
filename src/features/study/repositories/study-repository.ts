@@ -11,6 +11,7 @@ import {
   computeTopicLessonProgress,
   isLessonPublished,
 } from "@/features/study/domain/lessons";
+import { getTopicPracticeAndAssessmentByTopicId } from "@/features/assessments/repositories/assessments-repository";
 import type {
   ContentStatus,
   LessonReaderViewModel,
@@ -205,36 +206,43 @@ export async function getTopicStudyViewModel(
     return null;
   }
 
-  const [contentRes, linksRes, publishedSummaryMap, lessonsRes, lessonProgressRes] =
-    await Promise.all([
-      supabase
-        .from("topic_contents")
-        .select("*")
-        .eq("user_id", userId)
-        .eq("topic_id", topicVm.topic.id)
-        .is("archived_at", null)
-        .limit(1),
-      supabase
-        .from("topic_resources")
-        .select("id, relation_role, sort_order, resource_id")
-        .eq("user_id", userId)
-        .eq("topic_id", topicVm.topic.id)
-        .order("sort_order", { ascending: true }),
-      getActiveContentSummaryByTopicId(userId),
-      supabase
-        .from("topic_lessons")
-        .select("*")
-        .eq("user_id", userId)
-        .eq("topic_id", topicVm.topic.id)
-        .eq("status", "published")
-        .is("archived_at", null)
-        .order("sort_order", { ascending: true }),
-      supabase
-        .from("lesson_progress")
-        .select("lesson_id, completed, completed_at")
-        .eq("user_id", userId)
-        .eq("topic_id", topicVm.topic.id),
-    ]);
+  const [
+    contentRes,
+    linksRes,
+    publishedSummaryMap,
+    lessonsRes,
+    lessonProgressRes,
+    practiceMap,
+  ] = await Promise.all([
+    supabase
+      .from("topic_contents")
+      .select("*")
+      .eq("user_id", userId)
+      .eq("topic_id", topicVm.topic.id)
+      .is("archived_at", null)
+      .limit(1),
+    supabase
+      .from("topic_resources")
+      .select("id, relation_role, sort_order, resource_id")
+      .eq("user_id", userId)
+      .eq("topic_id", topicVm.topic.id)
+      .order("sort_order", { ascending: true }),
+    getActiveContentSummaryByTopicId(userId),
+    supabase
+      .from("topic_lessons")
+      .select("*")
+      .eq("user_id", userId)
+      .eq("topic_id", topicVm.topic.id)
+      .eq("status", "published")
+      .is("archived_at", null)
+      .order("sort_order", { ascending: true }),
+    supabase
+      .from("lesson_progress")
+      .select("lesson_id, completed, completed_at")
+      .eq("user_id", userId)
+      .eq("topic_id", topicVm.topic.id),
+    getTopicPracticeAndAssessmentByTopicId(userId),
+  ]);
 
   const progressByLessonId = new Map(
     (lessonProgressRes.data ?? []).map((row) => [row.lesson_id, row]),
@@ -341,6 +349,11 @@ export async function getTopicStudyViewModel(
     toc,
     lessons,
     lessonProgress,
+    practiceAndAssessments: practiceMap[topicVm.topic.id] ?? {
+      topicId: topicVm.topic.id,
+      activities: [],
+      assessments: [],
+    },
     linkedResources,
     previousTopic,
     nextTopic,

@@ -9,6 +9,405 @@ export type Database = {
   };
   public: {
     Tables: {
+      activities: {
+        Row: {
+          allow_resubmission: boolean;
+          archived_at: string | null;
+          challenge_prompt: string;
+          created_at: string;
+          description: string;
+          difficulty: string;
+          environment_notes: string;
+          estimated_minutes: number | null;
+          evaluation_criteria: NonNullable<Json>;
+          id: string;
+          is_mandatory: boolean;
+          learning_objectives: NonNullable<Json>;
+          prerequisites_notes: NonNullable<Json>;
+          procedure_steps: NonNullable<Json>;
+          published_at: string | null;
+          required_evidences: NonNullable<Json>;
+          scenario: string;
+          slug: string;
+          sort_order: number;
+          status: string;
+          submission_instructions: string;
+          title: string;
+          tools_required: NonNullable<Json>;
+          topic_id: string;
+          updated_at: string;
+          user_id: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          allow_resubmission?: boolean;
+          archived_at?: string | null;
+          challenge_prompt?: string;
+          created_at?: string;
+          description?: string;
+          difficulty?: string;
+          environment_notes?: string;
+          estimated_minutes?: number | null;
+          evaluation_criteria?: NonNullable<Json>;
+          id?: string;
+          is_mandatory?: boolean;
+          learning_objectives?: NonNullable<Json>;
+          prerequisites_notes?: NonNullable<Json>;
+          procedure_steps?: NonNullable<Json>;
+          published_at?: string | null;
+          required_evidences?: NonNullable<Json>;
+          scenario?: string;
+          slug: string;
+          sort_order?: number;
+          status?: string;
+          submission_instructions?: string;
+          title: string;
+          tools_required?: NonNullable<Json>;
+          topic_id: string;
+          updated_at?: string;
+          user_id: string;
+        };
+        Update: {
+          allow_resubmission?: boolean;
+          archived_at?: string | null;
+          challenge_prompt?: string;
+          created_at?: string;
+          description?: string;
+          difficulty?: string;
+          environment_notes?: string;
+          estimated_minutes?: number | null;
+          evaluation_criteria?: NonNullable<Json>;
+          id?: string;
+          is_mandatory?: boolean;
+          learning_objectives?: NonNullable<Json>;
+          prerequisites_notes?: NonNullable<Json>;
+          procedure_steps?: NonNullable<Json>;
+          published_at?: string | null;
+          required_evidences?: NonNullable<Json>;
+          scenario?: string;
+          slug?: string;
+          sort_order?: number;
+          status?: string;
+          submission_instructions?: string;
+          title?: string;
+          tools_required?: NonNullable<Json>;
+          topic_id?: string;
+          updated_at?: string;
+          user_id?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "activities_topic_id_fkey";
+            columns: ["topic_id"];
+            isOneToOne: false;
+            referencedRelation: "topics";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "activities_user_id_fkey";
+            columns: ["user_id"];
+            isOneToOne: false;
+            referencedRelation: "profiles";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
+      activity_submissions: {
+        Row: {
+          activity_id: string;
+          checklist_confirmations: NonNullable<Json>;
+          created_at: string;
+          evaluator_feedback: string;
+          evidence_files: NonNullable<Json>;
+          id: string;
+          response_markdown: string;
+          reviewed_at: string | null;
+          status: string;
+          submission_number: number;
+          submitted_at: string;
+          topic_id: string;
+          updated_at: string;
+          user_id: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          activity_id: string;
+          checklist_confirmations?: NonNullable<Json>;
+          created_at?: string;
+          evaluator_feedback?: string;
+          evidence_files?: NonNullable<Json>;
+          id?: string;
+          response_markdown?: string;
+          reviewed_at?: string | null;
+          status?: string;
+          submission_number?: number;
+          submitted_at?: string;
+          topic_id: string;
+          updated_at?: string;
+          user_id: string;
+        };
+        Update: {
+          activity_id?: string;
+          checklist_confirmations?: NonNullable<Json>;
+          created_at?: string;
+          evaluator_feedback?: string;
+          evidence_files?: NonNullable<Json>;
+          id?: string;
+          response_markdown?: string;
+          reviewed_at?: string | null;
+          status?: string;
+          submission_number?: number;
+          submitted_at?: string;
+          topic_id?: string;
+          updated_at?: string;
+          user_id?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "activity_submissions_activity_id_fkey";
+            columns: ["activity_id"];
+            isOneToOne: false;
+            referencedRelation: "activities";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "activity_submissions_topic_id_fkey";
+            columns: ["topic_id"];
+            isOneToOne: false;
+            referencedRelation: "topics";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "activity_submissions_user_id_fkey";
+            columns: ["user_id"];
+            isOneToOne: false;
+            referencedRelation: "profiles";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
+      assessment_attempts: {
+        Row: {
+          assessment_id: string;
+          attempt_number: number;
+          correct_count: number;
+          created_at: string;
+          duration_seconds: number | null;
+          earned_points: number;
+          feedback_summary: string;
+          id: string;
+          max_points: number;
+          passed: boolean;
+          passing_score_percent: number;
+          score_percent: number;
+          started_at: string;
+          status: string;
+          submitted_at: string | null;
+          topic_id: string;
+          total_questions: number;
+          updated_at: string;
+          user_id: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          assessment_id: string;
+          attempt_number?: number;
+          correct_count?: number;
+          created_at?: string;
+          duration_seconds?: number | null;
+          earned_points?: number;
+          feedback_summary?: string;
+          id?: string;
+          max_points?: number;
+          passed?: boolean;
+          passing_score_percent?: number;
+          score_percent?: number;
+          started_at?: string;
+          status?: string;
+          submitted_at?: string | null;
+          topic_id: string;
+          total_questions?: number;
+          updated_at?: string;
+          user_id: string;
+        };
+        Update: {
+          assessment_id?: string;
+          attempt_number?: number;
+          correct_count?: number;
+          created_at?: string;
+          duration_seconds?: number | null;
+          earned_points?: number;
+          feedback_summary?: string;
+          id?: string;
+          max_points?: number;
+          passed?: boolean;
+          passing_score_percent?: number;
+          score_percent?: number;
+          started_at?: string;
+          status?: string;
+          submitted_at?: string | null;
+          topic_id?: string;
+          total_questions?: number;
+          updated_at?: string;
+          user_id?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "assessment_attempts_assessment_id_fkey";
+            columns: ["assessment_id"];
+            isOneToOne: false;
+            referencedRelation: "assessments";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "assessment_attempts_topic_id_fkey";
+            columns: ["topic_id"];
+            isOneToOne: false;
+            referencedRelation: "topics";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "assessment_attempts_user_id_fkey";
+            columns: ["user_id"];
+            isOneToOne: false;
+            referencedRelation: "profiles";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
+      assessments: {
+        Row: {
+          archived_at: string | null;
+          created_at: string;
+          description: string;
+          estimated_minutes: number | null;
+          id: string;
+          instructions: string;
+          is_mandatory: boolean;
+          passing_score_percent: number;
+          published_at: string | null;
+          slug: string;
+          status: string;
+          title: string;
+          topic_id: string;
+          updated_at: string;
+          user_id: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          archived_at?: string | null;
+          created_at?: string;
+          description?: string;
+          estimated_minutes?: number | null;
+          id?: string;
+          instructions?: string;
+          is_mandatory?: boolean;
+          passing_score_percent?: number;
+          published_at?: string | null;
+          slug: string;
+          status?: string;
+          title: string;
+          topic_id: string;
+          updated_at?: string;
+          user_id: string;
+        };
+        Update: {
+          archived_at?: string | null;
+          created_at?: string;
+          description?: string;
+          estimated_minutes?: number | null;
+          id?: string;
+          instructions?: string;
+          is_mandatory?: boolean;
+          passing_score_percent?: number;
+          published_at?: string | null;
+          slug?: string;
+          status?: string;
+          title?: string;
+          topic_id?: string;
+          updated_at?: string;
+          user_id?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "assessments_topic_id_fkey";
+            columns: ["topic_id"];
+            isOneToOne: false;
+            referencedRelation: "topics";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "assessments_user_id_fkey";
+            columns: ["user_id"];
+            isOneToOne: false;
+            referencedRelation: "profiles";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
+      attempt_answers: {
+        Row: {
+          attempt_id: string;
+          created_at: string;
+          id: string;
+          is_correct: boolean;
+          points_awarded: number;
+          question_id: string;
+          selected_option_id: string;
+          user_id: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          attempt_id: string;
+          created_at?: string;
+          id?: string;
+          is_correct?: boolean;
+          points_awarded?: number;
+          question_id: string;
+          selected_option_id: string;
+          user_id: string;
+        };
+        Update: {
+          attempt_id?: string;
+          created_at?: string;
+          id?: string;
+          is_correct?: boolean;
+          points_awarded?: number;
+          question_id?: string;
+          selected_option_id?: string;
+          user_id?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "attempt_answers_attempt_id_fkey";
+            columns: ["attempt_id"];
+            isOneToOne: false;
+            referencedRelation: "assessment_attempts";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "attempt_answers_question_id_fkey";
+            columns: ["question_id"];
+            isOneToOne: false;
+            referencedRelation: "questions";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "attempt_answers_selected_option_id_fkey";
+            columns: ["selected_option_id"];
+            isOneToOne: false;
+            referencedRelation: "question_options";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "attempt_answers_user_id_fkey";
+            columns: ["user_id"];
+            isOneToOne: false;
+            referencedRelation: "profiles";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
       lesson_progress: {
         Row: {
           completed: boolean;
@@ -153,6 +552,119 @@ export type Database = {
           updated_at?: string;
         };
         Relationships: [];
+      };
+      question_options: {
+        Row: {
+          created_at: string;
+          id: string;
+          is_correct: boolean;
+          label: string;
+          option_text: string;
+          question_id: string;
+          sort_order: number;
+          updated_at: string;
+          user_id: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          created_at?: string;
+          id?: string;
+          is_correct?: boolean;
+          label: string;
+          option_text: string;
+          question_id: string;
+          sort_order?: number;
+          updated_at?: string;
+          user_id: string;
+        };
+        Update: {
+          created_at?: string;
+          id?: string;
+          is_correct?: boolean;
+          label?: string;
+          option_text?: string;
+          question_id?: string;
+          sort_order?: number;
+          updated_at?: string;
+          user_id?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "question_options_question_id_fkey";
+            columns: ["question_id"];
+            isOneToOne: false;
+            referencedRelation: "questions";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "question_options_user_id_fkey";
+            columns: ["user_id"];
+            isOneToOne: false;
+            referencedRelation: "profiles";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
+      questions: {
+        Row: {
+          archived_at: string | null;
+          assessment_id: string;
+          created_at: string;
+          difficulty: string;
+          explanation: string;
+          id: string;
+          points: number;
+          prompt: string;
+          question_type: string;
+          sort_order: number;
+          updated_at: string;
+          user_id: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          archived_at?: string | null;
+          assessment_id: string;
+          created_at?: string;
+          difficulty?: string;
+          explanation?: string;
+          id?: string;
+          points?: number;
+          prompt: string;
+          question_type: string;
+          sort_order?: number;
+          updated_at?: string;
+          user_id: string;
+        };
+        Update: {
+          archived_at?: string | null;
+          assessment_id?: string;
+          created_at?: string;
+          difficulty?: string;
+          explanation?: string;
+          id?: string;
+          points?: number;
+          prompt?: string;
+          question_type?: string;
+          sort_order?: number;
+          updated_at?: string;
+          user_id?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "questions_assessment_id_fkey";
+            columns: ["assessment_id"];
+            isOneToOne: false;
+            referencedRelation: "assessments";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "questions_user_id_fkey";
+            columns: ["user_id"];
+            isOneToOne: false;
+            referencedRelation: "profiles";
+            referencedColumns: ["id"];
+          },
+        ];
       };
       resources: {
         Row: {

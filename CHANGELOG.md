@@ -5,6 +5,26 @@ O formato segue [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/) e o 
 
 ## [Unreleased]
 
+## [0.7.0] - 2026-12-17
+
+### Added
+- **Fase 7 — Motor de Avaliações, Laboratórios Práticos e Storage Privado de Evidências (`ADR 0008`):**
+  - Migrations versionadas e aditivas (`supabase/migrations/20261217043927_create_assessments_labs_and_private_storage.sql` e `supabase/migrations/20261217044057_seed_pilot_assessments_and_labs_so21_f11.sql`) criando **7 novas tabelas sob RLS estrito** (`public.activities`, `public.activity_submissions`, `public.assessments`, `public.questions`, `public.question_options`, `public.assessment_attempts`, `public.attempt_answers`), elevando o banco para **18 tabelas em `public` / 14 migrations sincronizadas**, com `ON DELETE RESTRICT`, índices em 100% das FKs, índice único parcial impedindo tentativas simultâneas e triggers PostgreSQL bloqueando mutações em tentativas já finalizadas (`SQLSTATE 23514`).
+  - **Bucket Privado no Supabase Storage (`activity-evidences`):** `public = false`, limite de `5 MB`, 7 MIME types permitidos (`PNG`, `JPEG`, `WebP`, `PDF`, `TXT`, `MD`, `JSON`) e políticas RLS em `storage.objects` restritas ao prefixo `<userId>/*` para usuários `authenticated`.
+  - **Endpoints Privados de Evidências:** `POST /api/evidences` (validação de sessão, tópico desbloqueado, MIME, extensão, tamanho e **magic bytes** binários antes do upload privado) e `POST /api/evidences/signed-url` (trava anti-IDOR/anti-traversal `isOwnedEvidencePath` e emissão de URL assinada de curta duração `120s` com `Cache-Control: no-store`).
+  - **Motor Puro de Correção e Domínio (`src/features/assessments/`):** separação estrita entre tipos de servidor e payload público (`stripAnswerKeyForActiveAttempt` garante **zero vazamento** de `is_correct` ou `explanation` antes do envio), correção autoritativa server-side (`gradeAssessmentSubmission`), revisão pós-submissão e 5 Server Actions integradas ao `syncRoadmapProgressStatuses()` do motor DAG (`startAssessmentAttemptAction`, `saveAttemptAnswerAction`, `submitAssessmentAttemptAction`, `submitActivityAction`, `reviewActivitySubmissionAction`).
+  - **Conteúdo Piloto Completo (`SO2.1` + `F1.1`):** 2 laboratórios práticos orientados para execução segura em ambiente externo controlado (`lab-so21-triagem-processos-tokens-4688` e `lab-f11-auditoria-hardware-uefi-higienizacao`) e 2 avaliações teóricas objetivas com 8 questões cada (6 múltipla escolha + 2 verdadeiro/falso = `10 pts`, nota mínima `70%`, explicações detalhadas incluindo `Event ID 4688` e **NIST SP 800-88 Rev. 2 [2025]**), com `require_activity = true` e `require_assessment = true` ativos em `F1.1` e `SO2.1`.
+  - **Interfaces Oficiais em Dark Mode:**
+    - `/avaliacoes` (`AssessmentsHubWorkspace`): central substituindo o placeholder com KPIs reais, banner de retomada de tentativa em andamento, filtros por tipo/etapa/status/busca, catálogo de provas e laboratórios, matriz de critérios por tópico e histórico recente imutável.
+    - `/avaliacoes/provas/[slug]` (`AssessmentRunnerWorkspace`): executor de prova objetiva com salvamento por questão, mapa de navegação, confirmação explícita de envio, gabarito comentado pós-envio e seletor de histórico imutável de tentativas.
+    - `/avaliacoes/laboratorios/[slug]` (`ActivityLabWorkspace`): roteiro completo em 10 seções com aviso de ambiente externo isolado, formulário de entrega + upload privado com download via URL assinada, painel auditável de revisão/aprovação conectado ao Roadmap e histórico completo de entregas.
+  - **Integrações Transversais:**
+    - Menu lateral (`Avaliações`) ativado em `navigation-config.ts`.
+    - `/estudos/[slug]` (`CourseOverviewView`) e `/estudos/[slug]/[lessonSlug]` (`LessonReaderWorkspace`) exibindo laboratórios e avaliações reais vinculados ao tópico (ou estado honesto `"Em preparação editorial"` nos tópicos ainda sem avaliação publicada).
+    - **Busca Global (`Ctrl + K` / `GET /api/search`)** indexando avaliações e laboratórios publicados (`kind: "assessment"` e `kind: "activity"`).
+    - **Dashboard (`/`):** `Atividades Recentes` alimentado por tentativas de avaliação e entregas reais de laboratório (permanecendo vazio quando não houver registros) e `Próximos Passos` direcionando tópicos `awaiting_assessment` para `/avaliacoes`.
+  - **Testes Expandidos:** **121 testes unitários/UI (28 arquivos)** + **32 testes de integração RLS e Storage privado ao vivo (4 arquivos)** + `npm audit` com **0 vulnerabilidades**.
+
 ## [0.6.0] - 2026-12-17
 
 ### Added

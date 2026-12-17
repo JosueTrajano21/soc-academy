@@ -3,6 +3,7 @@ import type {
   TopicReference,
   TopicViewModel,
 } from "@/features/roadmaps/domain/types";
+import type { TopicPracticeAndAssessmentSummary } from "@/features/assessments/domain/types";
 
 export type ContentStatus = "draft" | "published" | "archived";
 
@@ -186,6 +187,7 @@ export interface TopicStudyViewModel {
   toc: HeadingTocItem[];
   lessons: TopicLessonSummary[];
   lessonProgress: TopicLessonProgressSummary;
+  practiceAndAssessments?: TopicPracticeAndAssessmentSummary;
   linkedResources: LinkedResourceView[];
   previousTopic: TopicReference | null;
   nextTopic: TopicReference | null;

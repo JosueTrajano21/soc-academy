@@ -1,7 +1,7 @@
 # Segurança da Aplicação — SOC Academy
 
-**Versão:** 1.3 (Roadmap v2 & Prontidão de Produção — `v0.4.0`)  
-**Referência:** `SOC_Academy_Documento_Mestre_v1.0.pdf` (Seções 5.1 e 14), `docs/ADR/0005-public-https-private-access-hosting.md`, `docs/ADR/0006-educational-content-pilot-and-library.md` e `docs/DEPLOYMENT.md`
+**Versão:** 1.4 (Fase 7 — Avaliações, Laboratórios Práticos e Storage Privado — `v0.7.0`)  
+**Referência:** `SOC_Academy_Documento_Mestre_v1.0.pdf` (Seções 5.1 e 14), ADRs `0005`–`0008` e `docs/DEPLOYMENT.md`
 
 ---
 
@@ -21,8 +21,9 @@ A SOC Academy é de uso estritamente individual e aplica **defesa em profundidad
    - Mensagens de erro em login e recuperação de senha são uniformes para evitar enumeração de contas ou vazamento de detalhes internos.
 3. **Camada de Banco de Dados (PostgreSQL / Supabase):**
    - `private.authorized_accounts` + trigger `private.handle_new_user()` em `auth.users` bloqueiam na transação do banco qualquer tentativa de cadastro por e-mail não autorizado.
-   - `REVOKE ALL` de `anon` + Row Level Security (`ENABLE ROW LEVEL SECURITY`) com políticas explícitas `TO authenticated` usando `(select auth.uid()) = id` / `user_id` em todas as 9 tabelas expostas em `public` (`profiles`, `roadmaps`, `modules`, `topics`, `topic_dependencies`, `topic_progress`, `topic_contents`, `resources` e `topic_resources`).
-   - Proteção contra XSS em conteúdos educacionais e recursos: renderização Markdown via `react-markdown` sem `dangerouslySetInnerHTML`, sanitização de links (`http://`, `https://`, `#`, `/`) e constraint PostgreSQL `url ~ '^https?://'` em `public.resources`.
+   - `REVOKE ALL` de `anon` + Row Level Security (`ENABLE ROW LEVEL SECURITY`) com políticas explícitas `TO authenticated` usando `(select auth.uid()) = id` / `user_id` em todas as **18 tabelas expostas em `public`** (`profiles`, `roadmaps`, `modules`, `topics`, `topic_dependencies`, `topic_progress`, `topic_contents`, `topic_lessons`, `lesson_progress`, `resources`, `topic_resources`, `activities`, `activity_submissions`, `assessments`, `questions`, `question_options`, `assessment_attempts` e `attempt_answers`).
+   - **Integridade de Avaliações e Storage Privado (`ADR 0008`):** gabarito (`is_correct` e `explanation`) nunca é enviado ao cliente antes da submissão; correção ocorre exclusivamente no servidor; trigger PostgreSQL bloqueia qualquer mutação em tentativas já finalizadas (`SQLSTATE 23514`); evidências de laboratório são armazenadas no bucket privado `activity-evidences` (`public = false`, 5 MB, 7 MIMEs) com políticas RLS em `storage.objects` restritas ao prefixo `<userId>/*`, validação de **magic bytes** binários no upload (`POST /api/evidences`) e verificação anti-IDOR/anti-traversal (`isOwnedEvidencePath`) na emissão de URLs assinadas de 120s (`POST /api/evidences/signed-url`).
+   - Proteção contra XSS em conteúdos educacionais, lições e recursos: renderização Markdown via `react-markdown` sem `dangerouslySetInnerHTML`, sanitização de links (`http://`, `https://`, `#`, `/`) e de imagens locais/HTTPS (`sanitizeMarkdownImageSrc`) e constraint PostgreSQL `url ~ '^https?://'` em `public.resources`.
 
 ---
 

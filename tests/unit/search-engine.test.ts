@@ -171,6 +171,31 @@ function createTestCorpus(): GlobalSearchCorpus {
         linkedTopicCodes: [],
       },
     ],
+    assessments: [
+      {
+        id: "asmt-f11",
+        slug: "prova-f11-hardware-arquitetura-inicializacao",
+        title: "Avaliação Teórica: Hardware, Arquitetura e Fluxo de Inicialização",
+        description:
+          "Prova objetiva cobrindo Von Neumann, cache, UEFI e NIST SP 800-88.",
+        topicCode: "F1.1",
+        moduleCode: "E01",
+        roadmapSlug: "formacao-soc-n1-blue-team-junior",
+        passingScorePercent: 70,
+      },
+    ],
+    activities: [
+      {
+        id: "act-f11",
+        slug: "lab-f11-auditoria-hardware-uefi-higienizacao",
+        title: "Laboratório Prático: Auditoria de Hardware, Secure Boot e Higienização",
+        description:
+          "Coleta somente leitura de BIOS/UEFI, TPM 2.0 e plano de descarte.",
+        topicCode: "F1.1",
+        moduleCode: "E01",
+        roadmapSlug: "formacao-soc-n1-blue-team-junior",
+      },
+    ],
     navigation: [
       {
         id: "configuracoes",
@@ -257,5 +282,21 @@ describe("search-engine (Busca Global SOC Academy)", () => {
       "/estudos/e01-hardware-arquitetura-computadores-inicializacao/remanescencia-e-higienizacao-de-dados?roadmap=formacao-soc-n1-blue-team-junior",
     );
     expect(lessonMatch?.badge).toContain("Lição 8");
+  });
+
+  it("indexa avaliações teóricas e laboratórios práticos publicados na Busca Global", () => {
+    const asmtRes = executeGlobalSearch(createTestCorpus(), "Von Neumann");
+    const asmtMatch = asmtRes.results.find((item) => item.kind === "assessment");
+    expect(asmtMatch).toBeDefined();
+    expect(asmtMatch?.href).toBe(
+      "/avaliacoes/provas/prova-f11-hardware-arquitetura-inicializacao?roadmap=formacao-soc-n1-blue-team-junior",
+    );
+
+    const labRes = executeGlobalSearch(createTestCorpus(), "TPM 2.0");
+    const labMatch = labRes.results.find((item) => item.kind === "activity");
+    expect(labMatch).toBeDefined();
+    expect(labMatch?.href).toBe(
+      "/avaliacoes/laboratorios/lab-f11-auditoria-hardware-uefi-higienizacao?roadmap=formacao-soc-n1-blue-team-junior",
+    );
   });
 });

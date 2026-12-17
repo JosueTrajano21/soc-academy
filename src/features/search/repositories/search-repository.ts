@@ -16,6 +16,8 @@ import type {
   GlobalSearchCategory,
   GlobalSearchCorpus,
   GlobalSearchResponse,
+  SearchCorpusActivity,
+  SearchCorpusAssessment,
   SearchCorpusContent,
   SearchCorpusLesson,
   SearchCorpusResource,
@@ -37,6 +39,8 @@ export async function searchUserWorkspace(
     topicsRes,
     contentsRes,
     lessonsRes,
+    assessmentsRes,
+    activitiesRes,
     resourcesRes,
     linksRes,
     progressRes,
@@ -80,6 +84,18 @@ export async function searchUserWorkspace(
       .is("archived_at", null)
       .order("sort_order", { ascending: true }),
     supabase
+      .from("assessments")
+      .select("id, topic_id, slug, title, description, passing_score_percent")
+      .eq("user_id", userId)
+      .eq("status", "published")
+      .is("archived_at", null),
+    supabase
+      .from("activities")
+      .select("id, topic_id, slug, title, description")
+      .eq("user_id", userId)
+      .eq("status", "published")
+      .is("archived_at", null),
+    supabase
       .from("resources")
       .select(
         "id, title, description, url, institution, source_label, category, material_type, is_official",
@@ -100,6 +116,8 @@ export async function searchUserWorkspace(
   const topics = topicsRes.data ?? [];
   const rawContents = contentsRes.data ?? [];
   const rawLessons = lessonsRes.data ?? [];
+  const rawAssessments = assessmentsRes.data ?? [];
+  const rawActivities = activitiesRes.data ?? [];
   const resources = resourcesRes.data ?? [];
   const links = linksRes.data ?? [];
   const progressRows = progressRes.data ?? [];
@@ -299,12 +317,51 @@ export async function searchUserWorkspace(
     });
   }
 
+  const corpusAssessments: SearchCorpusAssessment[] = [];
+  for (const row of rawAssessments) {
+    const topic = topicById.get(row.topic_id);
+    if (!topic) continue;
+    const roadmap = roadmapById.get(topic.roadmap_id);
+    const mod = moduleById.get(topic.module_id);
+    if (!roadmap || !mod) continue;
+    corpusAssessments.push({
+      id: row.id,
+      topicCode: topic.code,
+      moduleCode: mod.code,
+      roadmapSlug: roadmap.slug,
+      slug: row.slug,
+      title: row.title,
+      description: row.description,
+      passingScorePercent: row.passing_score_percent,
+    });
+  }
+
+  const corpusActivities: SearchCorpusActivity[] = [];
+  for (const row of rawActivities) {
+    const topic = topicById.get(row.topic_id);
+    if (!topic) continue;
+    const roadmap = roadmapById.get(topic.roadmap_id);
+    const mod = moduleById.get(topic.module_id);
+    if (!roadmap || !mod) continue;
+    corpusActivities.push({
+      id: row.id,
+      topicCode: topic.code,
+      moduleCode: mod.code,
+      roadmapSlug: roadmap.slug,
+      slug: row.slug,
+      title: row.title,
+      description: row.description,
+    });
+  }
+
   const corpus: GlobalSearchCorpus = {
     tracks: corpusTracks,
     stages: corpusStages,
     topics: corpusTopics,
     contents: corpusContents,
     lessons: corpusLessons,
+    assessments: corpusAssessments,
+    activities: corpusActivities,
     resources: corpusResources,
     navigation: SIDEBAR_NAV_ITEMS.map((item) => ({
       id: item.id,
