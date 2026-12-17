@@ -9,6 +9,62 @@ export type Database = {
   };
   public: {
     Tables: {
+      lesson_progress: {
+        Row: {
+          completed: boolean;
+          completed_at: string | null;
+          created_at: string;
+          id: string;
+          lesson_id: string;
+          topic_id: string;
+          updated_at: string;
+          user_id: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          completed?: boolean;
+          completed_at?: string | null;
+          created_at?: string;
+          id?: string;
+          lesson_id: string;
+          topic_id: string;
+          updated_at?: string;
+          user_id: string;
+        };
+        Update: {
+          completed?: boolean;
+          completed_at?: string | null;
+          created_at?: string;
+          id?: string;
+          lesson_id?: string;
+          topic_id?: string;
+          updated_at?: string;
+          user_id?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "lesson_progress_lesson_id_fkey";
+            columns: ["lesson_id"];
+            isOneToOne: false;
+            referencedRelation: "topic_lessons";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "lesson_progress_topic_id_fkey";
+            columns: ["topic_id"];
+            isOneToOne: false;
+            referencedRelation: "topics";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "lesson_progress_user_id_fkey";
+            columns: ["user_id"];
+            isOneToOne: false;
+            referencedRelation: "profiles";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
       modules: {
         Row: {
           archived_at: string | null;
@@ -332,6 +388,79 @@ export type Database = {
           },
           {
             foreignKeyName: "topic_dependencies_user_id_fkey";
+            columns: ["user_id"];
+            isOneToOne: false;
+            referencedRelation: "profiles";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
+      topic_lessons: {
+        Row: {
+          archived_at: string | null;
+          body_markdown: string;
+          created_at: string;
+          estimated_minutes: number | null;
+          id: string;
+          key_takeaways: NonNullable<Json>;
+          objective: string;
+          published_at: string | null;
+          slug: string;
+          sort_order: number;
+          status: string;
+          summary: string;
+          title: string;
+          topic_id: string;
+          updated_at: string;
+          user_id: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          archived_at?: string | null;
+          body_markdown?: string;
+          created_at?: string;
+          estimated_minutes?: number | null;
+          id?: string;
+          key_takeaways?: NonNullable<Json>;
+          objective?: string;
+          published_at?: string | null;
+          slug: string;
+          sort_order?: number;
+          status?: string;
+          summary?: string;
+          title: string;
+          topic_id: string;
+          updated_at?: string;
+          user_id: string;
+        };
+        Update: {
+          archived_at?: string | null;
+          body_markdown?: string;
+          created_at?: string;
+          estimated_minutes?: number | null;
+          id?: string;
+          key_takeaways?: NonNullable<Json>;
+          objective?: string;
+          published_at?: string | null;
+          slug?: string;
+          sort_order?: number;
+          status?: string;
+          summary?: string;
+          title?: string;
+          topic_id?: string;
+          updated_at?: string;
+          user_id?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "topic_lessons_topic_id_fkey";
+            columns: ["topic_id"];
+            isOneToOne: false;
+            referencedRelation: "topics";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "topic_lessons_user_id_fkey";
             columns: ["user_id"];
             isOneToOne: false;
             referencedRelation: "profiles";

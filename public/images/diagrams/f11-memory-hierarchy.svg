@@ -1,0 +1,58 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 430" role="img" aria-label="Pirâmide da Hierarquia de Memória: latência, volatilidade e capacidade" style="width:100%;height:auto;display:block;background:#090f1d;">
+  <defs>
+    <marker id="arrow-cyan" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 1 1.5 L 8.5 5 L 1 8.5 z" fill="#38bdf8"/>
+    </marker>
+    <marker id="arrow-green" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 1 1.5 L 8.5 5 L 1 8.5 z" fill="#22c55e"/>
+    </marker>
+    <marker id="arrow-amber" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 1 1.5 L 8.5 5 L 1 8.5 z" fill="#f59e0b"/>
+    </marker>
+    <marker id="arrow-muted" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 1 1.5 L 8.5 5 L 1 8.5 z" fill="#94a3b8"/>
+    </marker>
+  </defs>
+  <rect x="0.5" y="0.5" width="959" height="429" rx="14" fill="#090f1d" stroke="#25344f" stroke-width="1"/>
+  
+    
+  <text x="32" y="38" fill="#f1f5f9" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif" font-size="18" font-weight="700">Hierarquia de Memória: Velocidade, Volatilidade e Capacidade</text>
+  <text x="32" y="59" fill="#94a3b8" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif" font-size="12.5">Quanto mais próximo do núcleo da CPU, menor a latência e menor a capacidade; RAM perde dados sem energia</text>
+  <line x1="32" y1="74" x2="928" y2="74" stroke="#25344f" stroke-width="1"/>
+  
+
+    <!-- Left axis -->
+    <line x1="58" y1="106" x2="58" y2="386" stroke="#38bdf8" stroke-width="2" marker-start="url(#arrow-cyan)"/>
+    <text transform="rotate(-90 26 248)" x="26" y="248" fill="#38bdf8" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif" font-size="11" font-weight="700" text-anchor="middle">MAIS RÁPIDA · MENOR LATÊNCIA</text>
+
+    <!-- Right axis -->
+    <line x1="902" y1="106" x2="902" y2="386" stroke="#f59e0b" stroke-width="2" marker-end="url(#arrow-amber)"/>
+    <text transform="rotate(90 934 248)" x="934" y="248" fill="#f59e0b" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif" font-size="11" font-weight="700" text-anchor="middle">MAIOR CAPACIDADE · MENOR CUSTO/GB</text>
+
+    
+        <rect x="330" y="98" width="300" height="42" rx="8" fill="#0e2a42" stroke="#38bdf8" stroke-width="1.25"/>
+        <text x="480" y="116" fill="#f1f5f9" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif" font-size="12.5" font-weight="700" text-anchor="middle">Registradores da CPU</text>
+        <text x="480" y="132" fill="#94a3b8" font-family="'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="11" font-weight="400" text-anchor="middle">Volátil · ~0,3–1 ns · Bytes–KB</text>
+      
+        <rect x="270" y="148" width="420" height="42" rx="8" fill="#122647" stroke="#38bdf8" stroke-width="1.25"/>
+        <text x="480" y="166" fill="#f1f5f9" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif" font-size="12.5" font-weight="700" text-anchor="middle">Cache L1 / L2 / L3 (SRAM)</text>
+        <text x="480" y="182" fill="#94a3b8" font-family="'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="11" font-weight="400" text-anchor="middle">Volátil · ~1–30 ns · KB–MB (no silício da CPU)</text>
+      
+        <rect x="210" y="198" width="540" height="42" rx="8" fill="#0e2920" stroke="#22c55e" stroke-width="1.25"/>
+        <text x="480" y="216" fill="#f1f5f9" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif" font-size="12.5" font-weight="700" text-anchor="middle">Memória Principal — RAM (DRAM / DDR4-DDR5)</text>
+        <text x="480" y="232" fill="#94a3b8" font-family="'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="11" font-weight="400" text-anchor="middle">Volátil · ~60–100 ns · 8–512+ GB · Forense volátil!</text>
+      
+        <rect x="150" y="248" width="660" height="42" rx="8" fill="#16223a" stroke="#f59e0b" stroke-width="1.25"/>
+        <text x="480" y="266" fill="#f1f5f9" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif" font-size="12.5" font-weight="700" text-anchor="middle">Armazenamento Rápido — SSD NVMe / SATA (Flash NAND)</text>
+        <text x="480" y="282" fill="#94a3b8" font-family="'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="11" font-weight="400" text-anchor="middle">Persistente · ~20–150 µs · 256 GB–8 TB · SO, apps e logs</text>
+      
+        <rect x="100" y="298" width="760" height="42" rx="8" fill="#10182b" stroke="#25344f" stroke-width="1.25"/>
+        <text x="480" y="316" fill="#f1f5f9" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif" font-size="12.5" font-weight="700" text-anchor="middle">Armazenamento Magnético — HDD / Backup / Retenção Fria</text>
+        <text x="480" y="332" fill="#94a3b8" font-family="'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="11" font-weight="400" text-anchor="middle">Persistente · ~5–15 ms · 1 TB–20+ TB · Retenção longa de logs</text>
+      
+
+    <rect x="100" y="354" width="760" height="50" rx="8" fill="#2d2211" stroke="#f59e0b" stroke-width="1.25"/>
+    <text x="480" y="375" fill="#f59e0b" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif" font-size="12" font-weight="700" text-anchor="middle">Memória Não Volátil de Sistema (ROM / SPI Flash NOR / NVRAM)</text>
+    <text x="480" y="393" fill="#94a3b8" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif" font-size="11.5" font-weight="400" text-anchor="middle">Armazena firmware UEFI e variáveis de boot/Secure Boot separadamente do disco principal.</text>
+  
+</svg>

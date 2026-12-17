@@ -1,0 +1,74 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 430" role="img" aria-label="Separação User Mode vs Kernel Mode, Syscalls e Ancestralidade Pai-Filho" style="width:100%;height:auto;display:block;background:#090f1d;">
+  <defs>
+    <marker id="arrow-cyan" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 1 1.5 L 8.5 5 L 1 8.5 z" fill="#38bdf8"/>
+    </marker>
+    <marker id="arrow-green" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 1 1.5 L 8.5 5 L 1 8.5 z" fill="#22c55e"/>
+    </marker>
+    <marker id="arrow-amber" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 1 1.5 L 8.5 5 L 1 8.5 z" fill="#f59e0b"/>
+    </marker>
+    <marker id="arrow-muted" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 1 1.5 L 8.5 5 L 1 8.5 z" fill="#94a3b8"/>
+    </marker>
+  </defs>
+  <rect x="0.5" y="0.5" width="959" height="429" rx="14" fill="#090f1d" stroke="#25344f" stroke-width="1"/>
+  
+    
+  <text x="32" y="38" fill="#f1f5f9" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif" font-size="18" font-weight="700">Espaço de Usuário (Ring 3) vs. Espaço de Kernel (Ring 0) e Árvore de Processos</text>
+  <text x="32" y="59" fill="#94a3b8" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif" font-size="12.5">Onde atuam syscalls, agentes defensivos (ETW, Sysmon, auditd) e como identificar cadeias pai-filho anômalas</text>
+  <line x1="32" y1="74" x2="928" y2="74" stroke="#25344f" stroke-width="1"/>
+  
+
+    <!-- Left: User vs Kernel -->
+    <rect x="32" y="94" width="490" height="122" rx="10" fill="#10182b" stroke="#38bdf8" stroke-width="1.25"/>
+    <rect x="48" y="108" width="348" height="22" rx="6" fill="#0e2a42" stroke="#38bdf8" stroke-width="1"/><text x="222" y="122.5" fill="#38bdf8" font-family="'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="10.5" font-weight="700" text-anchor="middle">USER MODE (RING 3 — MEMÓRIA ISOLADA POR PROCESSO)</text>
+    
+      <rect x="48" y="142" width="104" height="34" rx="6" fill="#16223a" stroke="#25344f" stroke-width="1.25"/>
+      <text x="100" y="163" fill="#f1f5f9" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif" font-size="11" font-weight="600" text-anchor="middle">Navegador</text>
+    
+      <rect x="164" y="142" width="118" height="34" rx="6" fill="#16223a" stroke="#25344f" stroke-width="1.25"/>
+      <text x="223" y="163" fill="#f1f5f9" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif" font-size="11" font-weight="600" text-anchor="middle">PowerShell/Bash</text>
+    
+      <rect x="294" y="142" width="104" height="34" rx="6" fill="#16223a" stroke="#25344f" stroke-width="1.25"/>
+      <text x="346" y="163" fill="#f1f5f9" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif" font-size="11" font-weight="600" text-anchor="middle">Office</text>
+    
+      <rect x="396" y="142" width="118" height="34" rx="6" fill="#16223a" stroke="#25344f" stroke-width="1.25"/>
+      <text x="455" y="163" fill="#f1f5f9" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif" font-size="11" font-weight="600" text-anchor="middle">Agente Wazuh</text>
+    
+    <text x="277" y="202" fill="#94a3b8" font-family="'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="11" font-weight="400" text-anchor="middle">Win32 API / ntdll.dll (Windows)  ·  glibc / POSIX API (Linux)</text>
+
+    <!-- Syscall boundary -->
+    <rect x="32" y="224" width="490" height="44" rx="8" fill="#2d2211" stroke="#f59e0b" stroke-width="1.25"/>
+    <text x="277" y="244" fill="#f59e0b" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif" font-size="12" font-weight="700" text-anchor="middle">FRONTEIRA DE SYSTEM CALL (syscall / sysenter)</text>
+    <text x="277" y="260" fill="#f1f5f9" font-family="'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="11" font-weight="400" text-anchor="middle">Coleta defensiva: ETW · Sysmon · Kernel Callbacks EDR · auditd</text>
+
+    <!-- Kernel Mode -->
+    <rect x="32" y="276" width="490" height="118" rx="10" fill="#122647" stroke="#2563eb" stroke-width="1.25"/>
+    <rect x="48" y="290" width="358" height="22" rx="6" fill="#090f1d" stroke="#2563eb" stroke-width="1"/><text x="227" y="304.5" fill="#38bdf8" font-family="'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="10.5" font-weight="700" text-anchor="middle">KERNEL MODE (RING 0 — MEMÓRIA COMPARTILHADA + HW)</text>
+    <rect x="48" y="324" width="220" height="52" rx="6" fill="#10182b" stroke="#25344f" stroke-width="1.25"/>
+    <text x="158" y="346" fill="#f1f5f9" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif" font-size="11" font-weight="600" text-anchor="middle">Gerenciador Processos &amp; Memória</text>
+    <text x="158" y="364" fill="#94a3b8" font-family="'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="10.5" font-weight="400" text-anchor="middle">ntoskrnl.exe / Kernel Linux</text>
+    <rect x="282" y="324" width="224" height="52" rx="6" fill="#10182b" stroke="#25344f" stroke-width="1.25"/>
+    <text x="394" y="346" fill="#f1f5f9" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif" font-size="11" font-weight="600" text-anchor="middle">Segurança (Tokens/LSM) &amp; Drivers</text>
+    <text x="394" y="364" fill="#f59e0b" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif" font-size="10.5" font-weight="400" text-anchor="middle">Falha = BSoD / Kernel Panic · BYOVD</text>
+
+    <!-- Right: Process Tree comparison -->
+    <rect x="544" y="94" width="384" height="300" rx="10" fill="#10182b" stroke="#25344f" stroke-width="1.25"/>
+    <text x="562" y="120" fill="#f1f5f9" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif" font-size="13.5" font-weight="700" text-anchor="start">Triagem SOC: Árvore Pai -&gt; Filho (PPID)</text>
+
+    <rect x="562" y="136" width="348" height="108" rx="8" fill="#0e2920" stroke="#22c55e" stroke-width="1.25"/>
+    <text x="576" y="158" fill="#22c55e" font-family="'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="11" font-weight="700" text-anchor="start">CADEIA LEGÍTIMA ESPERADA</text>
+    <text x="576" y="182" fill="#f1f5f9" font-family="'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="11.8" font-weight="400" text-anchor="start">services.exe  -&gt;  svchost.exe -k ...</text>
+    <text x="576" y="202" fill="#f1f5f9" font-family="'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="11.8" font-weight="400" text-anchor="start">wininit.exe   -&gt;  lsass.exe (único)</text>
+    <text x="576" y="224" fill="#94a3b8" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif" font-size="11" font-weight="400" text-anchor="start">Caminho oficial: C:\Windows\System32\</text>
+
+    <rect x="562" y="260" width="348" height="118" rx="8" fill="#2d141b" stroke="#ef4444" stroke-width="1.25"/>
+    <text x="576" y="282" fill="#ef4444" font-family="'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="11" font-weight="700" text-anchor="start">ALTO SINAL DE ALERTA (INVESTIGAR)</text>
+    <text x="576" y="306" fill="#f1f5f9" font-family="'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="11.8" font-weight="400" text-anchor="start">WINWORD.EXE   -&gt;  powershell.exe -Enc</text>
+    <text x="576" y="326" fill="#f1f5f9" font-family="'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="11.8" font-weight="400" text-anchor="start">nginx/apache  -&gt;  /bin/sh (www-data)</text>
+    <text x="576" y="348" fill="#f59e0b" font-family="'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="11.5" font-weight="400" text-anchor="start">svchost.exe em C:\Users\Public\ (T1036)</text>
+    <text x="576" y="366" fill="#94a3b8" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif" font-size="10.8" font-weight="400" text-anchor="start">Sempre validar: imagem + PPID + hash + CLI</text>
+  
+</svg>

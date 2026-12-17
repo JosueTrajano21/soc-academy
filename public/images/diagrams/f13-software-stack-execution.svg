@@ -1,0 +1,89 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 400" role="img" aria-label="Modelos de execução de software: Compilado (PE/ELF), Interpretado e Runtime Gerenciado" style="width:100%;height:auto;display:block;background:#090f1d;">
+  <defs>
+    <marker id="arrow-cyan" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 1 1.5 L 8.5 5 L 1 8.5 z" fill="#38bdf8"/>
+    </marker>
+    <marker id="arrow-green" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 1 1.5 L 8.5 5 L 1 8.5 z" fill="#22c55e"/>
+    </marker>
+    <marker id="arrow-amber" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 1 1.5 L 8.5 5 L 1 8.5 z" fill="#f59e0b"/>
+    </marker>
+    <marker id="arrow-muted" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 1 1.5 L 8.5 5 L 1 8.5 z" fill="#94a3b8"/>
+    </marker>
+  </defs>
+  <rect x="0.5" y="0.5" width="959" height="399" rx="14" fill="#090f1d" stroke="#25344f" stroke-width="1"/>
+  
+    
+  <text x="32" y="38" fill="#f1f5f9" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif" font-size="18" font-weight="700">Como o Software Executa: Compilado, Interpretado e Runtime Gerenciado</text>
+  <text x="32" y="59" fill="#94a3b8" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif" font-size="12.5">Diferenças técnicas entre binários nativos (PE/ELF), scripts (Python/PowerShell) e bytecode (JVM/.NET/V8)</text>
+  <line x1="32" y1="74" x2="928" y2="74" stroke="#25344f" stroke-width="1"/>
+  
+
+    
+      <rect x="32" y="96" width="896" height="86" rx="10" fill="#10182b" stroke="#38bdf8" stroke-width="1.25"/>
+      <rect x="48" y="108" width="186" height="22" rx="6" fill="#0e2a42" stroke="#38bdf8" stroke-width="1"/><text x="141" y="122.5" fill="#38bdf8" font-family="'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="10.5" font-weight="700" text-anchor="middle">COMPILADO (NATIVO)</text>
+      <text x="250" y="123" fill="#94a3b8" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif" font-size="11.3" font-weight="400" text-anchor="start">Bibliotecas compartilhadas (.dll / .so) carregadas dinamicamente pelo SO.</text>
+      
+          <rect x="48" y="138" width="198" height="32" rx="6" fill="#16223a" stroke="#25344f" stroke-width="1.25"/>
+          <text x="147" y="158" fill="#f1f5f9" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif" font-size="11.3" font-weight="600" text-anchor="middle">Código-fonte (C/Rust/Go)</text>
+          <line x1="248" y1="154" x2="262" y2="154" stroke="#38bdf8" stroke-width="1.8" marker-end="url(#arrow-cyan)"/>
+        
+          <rect x="266" y="138" width="198" height="32" rx="6" fill="#16223a" stroke="#25344f" stroke-width="1.25"/>
+          <text x="365" y="158" fill="#f1f5f9" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif" font-size="11.3" font-weight="600" text-anchor="middle">Compilador</text>
+          <line x1="466" y1="154" x2="480" y2="154" stroke="#38bdf8" stroke-width="1.8" marker-end="url(#arrow-cyan)"/>
+        
+          <rect x="484" y="138" width="198" height="32" rx="6" fill="#16223a" stroke="#25344f" stroke-width="1.25"/>
+          <text x="583" y="158" fill="#f1f5f9" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif" font-size="11.3" font-weight="600" text-anchor="middle">Binário PE (.exe) / ELF</text>
+          <line x1="684" y1="154" x2="698" y2="154" stroke="#38bdf8" stroke-width="1.8" marker-end="url(#arrow-cyan)"/>
+        
+          <rect x="702" y="138" width="198" height="32" rx="6" fill="#16223a" stroke="#25344f" stroke-width="1.25"/>
+          <text x="801" y="158" fill="#f1f5f9" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif" font-size="11.3" font-weight="600" text-anchor="middle">Execução direta na CPU</text>
+          
+        
+    
+      <rect x="32" y="196" width="896" height="86" rx="10" fill="#10182b" stroke="#22c55e" stroke-width="1.25"/>
+      <rect x="48" y="208" width="186" height="22" rx="6" fill="#0e2920" stroke="#22c55e" stroke-width="1"/><text x="141" y="222.5" fill="#22c55e" font-family="'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="10.5" font-weight="700" text-anchor="middle">INTERPRETADO (SCRIPTS)</text>
+      <text x="250" y="223" fill="#94a3b8" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif" font-size="11.3" font-weight="400" text-anchor="start">Muito usado em automação SOC — e também abusado em execução fileless (PowerShell/Bash).</text>
+      
+          <rect x="48" y="238" width="198" height="32" rx="6" fill="#16223a" stroke="#25344f" stroke-width="1.25"/>
+          <text x="147" y="258" fill="#f1f5f9" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif" font-size="11.3" font-weight="600" text-anchor="middle">Script (.py / .ps1 / .sh)</text>
+          <line x1="248" y1="254" x2="262" y2="254" stroke="#22c55e" stroke-width="1.8" marker-end="url(#arrow-cyan)"/>
+        
+          <rect x="266" y="238" width="198" height="32" rx="6" fill="#16223a" stroke="#25344f" stroke-width="1.25"/>
+          <text x="365" y="258" fill="#f1f5f9" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif" font-size="11.3" font-weight="600" text-anchor="middle">Interpretador</text>
+          <line x1="466" y1="254" x2="480" y2="254" stroke="#22c55e" stroke-width="1.8" marker-end="url(#arrow-cyan)"/>
+        
+          <rect x="484" y="238" width="198" height="32" rx="6" fill="#16223a" stroke="#25344f" stroke-width="1.25"/>
+          <text x="583" y="258" fill="#f1f5f9" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif" font-size="11.3" font-weight="600" text-anchor="middle">Tradução em tempo real</text>
+          <line x1="684" y1="254" x2="698" y2="254" stroke="#22c55e" stroke-width="1.8" marker-end="url(#arrow-cyan)"/>
+        
+          <rect x="702" y="238" width="198" height="32" rx="6" fill="#16223a" stroke="#25344f" stroke-width="1.25"/>
+          <text x="801" y="258" fill="#f1f5f9" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif" font-size="11.3" font-weight="600" text-anchor="middle">Chamadas ao SO / CPU</text>
+          
+        
+    
+      <rect x="32" y="296" width="896" height="86" rx="10" fill="#10182b" stroke="#f59e0b" stroke-width="1.25"/>
+      <rect x="48" y="308" width="186" height="22" rx="6" fill="#2d2211" stroke="#f59e0b" stroke-width="1"/><text x="141" y="322.5" fill="#f59e0b" font-family="'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="10.5" font-weight="700" text-anchor="middle">HÍBRIDO / RUNTIME (JIT)</text>
+      <text x="250" y="323" fill="#94a3b8" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif" font-size="11.3" font-weight="400" text-anchor="start">Portabilidade entre SOs; exige manter tanto a aplicação quanto o runtime atualizados.</text>
+      
+          <rect x="48" y="338" width="198" height="32" rx="6" fill="#16223a" stroke="#25344f" stroke-width="1.25"/>
+          <text x="147" y="358" fill="#f1f5f9" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif" font-size="11.3" font-weight="600" text-anchor="middle">Código (Java / C# / TS)</text>
+          <line x1="248" y1="354" x2="262" y2="354" stroke="#f59e0b" stroke-width="1.8" marker-end="url(#arrow-cyan)"/>
+        
+          <rect x="266" y="338" width="198" height="32" rx="6" fill="#16223a" stroke="#25344f" stroke-width="1.25"/>
+          <text x="365" y="358" fill="#f1f5f9" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif" font-size="11.3" font-weight="600" text-anchor="middle">Bytecode / Bundle</text>
+          <line x1="466" y1="354" x2="480" y2="354" stroke="#f59e0b" stroke-width="1.8" marker-end="url(#arrow-cyan)"/>
+        
+          <rect x="484" y="338" width="198" height="32" rx="6" fill="#16223a" stroke="#25344f" stroke-width="1.25"/>
+          <text x="583" y="358" fill="#f1f5f9" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif" font-size="11.3" font-weight="600" text-anchor="middle">Runtime (JVM / .NET / V8)</text>
+          <line x1="684" y1="354" x2="698" y2="354" stroke="#f59e0b" stroke-width="1.8" marker-end="url(#arrow-cyan)"/>
+        
+          <rect x="702" y="338" width="198" height="32" rx="6" fill="#16223a" stroke="#25344f" stroke-width="1.25"/>
+          <text x="801" y="358" fill="#f1f5f9" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif" font-size="11.3" font-weight="600" text-anchor="middle">JIT -&gt; Instruções CPU</text>
+          
+        
+    
+  
+</svg>
