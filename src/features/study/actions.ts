@@ -3,6 +3,8 @@
 import { revalidatePath } from "next/cache";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
 import type { Json } from "@/types/database.types";
+import type { TopicStatus } from "@/features/roadmaps/domain/types";
+import { syncRoadmapProgressStatuses } from "@/features/roadmaps/repositories/progress-sync";
 import {
   estimateReadingMinutes,
   sanitizeExternalUrl,
@@ -12,6 +14,7 @@ import {
   createResourceSchema,
   linkTopicResourceSchema,
   resourceIdSchema,
+  toggleLessonCompletionSchema,
   unlinkTopicResourceSchema,
   updateResourceSchema,
   upsertTopicContentSchema,
@@ -532,4 +535,191 @@ export async function unlinkTopicResourceAction(input: {
 
   revalidateStudyRoutes();
   return { ok: true, message: "Vínculo entre recurso e tópico removido." };
+}
+
+// ---------------------------------------------------------------------------
+// Granular Modular Lesson Progress (integrated with Phase 5 Roadmap DAG)
+// ---------------------------------------------------------------------------
+
+export async function toggleLessonCompletionAction(input: {
+  roadmapId: string;
+  topicId: string;
+  lessonId: string;
+  completed: boolean;
+}): Promise<
+  StudyActionResult<{
+    lessonCompleted: boolean;
+    completedLessons: number;
+    totalLessons: number;
+    progressPercent: number;
+    topicStatus: TopicStatus;
+    unlockedDependents: boolean;
+  }>
+> {
+  const parsed = toggleLessonCompletionSchema.safeParse(input);
+  if (!parsed.success) {
+    return {
+      ok: false,
+      message: "Dados inválidos para atualizar o progresso da lição.",
+      fieldErrors: mapZodErrors(parsed.error.issues),
+    };
+  }
+
+  const auth = await getAuthClient();
+  if (!auth.ok) return auth.result;
+
+  const { supabase, userId } = auth;
+  const { roadmapId, topicId, lessonId, completed } = parsed.data;
+
+  // 1. Validate live prerequisite state using authoritative Phase 5 engine
+  const statusesBefore = await syncRoadmapProgressStatuses(supabase, userId, roadmapId);
+  const currentTopicStatus = statusesBefore.get(topicId);
+
+  if (!currentTopicStatus) {
+    return { ok: false, message: "Tópico ativo não encontrado neste roadmap." };
+  }
+
+  if (currentTopicStatus === "locked") {
+    return {
+      ok: false,
+      message:
+        "Este tópico está bloqueado por pré-requisitos pendentes. Conclua os pré-requisitos antes de registrar progresso nas lições.",
+    };
+  }
+
+  // 2. Verify lesson belongs to topic/user and is published
+  const { data: lessonRow } = await supabase
+    .from("topic_lessons")
+    .select("id, status, published_at, archived_at")
+    .eq("id", lessonId)
+    .eq("topic_id", topicId)
+    .eq("user_id", userId)
+    .is("archived_at", null)
+    .maybeSingle();
+
+  if (!lessonRow || lessonRow.status !== "published" || !lessonRow.published_at) {
+    return {
+      ok: false,
+      message: "Lição publicada não encontrada para este tópico.",
+    };
+  }
+
+  // 3. Upsert granular lesson progress row
+  const nowIso = new Date().toISOString();
+  const { error: upsertErr } = await supabase.from("lesson_progress").upsert(
+    {
+      user_id: userId,
+      topic_id: topicId,
+      lesson_id: lessonId,
+      completed,
+      completed_at: completed ? nowIso : null,
+    },
+    { onConflict: "user_id,lesson_id" },
+  );
+
+  if (upsertErr) {
+    return {
+      ok: false,
+      message: "Não foi possível salvar o progresso da lição.",
+    };
+  }
+
+  // 4. Recount active published lessons and completed lessons for this topic
+  const [lessonsRes, progressRes, topicProgressRes] = await Promise.all([
+    supabase
+      .from("topic_lessons")
+      .select("id")
+      .eq("user_id", userId)
+      .eq("topic_id", topicId)
+      .eq("status", "published")
+      .not("published_at", "is", null)
+      .is("archived_at", null),
+    supabase
+      .from("lesson_progress")
+      .select("lesson_id, completed")
+      .eq("user_id", userId)
+      .eq("topic_id", topicId)
+      .eq("completed", true),
+    supabase
+      .from("topic_progress")
+      .select("started_at, theory_completed, theory_completed_at")
+      .eq("user_id", userId)
+      .eq("topic_id", topicId)
+      .maybeSingle(),
+  ]);
+
+  const activeLessonIds = new Set((lessonsRes.data ?? []).map((row) => row.id));
+  const totalLessons = activeLessonIds.size;
+  const completedLessons = (progressRes.data ?? []).filter((row) =>
+    activeLessonIds.has(row.lesson_id),
+  ).length;
+  const progressPercent =
+    totalLessons > 0 ? Math.round((completedLessons / totalLessons) * 100) : 0;
+  const allLessonsCompleted = totalLessons > 0 && completedLessons === totalLessons;
+
+  const existingTp = topicProgressRes.data;
+  const wasCompleted = currentTopicStatus === "completed";
+
+  // 5. Synchronize topic_progress cleanly with Phase 5 DAG engine
+  if (completed) {
+    const updatePayload: {
+      started_at: string;
+      theory_completed?: boolean;
+      theory_completed_at?: string | null;
+    } = {
+      started_at: existingTp?.started_at ?? nowIso,
+    };
+
+    if (allLessonsCompleted) {
+      updatePayload.theory_completed = true;
+      updatePayload.theory_completed_at = existingTp?.theory_completed_at ?? nowIso;
+    }
+
+    await supabase
+      .from("topic_progress")
+      .update(updatePayload)
+      .eq("user_id", userId)
+      .eq("topic_id", topicId);
+  } else if (existingTp?.theory_completed && !allLessonsCompleted) {
+    // Reopening a lesson explicitly reopens theory completion so DAG remains honest
+    await supabase
+      .from("topic_progress")
+      .update({
+        theory_completed: false,
+        theory_completed_at: null,
+      })
+      .eq("user_id", userId)
+      .eq("topic_id", topicId);
+  }
+
+  const statusesAfter = await syncRoadmapProgressStatuses(supabase, userId, roadmapId);
+  const nextTopicStatus = statusesAfter.get(topicId) ?? currentTopicStatus;
+  const unlockedDependents = !wasCompleted && nextTopicStatus === "completed";
+
+  revalidateStudyRoutes();
+  revalidatePath("/trilhas");
+
+  let message: string;
+  if (completed && unlockedDependents) {
+    message = `Todas as ${totalLessons} lições concluídas! Tópico concluído no Roadmap e pré-requisitos dependentes atualizados automaticamente.`;
+  } else if (completed && allLessonsCompleted) {
+    message = `Todas as ${totalLessons} lições concluídas! Progresso teórico registrado com sucesso.`;
+  } else if (completed) {
+    message = `Lição concluída (${completedLessons} de ${totalLessons} · ${progressPercent}%).`;
+  } else {
+    message = `Lição reaberta (${completedLessons} de ${totalLessons} · ${progressPercent}%).`;
+  }
+
+  return {
+    ok: true,
+    message,
+    data: {
+      lessonCompleted: completed,
+      completedLessons,
+      totalLessons,
+      progressPercent,
+      topicStatus: nextTopicStatus,
+      unlockedDependents,
+    },
+  };
 }

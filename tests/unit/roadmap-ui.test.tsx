@@ -194,8 +194,11 @@ describe("RoadmapWorkspace (Guiada, Gráfica e Sincronização)", () => {
     expect(screen.getByText(/2 etapas · 2 tópicos ativos/i)).toBeInTheDocument();
     expect(screen.getByText(/Requer: 1.1/i)).toBeInTheDocument();
 
-    // Revelação progressiva: etapa 1 (foco atual) expandida, etapa 2 recolhida por padrão
+    // Revelação progressiva: etapa 1 (foco atual) expandida em lista vertical ordenada (<ol>)
     expect(screen.getByRole("button", { name: /Expandir todas/i })).toBeInTheDocument();
+    expect(
+      screen.getByRole("list", { name: /Sequência ordenada de tópicos da etapa M01/i }),
+    ).toBeInTheDocument();
 
     // Filtra apenas tópicos bloqueados
     fireEvent.click(screen.getByRole("button", { name: "Bloqueados" }));

@@ -1,6 +1,6 @@
 "use client";
 
-import { isValidElement, useState, type ReactNode } from "react";
+import { isValidElement, useEffect, useState, type ReactNode } from "react";
 import ReactMarkdown, { type Components } from "react-markdown";
 import remarkGfm from "remark-gfm";
 import {
@@ -10,9 +10,12 @@ import {
   ExternalLink,
   Info,
   Lightbulb,
+  Maximize2,
   ShieldAlert,
+  X,
 } from "lucide-react";
 import { sanitizeMarkdownHref, slugifyHeading } from "@/features/study/domain/markdown";
+import { sanitizeMarkdownImageSrc } from "@/features/study/domain/lessons";
 
 function extractPlainText(node: ReactNode): string {
   if (typeof node === "string" || typeof node === "number") {
@@ -36,7 +39,7 @@ function CodeBlock({ language, code }: { language: string; code: string }) {
       : language === "bash" || language === "sh"
         ? "Linux / Bash"
         : language === "text" || !language
-          ? "Diagrama / Telemetria"
+          ? "Telemetria / Log"
           : language.toUpperCase();
 
   const handleCopy = async () => {
@@ -84,6 +87,106 @@ function CodeBlock({ language, code }: { language: string; code: string }) {
   );
 }
 
+function LessonFigure({
+  src,
+  alt,
+  title,
+}: {
+  src: string;
+  alt: string;
+  title?: string;
+}) {
+  const [zoomed, setZoomed] = useState(false);
+  const caption = title?.trim() || alt.trim();
+  const isSvg = src.toLowerCase().endsWith(".svg");
+
+  useEffect(() => {
+    if (!zoomed) return;
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.key === "Escape") {
+        setZoomed(false);
+      }
+    };
+    window.addEventListener("keydown", onKeyDown);
+    return () => window.removeEventListener("keydown", onKeyDown);
+  }, [zoomed]);
+
+  return (
+    <>
+      <figure className="my-6 overflow-hidden rounded-xl border border-[var(--border-subtle)] bg-[#070d19]">
+        <div className="relative bg-[#070d19] p-2 sm:p-3">
+          <button
+            type="button"
+            onClick={() => setZoomed(true)}
+            aria-label={`Ampliar figura: ${alt || "recurso visual"}`}
+            className="group relative block w-full cursor-zoom-in overflow-hidden rounded-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent-cyan)]"
+          >
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img
+              src={src}
+              alt={alt}
+              loading="lazy"
+              className={`mx-auto w-full rounded-lg object-contain ${
+                isSvg ? "max-h-[540px]" : "max-h-[440px]"
+              }`}
+            />
+            <span className="pointer-events-none absolute bottom-2.5 right-2.5 inline-flex items-center gap-1 rounded-md border border-[var(--border-strong)] bg-[#070c16]/90 px-2 py-1 text-[11px] font-medium text-[var(--text-secondary)] opacity-85 transition-opacity group-hover:opacity-100">
+              <Maximize2
+                aria-hidden="true"
+                className="h-3 w-3 text-[var(--accent-cyan)]"
+              />
+              <span>Ampliar</span>
+            </span>
+          </button>
+        </div>
+        {caption ? (
+          <figcaption className="border-t border-[var(--border-subtle)] bg-[var(--bg-surface-elevated)] px-4 py-2.5 text-xs leading-relaxed text-[var(--text-secondary)]">
+            {caption}
+          </figcaption>
+        ) : null}
+      </figure>
+
+      {zoomed ? (
+        <div
+          role="dialog"
+          aria-modal="true"
+          aria-label={caption || "Visualização ampliada da figura"}
+          onClick={() => setZoomed(false)}
+          className="fixed inset-0 z-50 flex items-center justify-center bg-black/85 p-4 sm:p-8"
+        >
+          <div
+            onClick={(event) => event.stopPropagation()}
+            className="relative flex max-h-[92vh] w-full max-w-5xl flex-col overflow-hidden rounded-2xl border border-[var(--border-strong)] bg-[#070d19]"
+          >
+            <div className="flex items-center justify-between gap-3 border-b border-[var(--border-subtle)] bg-[var(--bg-surface-elevated)] px-4 py-2.5">
+              <p className="truncate text-xs font-medium text-[var(--text-primary)]">
+                {caption || alt}
+              </p>
+              <button
+                type="button"
+                onClick={() => setZoomed(false)}
+                aria-label="Fechar visualização ampliada"
+                className="inline-flex items-center gap-1 rounded-md border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-2.5 py-1 text-xs text-[var(--text-secondary)] hover:border-[var(--border-strong)] hover:text-[var(--text-primary)]"
+              >
+                <X aria-hidden="true" className="h-3.5 w-3.5" />
+                <span>Fechar</span>
+              </button>
+            </div>
+            <div className="overflow-auto p-4">
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img
+                src={src}
+                alt={alt}
+                className="mx-auto max-h-[78vh] w-auto max-w-full rounded-lg object-contain"
+              />
+            </div>
+          </div>
+        </div>
+      ) : null}
+    </>
+  );
+}
+
 type CalloutKind = "NOTE" | "TIP" | "IMPORTANT" | "WARNING";
 
 const CALLOUT_META: Record<
@@ -123,7 +226,6 @@ const CALLOUT_META: Record<
 
 function detectCallout(children: ReactNode): {
   kind: CalloutKind | null;
-  cleanedText?: string;
 } {
   const fullText = extractPlainText(children).trim();
   const match = fullText.match(/^\[!(NOTE|TIP|IMPORTANT|WARNING)\]\s*/);
@@ -174,7 +276,17 @@ export function SafeMarkdownRenderer({ markdown }: SafeMarkdownRendererProps) {
         {children}
       </h4>
     ),
-    p: ({ children }) => {
+    p: ({ node, children }) => {
+      // Unwrap standalone image paragraphs so <figure> is never nested inside <p>
+      const hastChildren = node?.children ?? [];
+      if (
+        hastChildren.length === 1 &&
+        hastChildren[0]?.type === "element" &&
+        hastChildren[0].tagName === "img"
+      ) {
+        return <>{children}</>;
+      }
+
       const raw = extractPlainText(children).trim();
       if (/^\[!(NOTE|TIP|IMPORTANT|WARNING)\]/.test(raw)) {
         const cleaned = raw.replace(/^\[!(NOTE|TIP|IMPORTANT|WARNING)\]\s*/, "");
@@ -184,6 +296,23 @@ export function SafeMarkdownRenderer({ markdown }: SafeMarkdownRendererProps) {
         <p className="my-3.5 text-[15px] leading-7 text-[var(--text-secondary)]">
           {children}
         </p>
+      );
+    },
+    img: ({ src, alt, title }) => {
+      const safeSrc = sanitizeMarkdownImageSrc(
+        typeof src === "string" ? src : undefined,
+      );
+      if (!safeSrc) {
+        return alt ? (
+          <span className="text-xs italic text-[var(--text-muted)]">[{alt}]</span>
+        ) : null;
+      }
+      return (
+        <LessonFigure
+          src={safeSrc}
+          alt={typeof alt === "string" ? alt : ""}
+          title={typeof title === "string" ? title : undefined}
+        />
       );
     },
     strong: ({ children }) => (

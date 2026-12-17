@@ -17,6 +17,7 @@ import { Button, buttonClasses } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { ProgressBar } from "@/components/ui/progress-bar";
 import type { RoadmapViewModel } from "@/features/roadmaps/domain/types";
+import type { TopicLessonProgressSummary } from "@/features/study/domain/types";
 import { GraphRoadmapView } from "./graph-roadmap-view";
 import { GuidedRoadmapView } from "./guided-roadmap-view";
 import { RoadmapManagementPanel } from "./roadmap-management-panel";
@@ -30,6 +31,7 @@ interface RoadmapWorkspaceProps {
   initialTopicSlug?: string;
   initialView?: WorkspaceMode;
   publishedTopicIds?: readonly string[];
+  lessonProgressByTopicId?: Record<string, TopicLessonProgressSummary>;
 }
 
 function computeInitialFocusModuleIds(
@@ -66,6 +68,7 @@ export function RoadmapWorkspace({
   initialTopicSlug,
   initialView = "guided",
   publishedTopicIds = [],
+  lessonProgressByTopicId = {},
 }: RoadmapWorkspaceProps) {
   const publishedSet = useMemo(() => new Set(publishedTopicIds), [publishedTopicIds]);
   const router = useRouter();
@@ -399,6 +402,7 @@ export function RoadmapWorkspace({
                 onCollapseToFocusModules={handleCollapseToFocusModules}
                 onSelectTopic={handleSelectTopic}
                 publishedTopicIds={publishedTopicIds}
+                lessonProgressByTopicId={lessonProgressByTopicId}
               />
             ) : (
               <GraphRoadmapView
@@ -423,6 +427,7 @@ export function RoadmapWorkspace({
                 roadmapSlug={viewModel.roadmap.slug}
                 topicVm={resolvedSelectedTopic}
                 hasPublishedContent={publishedSet.has(resolvedSelectedTopic.topic.id)}
+                lessonProgress={lessonProgressByTopicId[resolvedSelectedTopic.topic.id]}
                 onSelectTopic={handleSelectTopic}
                 onMutated={handleMutated}
               />

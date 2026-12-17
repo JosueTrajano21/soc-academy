@@ -7,6 +7,7 @@ import {
   BookOpen,
   Compass,
   ExternalLink,
+  FileText,
   GraduationCap,
   Library,
   Loader2,
@@ -41,6 +42,7 @@ const CATEGORY_TABS: readonly { id: GlobalSearchCategory; label: string }[] = [
 const KIND_ICON: Record<GlobalSearchItemKind, typeof Search> = {
   topic: MapIcon,
   content: BookOpen,
+  lesson: FileText,
   resource: Library,
   stage: GraduationCap,
   track: GraduationCap,

@@ -44,6 +44,7 @@ import {
 } from "@/features/study/domain/types";
 import { SafeMarkdownRenderer } from "./safe-markdown-renderer";
 import { TopicContentEditor } from "./topic-content-editor";
+import { CourseOverviewView } from "./course-overview-view";
 
 interface TopicStudyWorkspaceProps {
   study: TopicStudyViewModel;
@@ -59,7 +60,8 @@ export function TopicStudyWorkspace({ study }: TopicStudyWorkspaceProps) {
     text: string;
   } | null>(null);
 
-  const { topicVm, content, isPublished, toc, linkedResources } = study;
+  const { topicVm, content, isPublished, toc, lessons, linkedResources } = study;
+  const hasModularLessons = lessons.length > 0;
   const { topic, status, criteria, prerequisites, pendingPrerequisites, dependents } =
     topicVm;
   const diffMeta = DIFFICULTY_META[topic.difficulty];
@@ -153,61 +155,63 @@ export function TopicStudyWorkspace({ study }: TopicStudyWorkspaceProps) {
         </div>
       </div>
 
-      {/* Cabeçalho editorial do tópico */}
-      <Card className="p-5 sm:p-6">
-        <div className="flex flex-col gap-4 lg:flex-row lg:items-start lg:justify-between">
-          <div className="min-w-0 flex-1 space-y-2.5">
-            <div className="flex flex-wrap items-center gap-2">
-              <Badge variant="accent" className="font-mono">
-                {topicVm.moduleCode} · Tópico {topic.code}
-              </Badge>
-              <TopicStatusBadge status={status} />
-              <Badge variant={diffMeta.variant}>{diffMeta.label}</Badge>
-              {isPublished && content ? (
-                <Badge variant="success">Publicado · v{content.version}</Badge>
-              ) : (
-                <Badge variant="muted">Conteúdo em preparação</Badge>
-              )}
-            </div>
+      {/* Cabeçalho editorial do tópico (omitido na Visão Geral modular pois ela possui seu próprio hero dedicado) */}
+      {!hasModularLessons || editorMode ? (
+        <Card className="p-5 sm:p-6">
+          <div className="flex flex-col gap-4 lg:flex-row lg:items-start lg:justify-between">
+            <div className="min-w-0 flex-1 space-y-2.5">
+              <div className="flex flex-wrap items-center gap-2">
+                <Badge variant="accent" className="font-mono">
+                  {topicVm.moduleCode} · Tópico {topic.code}
+                </Badge>
+                <TopicStatusBadge status={status} />
+                <Badge variant={diffMeta.variant}>{diffMeta.label}</Badge>
+                {isPublished && content ? (
+                  <Badge variant="success">Publicado · v{content.version}</Badge>
+                ) : (
+                  <Badge variant="muted">Conteúdo em preparação</Badge>
+                )}
+              </div>
 
-            <h1 className="text-xl font-bold tracking-tight text-[var(--text-primary)] sm:text-2xl">
-              {topic.title}
-            </h1>
+              <h1 className="text-xl font-bold tracking-tight text-[var(--text-primary)] sm:text-2xl">
+                {topic.title}
+              </h1>
 
-            <p className="max-w-3xl text-sm leading-relaxed text-[var(--text-secondary)]">
-              {content?.summary || topic.description || topic.objective}
-            </p>
+              <p className="max-w-3xl text-sm leading-relaxed text-[var(--text-secondary)]">
+                {content?.summary || topic.description || topic.objective}
+              </p>
 
-            <div className="flex flex-wrap items-center gap-4 pt-1 text-xs text-[var(--text-muted)]">
-              <span className="inline-flex items-center gap-1.5">
-                <Clock
-                  aria-hidden="true"
-                  className="h-3.5 w-3.5 text-[var(--accent-cyan)]"
-                />
-                <span>
-                  Carga do tópico: {formatEstimatedDuration(topic.estimated_minutes)}
-                </span>
-              </span>
-              {isPublished && content?.estimated_read_minutes ? (
+              <div className="flex flex-wrap items-center gap-4 pt-1 text-xs text-[var(--text-muted)]">
                 <span className="inline-flex items-center gap-1.5">
-                  <BookOpen
+                  <Clock
                     aria-hidden="true"
                     className="h-3.5 w-3.5 text-[var(--accent-cyan)]"
                   />
-                  <span>Leitura estimada: ~{content.estimated_read_minutes} min</span>
+                  <span>
+                    Carga do tópico: {formatEstimatedDuration(topic.estimated_minutes)}
+                  </span>
                 </span>
-              ) : null}
-              <span className="inline-flex items-center gap-1.5">
-                <Library
-                  aria-hidden="true"
-                  className="h-3.5 w-3.5 text-[var(--accent-cyan)]"
-                />
-                <span>{linkedResources.length} referência(s) vinculada(s)</span>
-              </span>
+                {isPublished && content?.estimated_read_minutes ? (
+                  <span className="inline-flex items-center gap-1.5">
+                    <BookOpen
+                      aria-hidden="true"
+                      className="h-3.5 w-3.5 text-[var(--accent-cyan)]"
+                    />
+                    <span>Leitura estimada: ~{content.estimated_read_minutes} min</span>
+                  </span>
+                ) : null}
+                <span className="inline-flex items-center gap-1.5">
+                  <Library
+                    aria-hidden="true"
+                    className="h-3.5 w-3.5 text-[var(--accent-cyan)]"
+                  />
+                  <span>{linkedResources.length} referência(s) vinculada(s)</span>
+                </span>
+              </div>
             </div>
           </div>
-        </div>
-      </Card>
+        </Card>
+      ) : null}
 
       {feedback ? <Alert variant={feedback.variant}>{feedback.text}</Alert> : null}
 
@@ -223,6 +227,12 @@ export function TopicStudyWorkspace({ study }: TopicStudyWorkspaceProps) {
             setEditorMode(false);
             router.refresh();
           }}
+        />
+      ) : hasModularLessons ? (
+        <CourseOverviewView
+          study={study}
+          isPending={isPending}
+          onToggleTheory={handleToggleTheory}
         />
       ) : !isPublished || !content ? (
         /* Estado honesto quando o conteúdo ainda está em preparação */

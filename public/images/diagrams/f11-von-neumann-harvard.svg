@@ -1,0 +1,75 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 430" role="img" aria-label="Comparação entre Arquitetura de Von Neumann, Harvard e Harvard Modificada" style="width:100%;height:auto;display:block;background:#090f1d;">
+  <defs>
+    <marker id="arrow-cyan" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 1 1.5 L 8.5 5 L 1 8.5 z" fill="#38bdf8"/>
+    </marker>
+    <marker id="arrow-green" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 1 1.5 L 8.5 5 L 1 8.5 z" fill="#22c55e"/>
+    </marker>
+    <marker id="arrow-amber" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 1 1.5 L 8.5 5 L 1 8.5 z" fill="#f59e0b"/>
+    </marker>
+    <marker id="arrow-muted" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 1 1.5 L 8.5 5 L 1 8.5 z" fill="#94a3b8"/>
+    </marker>
+  </defs>
+  <rect x="0.5" y="0.5" width="959" height="429" rx="14" fill="#090f1d" stroke="#25344f" stroke-width="1"/>
+  
+    
+  <text x="32" y="38" fill="#f1f5f9" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif" font-size="18" font-weight="700">Modelos de Arquitetura: Von Neumann, Harvard e Harvard Modificada</text>
+  <text x="32" y="59" fill="#94a3b8" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif" font-size="12.5">Como instruções e dados compartilham ou separam barramentos e como isso impacta desempenho e segurança (DEP/NX)</text>
+  <line x1="32" y1="74" x2="928" y2="74" stroke="#25344f" stroke-width="1"/>
+  
+
+    <!-- Von Neumann -->
+    <rect x="32" y="94" width="282" height="304" rx="10" fill="#10182b" stroke="#f59e0b" stroke-width="1.25"/>
+    <rect x="48" y="110" width="120" height="22" rx="6" fill="#2d2211" stroke="#f59e0b" stroke-width="1"/><text x="108" y="124.5" fill="#f59e0b" font-family="'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="10.5" font-weight="700" text-anchor="middle">VON NEUMANN</text>
+    <rect x="68" y="150" width="210" height="62" rx="10" fill="#16223a" stroke="#38bdf8" stroke-width="1.25"/>
+    <text x="173" y="176" fill="#f1f5f9" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif" font-size="12.5" font-weight="700" text-anchor="middle">CPU (CU + ALU + Regs)</text>
+    <text x="173" y="196" fill="#94a3b8" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif" font-size="11" font-weight="400" text-anchor="middle">1 barramento compartilhado</text>
+    <line x1="173" y1="214" x2="173" y2="254" stroke="#f59e0b" stroke-width="2.5" marker-start="url(#arrow-amber)" marker-end="url(#arrow-amber)"/>
+    <text x="183" y="238" fill="#f59e0b" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif" font-size="10.5" font-weight="700" text-anchor="start">Gargalo único</text>
+    <rect x="68" y="258" width="210" height="66" rx="10" fill="#122647" stroke="#2563eb" stroke-width="1.25"/>
+    <text x="173" y="285" fill="#f1f5f9" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif" font-size="12.5" font-weight="700" text-anchor="middle">MEMÓRIA UNIFICADA</text>
+    <text x="173" y="305" fill="#94a3b8" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif" font-size="11.5" font-weight="400" text-anchor="middle">Instruções + Dados juntos</text>
+    <text x="48" y="348" fill="#94a3b8" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif" font-size="11" font-weight="400" text-anchor="start">• Flexível (programas = dados na RAM)</text>
+    <text x="48" y="367" fill="#f59e0b" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif" font-size="11" font-weight="400" text-anchor="start">• Risco: dado pode ser executado</text>
+    <text x="48" y="384" fill="#f59e0b" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif" font-size="11" font-weight="400" text-anchor="start">  se não houver proteção DEP/NX</text>
+
+    <!-- Harvard -->
+    <rect x="339" y="94" width="282" height="304" rx="10" fill="#10182b" stroke="#38bdf8" stroke-width="1.25"/>
+    <rect x="355" y="110" width="124" height="22" rx="6" fill="#0e2a42" stroke="#38bdf8" stroke-width="1"/><text x="417" y="124.5" fill="#38bdf8" font-family="'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="10.5" font-weight="700" text-anchor="middle">HARVARD PURA</text>
+    <rect x="375" y="150" width="210" height="62" rx="10" fill="#16223a" stroke="#38bdf8" stroke-width="1.25"/>
+    <text x="480" y="176" fill="#f1f5f9" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif" font-size="12.5" font-weight="700" text-anchor="middle">CPU (CU + ALU + Regs)</text>
+    <text x="480" y="196" fill="#94a3b8" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif" font-size="11" font-weight="400" text-anchor="middle">2 barramentos independentes</text>
+    <line x1="425" y1="214" x2="425" y2="254" stroke="#38bdf8" stroke-width="2" marker-start="url(#arrow-cyan)" marker-end="url(#arrow-cyan)"/>
+    <line x1="535" y1="214" x2="535" y2="254" stroke="#22c55e" stroke-width="2" marker-start="url(#arrow-green)" marker-end="url(#arrow-green)"/>
+    <rect x="355" y="258" width="120" height="66" rx="10" fill="#0e2a42" stroke="#38bdf8" stroke-width="1.25"/>
+    <text x="415" y="286" fill="#f1f5f9" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif" font-size="11.5" font-weight="700" text-anchor="middle">Memória de</text>
+    <text x="415" y="304" fill="#f1f5f9" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif" font-size="11.5" font-weight="700" text-anchor="middle">Instruções</text>
+    <rect x="485" y="258" width="120" height="66" rx="10" fill="#0e2920" stroke="#22c55e" stroke-width="1.25"/>
+    <text x="545" y="286" fill="#f1f5f9" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif" font-size="11.5" font-weight="700" text-anchor="middle">Memória de</text>
+    <text x="545" y="304" fill="#f1f5f9" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif" font-size="11.5" font-weight="700" text-anchor="middle">Dados</text>
+    <text x="355" y="348" fill="#94a3b8" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif" font-size="11" font-weight="400" text-anchor="start">• Busca instrução e dado em paralelo</text>
+    <text x="355" y="367" fill="#94a3b8" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif" font-size="11" font-weight="400" text-anchor="start">• Comum em DSPs e microcontroladores</text>
+    <text x="355" y="384" fill="#94a3b8" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif" font-size="11" font-weight="400" text-anchor="start">• Menor flexibilidade de alocação</text>
+
+    <!-- Modified Harvard -->
+    <rect x="646" y="94" width="282" height="304" rx="10" fill="#10182b" stroke="#22c55e" stroke-width="1.25"/>
+    <rect x="662" y="110" width="238" height="22" rx="6" fill="#0e2920" stroke="#22c55e" stroke-width="1"/><text x="781" y="124.5" fill="#22c55e" font-family="'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="10.5" font-weight="700" text-anchor="middle">HARVARD MODIFICADA (CPUs ATUAIS)</text>
+    <rect x="666" y="148" width="242" height="46" rx="10" fill="#16223a" stroke="#38bdf8" stroke-width="1.25"/>
+    <text x="787" y="176" fill="#f1f5f9" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif" font-size="12.5" font-weight="700" text-anchor="middle">Núcleo x86-64 / ARM moderno</text>
+    <rect x="666" y="206" width="114" height="40" rx="10" fill="#0e2a42" stroke="#38bdf8" stroke-width="1.25"/>
+    <text x="723" y="230" fill="#38bdf8" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif" font-size="11" font-weight="700" text-anchor="middle">Cache L1i (Instr.)</text>
+    <rect x="794" y="206" width="114" height="40" rx="10" fill="#0e2920" stroke="#22c55e" stroke-width="1.25"/>
+    <text x="851" y="230" fill="#22c55e" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif" font-size="11" font-weight="700" text-anchor="middle">Cache L1d (Dados)</text>
+    <line x1="723" y1="248" x2="787" y2="274" stroke="#38bdf8" stroke-width="1.6"/>
+    <line x1="851" y1="248" x2="787" y2="274" stroke="#22c55e" stroke-width="1.6"/>
+    <rect x="666" y="276" width="242" height="48" rx="10" fill="#122647" stroke="#2563eb" stroke-width="1.25"/>
+    <text x="787" y="297" fill="#f1f5f9" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif" font-size="12" font-weight="700" text-anchor="middle">L2/L3 + RAM UNIFICADA</text>
+    <text x="787" y="315" fill="#94a3b8" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif" font-size="11" font-weight="400" text-anchor="middle">Páginas marcadas com bit NX/DEP</text>
+    <text x="662" y="348" fill="#94a3b8" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif" font-size="11" font-weight="400" text-anchor="start">• Une o melhor dos dois mundos</text>
+    <text x="662" y="367" fill="#22c55e" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif" font-size="11" font-weight="400" text-anchor="start">• L1 separada (velocidade Harvard)</text>
+    <text x="662" y="384" fill="#22c55e" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif" font-size="11" font-weight="400" text-anchor="start">• RAM unificada + proteção NX em HW</text>
+  
+</svg>

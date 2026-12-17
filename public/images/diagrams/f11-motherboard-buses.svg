@@ -1,0 +1,82 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 430" role="img" aria-label="Arquitetura de barramentos da placa-mãe moderna" style="width:100%;height:auto;display:block;background:#090f1d;">
+  <defs>
+    <marker id="arrow-cyan" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 1 1.5 L 8.5 5 L 1 8.5 z" fill="#38bdf8"/>
+    </marker>
+    <marker id="arrow-green" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 1 1.5 L 8.5 5 L 1 8.5 z" fill="#22c55e"/>
+    </marker>
+    <marker id="arrow-amber" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 1 1.5 L 8.5 5 L 1 8.5 z" fill="#f59e0b"/>
+    </marker>
+    <marker id="arrow-muted" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 1 1.5 L 8.5 5 L 1 8.5 z" fill="#94a3b8"/>
+    </marker>
+  </defs>
+  <rect x="0.5" y="0.5" width="959" height="429" rx="14" fill="#090f1d" stroke="#25344f" stroke-width="1"/>
+  
+    
+  <text x="32" y="38" fill="#f1f5f9" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif" font-size="18" font-weight="700">Arquitetura de Barramentos da Placa-Mãe</text>
+  <text x="32" y="59" fill="#94a3b8" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif" font-size="12.5">Caminhos de alta velocidade ligados diretamente à CPU e periféricos conectados ao Chipset (PCH)</text>
+  <line x1="32" y1="74" x2="928" y2="74" stroke="#25344f" stroke-width="1"/>
+  
+    <rect x="32" y="92" width="896" height="310" rx="10" fill="#0c1426" stroke="#25344f" stroke-width="1.25" stroke-dasharray="5 4"/>
+    <text x="48" y="114" fill="#64748b" font-family="'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="11" font-weight="700" text-anchor="start">PLACA-MÃE (ATX / SERVIDOR)</text>
+
+    <!-- CPU -->
+    <rect x="64" y="134" width="250" height="108" rx="10" fill="#122647" stroke="#38bdf8" stroke-width="1.8"/>
+    <text x="189" y="160" fill="#f1f5f9" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif" font-size="14" font-weight="700" text-anchor="middle">PROCESSADOR (CPU)</text>
+    <text x="189" y="180" fill="#94a3b8" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif" font-size="11.5" font-weight="400" text-anchor="middle">Núcleos · CU · ALU · Registradores</text>
+    <text x="189" y="198" fill="#94a3b8" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif" font-size="11.5" font-weight="400" text-anchor="middle">Cache L1 / L2 / L3 + Controlador RAM</text>
+    <rect x="124" y="210" width="130" height="22" rx="6" fill="#0e2a42" stroke="#38bdf8" stroke-width="1"/><text x="189" y="224.5" fill="#38bdf8" font-family="'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="10.5" font-weight="700" text-anchor="middle">Soquete LGA / AM5</text>
+
+    <!-- RAM -->
+    <rect x="430" y="134" width="220" height="108" rx="10" fill="#0e2920" stroke="#22c55e" stroke-width="1.25"/>
+    <text x="540" y="162" fill="#f1f5f9" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif" font-size="13.5" font-weight="700" text-anchor="middle">MEMÓRIA RAM (DDR4/DDR5)</text>
+    <text x="540" y="183" fill="#94a3b8" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif" font-size="11.5" font-weight="400" text-anchor="middle">Volátil · Acesso direto da CPU</text>
+    <text x="540" y="202" fill="#94a3b8" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif" font-size="11.5" font-weight="400" text-anchor="middle">Dual / Quad Channel (alta banda)</text>
+    <rect x="486" y="212" width="108" height="22" rx="6" fill="#090f1d" stroke="#22c55e" stroke-width="1"/><text x="540" y="226.5" fill="#22c55e" font-family="'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="10.5" font-weight="700" text-anchor="middle">Slots DIMM</text>
+
+    <!-- PCIe Direct GPU/NVMe -->
+    <rect x="690" y="134" width="210" height="108" rx="10" fill="#16223a" stroke="#38bdf8" stroke-width="1.25"/>
+    <text x="795" y="162" fill="#f1f5f9" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif" font-size="13" font-weight="700" text-anchor="middle">PCIe DIRETO (x16 / x4)</text>
+    <text x="795" y="183" fill="#94a3b8" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif" font-size="11.5" font-weight="400" text-anchor="middle">GPU dedicada / SSD NVMe M.2</text>
+    <text x="795" y="202" fill="#94a3b8" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif" font-size="11.5" font-weight="400" text-anchor="middle">Latência mínima (sem passar PCH)</text>
+    <rect x="735" y="212" width="120" height="22" rx="6" fill="#0e2a42" stroke="#38bdf8" stroke-width="1"/><text x="795" y="226.5" fill="#38bdf8" font-family="'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="10.5" font-weight="700" text-anchor="middle">PCIe 4.0 / 5.0</text>
+
+    <!-- Bus arrows top -->
+    <line x1="316" y1="186" x2="424" y2="186" stroke="#22c55e" stroke-width="2.5" marker-start="url(#arrow-green)" marker-end="url(#arrow-green)"/>
+    <text x="370" y="176" fill="#22c55e" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif" font-size="11" font-weight="700" text-anchor="middle">Memória</text>
+    <path d="M 189 132 L 189 116 L 795 116 L 795 130" fill="none" stroke="#38bdf8" stroke-width="1.8" marker-end="url(#arrow-cyan)"/>
+    <text x="540" y="111" fill="#38bdf8" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif" font-size="11" font-weight="700" text-anchor="middle">Lanes PCIe diretas da CPU</text>
+
+    <!-- Chipset -->
+    <rect x="64" y="286" width="250" height="92" rx="10" fill="#10182b" stroke="#f59e0b" stroke-width="1.25"/>
+    <text x="189" y="314" fill="#f1f5f9" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif" font-size="14" font-weight="700" text-anchor="middle">CHIPSET (PCH)</text>
+    <text x="189" y="334" fill="#94a3b8" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif" font-size="11.5" font-weight="400" text-anchor="middle">Gerencia I/O, SATA, USB, Rede,</text>
+    <text x="189" y="352" fill="#94a3b8" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif" font-size="11.5" font-weight="400" text-anchor="middle">Áudio, Flash UEFI e módulo TPM</text>
+    <line x1="189" y1="244" x2="189" y2="281" stroke="#f59e0b" stroke-width="2.2" marker-start="url(#arrow-amber)" marker-end="url(#arrow-amber)"/>
+    <text x="200" y="267" fill="#f59e0b" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif" font-size="11" font-weight="700" text-anchor="start">DMI / Link Chipset</text>
+
+    <!-- Peripherals attached to Chipset -->
+    
+      <line x1="316" y1="332" x2="356" y2="332" stroke="#94a3b8" stroke-width="1.5"/>
+      <rect x="360" y="286" width="170" height="92" rx="10" fill="#16223a" stroke="#25344f" stroke-width="1.25"/>
+      <text x="445" y="313" fill="#f1f5f9" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif" font-size="12.5" font-weight="700" text-anchor="middle">Armazenamento</text>
+      <text x="445" y="333" fill="#94a3b8" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif" font-size="11" font-weight="400" text-anchor="middle">SSD SATA / HDD / M.2</text>
+      <rect x="395" y="346" width="100" height="22" rx="6" fill="#090f1d" stroke="#25344f" stroke-width="1"/><text x="445" y="360.5" fill="#38bdf8" font-family="'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="10.5" font-weight="700" text-anchor="middle">SATA / PCIe</text>
+    
+      <line x1="316" y1="332" x2="541" y2="332" stroke="#94a3b8" stroke-width="1.5"/>
+      <rect x="545" y="286" width="170" height="92" rx="10" fill="#16223a" stroke="#25344f" stroke-width="1.25"/>
+      <text x="630" y="313" fill="#f1f5f9" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif" font-size="12.5" font-weight="700" text-anchor="middle">Rede &amp; I/O</text>
+      <text x="630" y="333" fill="#94a3b8" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif" font-size="11" font-weight="400" text-anchor="middle">NIC Ethernet, Wi-Fi, USB</text>
+      <rect x="580" y="346" width="100" height="22" rx="6" fill="#090f1d" stroke="#25344f" stroke-width="1"/><text x="630" y="360.5" fill="#38bdf8" font-family="'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="10.5" font-weight="700" text-anchor="middle">PCIe / USB</text>
+    
+      <line x1="316" y1="332" x2="726" y2="332" stroke="#94a3b8" stroke-width="1.5"/>
+      <rect x="730" y="286" width="170" height="92" rx="10" fill="#16223a" stroke="#25344f" stroke-width="1.25"/>
+      <text x="815" y="313" fill="#f1f5f9" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif" font-size="12.5" font-weight="700" text-anchor="middle">Firmware &amp; Raiz</text>
+      <text x="815" y="333" fill="#94a3b8" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif" font-size="11" font-weight="400" text-anchor="middle">Flash SPI (UEFI) + TPM 2.0</text>
+      <rect x="765" y="346" width="100" height="22" rx="6" fill="#090f1d" stroke="#25344f" stroke-width="1"/><text x="815" y="360.5" fill="#38bdf8" font-family="'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="10.5" font-weight="700" text-anchor="middle">SPI / LPC</text>
+    
+  
+</svg>

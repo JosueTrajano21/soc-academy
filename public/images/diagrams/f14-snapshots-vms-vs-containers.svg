@@ -1,0 +1,74 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 420" role="img" aria-label="Comparação entre Máquinas Virtuais e Containers Docker e árvore de Snapshots" style="width:100%;height:auto;display:block;background:#090f1d;">
+  <defs>
+    <marker id="arrow-cyan" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 1 1.5 L 8.5 5 L 1 8.5 z" fill="#38bdf8"/>
+    </marker>
+    <marker id="arrow-green" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 1 1.5 L 8.5 5 L 1 8.5 z" fill="#22c55e"/>
+    </marker>
+    <marker id="arrow-amber" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 1 1.5 L 8.5 5 L 1 8.5 z" fill="#f59e0b"/>
+    </marker>
+    <marker id="arrow-muted" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 1 1.5 L 8.5 5 L 1 8.5 z" fill="#94a3b8"/>
+    </marker>
+  </defs>
+  <rect x="0.5" y="0.5" width="959" height="419" rx="14" fill="#090f1d" stroke="#25344f" stroke-width="1"/>
+  
+    
+  <text x="32" y="38" fill="#f1f5f9" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif" font-size="18" font-weight="700">Máquinas Virtuais vs. Containers (Docker) e Árvore de Snapshots</text>
+  <text x="32" y="59" fill="#94a3b8" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif" font-size="12.5">Fronteira de isolamento por kernel próprio (VM) vs. kernel compartilhado com namespaces e cgroups (Container)</text>
+  <line x1="32" y1="74" x2="928" y2="74" stroke="#25344f" stroke-width="1"/>
+  
+
+    <!-- VM stack -->
+    <rect x="32" y="94" width="286" height="294" rx="10" fill="#10182b" stroke="#38bdf8" stroke-width="1.25"/>
+    <rect x="48" y="108" width="168" height="22" rx="6" fill="#0e2a42" stroke="#38bdf8" stroke-width="1"/><text x="132" y="122.5" fill="#38bdf8" font-family="'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="10.5" font-weight="700" text-anchor="middle">MÁQUINA VIRTUAL (VM)</text>
+    <rect x="48" y="144" width="120" height="122" rx="10" fill="#16223a" stroke="#25344f" stroke-width="1.25"/>
+    <text x="108" y="168" fill="#f1f5f9" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif" font-size="11.5" font-weight="700" text-anchor="middle">App A + Libs</text>
+    <rect x="56" y="184" width="104" height="34" rx="5" fill="#122647" stroke="#38bdf8" stroke-width="1.25"/>
+    <text x="108" y="205" fill="#38bdf8" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif" font-size="11" font-weight="700" text-anchor="middle">Kernel Guest</text>
+    <text x="108" y="246" fill="#94a3b8" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif" font-size="10.5" font-weight="400" text-anchor="middle">RAM: GBs</text>
+    <rect x="182" y="144" width="120" height="122" rx="10" fill="#16223a" stroke="#25344f" stroke-width="1.25"/>
+    <text x="242" y="168" fill="#f1f5f9" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif" font-size="11.5" font-weight="700" text-anchor="middle">App B + Libs</text>
+    <rect x="190" y="184" width="104" height="34" rx="5" fill="#122647" stroke="#38bdf8" stroke-width="1.25"/>
+    <text x="242" y="205" fill="#38bdf8" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif" font-size="11" font-weight="700" text-anchor="middle">Kernel Guest</text>
+    <text x="242" y="246" fill="#94a3b8" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif" font-size="10.5" font-weight="400" text-anchor="middle">Boot: ~20-60s</text>
+    <rect x="48" y="276" width="254" height="34" rx="6" fill="#122647" stroke="#2563eb" stroke-width="1.25"/>
+    <text x="175" y="297" fill="#f1f5f9" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif" font-size="11" font-weight="700" text-anchor="middle">Hypervisor (KVM / Hyper-V / VirtualBox)</text>
+    <text x="48" y="336" fill="#22c55e" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif" font-size="11" font-weight="400" text-anchor="start">• Kernel próprio -&gt; isolamento mais forte</text>
+    <text x="48" y="355" fill="#94a3b8" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif" font-size="11" font-weight="400" text-anchor="start">• Ideal para endpoints Windows/Linux</text>
+    <text x="48" y="372" fill="#94a3b8" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif" font-size="11" font-weight="400" text-anchor="start">  e análise segura de artefatos</text>
+
+    <!-- Container stack -->
+    <rect x="338" y="94" width="286" height="294" rx="10" fill="#10182b" stroke="#22c55e" stroke-width="1.25"/>
+    <rect x="354" y="108" width="158" height="22" rx="6" fill="#0e2920" stroke="#22c55e" stroke-width="1"/><text x="433" y="122.5" fill="#22c55e" font-family="'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="10.5" font-weight="700" text-anchor="middle">CONTAINER (DOCKER)</text>
+    <rect x="354" y="144" width="120" height="74" rx="10" fill="#16223a" stroke="#22c55e" stroke-width="1.25"/>
+    <text x="414" y="172" fill="#f1f5f9" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif" font-size="11.5" font-weight="700" text-anchor="middle">Container A</text>
+    <text x="414" y="192" fill="#94a3b8" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif" font-size="10.5" font-weight="400" text-anchor="middle">App + Libs (MB)</text>
+    <rect x="488" y="144" width="120" height="74" rx="10" fill="#16223a" stroke="#22c55e" stroke-width="1.25"/>
+    <text x="548" y="172" fill="#f1f5f9" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif" font-size="11.5" font-weight="700" text-anchor="middle">Container B</text>
+    <text x="548" y="192" fill="#94a3b8" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif" font-size="10.5" font-weight="400" text-anchor="middle">Boot: &lt; 1 seg</text>
+    <rect x="354" y="228" width="254" height="38" rx="6" fill="#0e2920" stroke="#22c55e" stroke-width="1.25"/>
+    <text x="481" y="251" fill="#22c55e" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif" font-size="11" font-weight="700" text-anchor="middle">Docker Engine + Namespaces + cgroups</text>
+    <rect x="354" y="276" width="254" height="34" rx="6" fill="#2d2211" stroke="#f59e0b" stroke-width="1.25"/>
+    <text x="481" y="297" fill="#f59e0b" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif" font-size="11" font-weight="700" text-anchor="middle">KERNEL DO HOST COMPARTILHADO</text>
+    <text x="354" y="336" fill="#94a3b8" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif" font-size="11" font-weight="400" text-anchor="start">• Leve, portátil e rápido para serviços</text>
+    <text x="354" y="355" fill="#f59e0b" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif" font-size="11" font-weight="400" text-anchor="start">• Risco T1611: --privileged ou</text>
+    <text x="354" y="372" fill="#f59e0b" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif" font-size="11" font-weight="400" text-anchor="start">  docker.sock quebra o isolamento!</text>
+
+    <!-- Snapshot Tree -->
+    <rect x="644" y="94" width="284" height="294" rx="10" fill="#10182b" stroke="#f59e0b" stroke-width="1.25"/>
+    <rect x="660" y="108" width="162" height="22" rx="6" fill="#2d2211" stroke="#f59e0b" stroke-width="1"/><text x="741" y="122.5" fill="#f59e0b" font-family="'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="10.5" font-weight="700" text-anchor="middle">SNAPSHOT ≠ BACKUP</text>
+    <rect x="680" y="148" width="212" height="42" rx="7" fill="#122647" stroke="#38bdf8" stroke-width="1.25"/>
+    <text x="786" y="173" fill="#f1f5f9" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif" font-size="11.5" font-weight="700" text-anchor="middle">Disco Base (.vdi / .vhdx)</text>
+    <line x1="786" y1="192" x2="786" y2="212" stroke="#38bdf8" stroke-width="2" marker-end="url(#arrow-cyan)"/>
+    <rect x="680" y="216" width="212" height="42" rx="7" fill="#0e2920" stroke="#22c55e" stroke-width="1.25"/>
+    <text x="786" y="241" fill="#22c55e" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif" font-size="11.5" font-weight="700" text-anchor="middle">Snapshot 1: Baseline Limpo</text>
+    <line x1="786" y1="260" x2="786" y2="280" stroke="#f59e0b" stroke-width="2" marker-end="url(#arrow-amber)"/>
+    <rect x="680" y="284" width="212" height="42" rx="7" fill="#16223a" stroke="#f59e0b" stroke-width="1.25"/>
+    <text x="786" y="309" fill="#f1f5f9" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif" font-size="11.5" font-weight="600" text-anchor="middle">Diferencial: Teste / Lab</text>
+    <text x="660" y="352" fill="#ef4444" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif" font-size="11" font-weight="600" text-anchor="start">Falha no Disco Base corrompe toda</text>
+    <text x="660" y="370" fill="#94a3b8" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif" font-size="11" font-weight="400" text-anchor="start">a árvore; backup exige cópia externa.</text>
+  
+</svg>

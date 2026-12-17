@@ -141,3 +141,10 @@ export const linkTopicResourceSchema = z.object({
 export const unlinkTopicResourceSchema = z.object({
   linkId: uuidSchema,
 });
+
+export const toggleLessonCompletionSchema = z.object({
+  roadmapId: uuidSchema,
+  topicId: uuidSchema,
+  lessonId: uuidSchema,
+  completed: z.boolean(),
+});

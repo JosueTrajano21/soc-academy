@@ -3,14 +3,24 @@ import "@testing-library/jest-dom/vitest";
 import { cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { buildRoadmapViewModel } from "@/features/roadmaps/domain/progress";
+import { computeTopicLessonProgress } from "@/features/study/domain/lessons";
 import { extractTableOfContents } from "@/features/study/domain/markdown";
 import type {
+  LessonReaderViewModel,
   LibraryCatalogViewModel,
   TopicContentRecord,
+  TopicLessonSummary,
   TopicStudyViewModel,
 } from "@/features/study/domain/types";
 
 const refreshMock = vi.fn();
+const pushMock = vi.fn();
+const toggleLessonMock = vi.fn<
+  (...args: unknown[]) => Promise<{ ok: boolean; message: string }>
+>(async () => ({
+  ok: true,
+  message: "Lição concluída (1 de 2 · 50%).",
+}));
 const startTopicMock = vi.fn<
   (...args: unknown[]) => Promise<{ ok: boolean; message: string }>
 >(async () => ({
@@ -28,7 +38,7 @@ const toggleTheoryMock = vi.fn<
 }));
 
 vi.mock("next/navigation", () => ({
-  useRouter: () => ({ refresh: refreshMock, push: vi.fn() }),
+  useRouter: () => ({ refresh: refreshMock, push: pushMock }),
 }));
 
 vi.mock("@/features/roadmaps/actions", () => ({
@@ -44,9 +54,11 @@ vi.mock("@/features/study/actions", () => ({
   restoreResourceAction: vi.fn(async () => ({ ok: true, message: "Restaurado" })),
   linkTopicResourceAction: vi.fn(async () => ({ ok: true, message: "Vinculado" })),
   unlinkTopicResourceAction: vi.fn(async () => ({ ok: true, message: "Desvinculado" })),
+  toggleLessonCompletionAction: (...args: unknown[]) => toggleLessonMock(...args),
 }));
 
 import { CoursesCatalogWorkspace } from "@/features/study/components/courses-catalog-workspace";
+import { LessonReaderWorkspace } from "@/features/study/components/lesson-reader-workspace";
 import { LibraryWorkspace } from "@/features/study/components/library-workspace";
 import { TopicStudyWorkspace } from "@/features/study/components/topic-study-workspace";
 
@@ -54,6 +66,9 @@ afterEach(() => {
   cleanup();
   startTopicMock.mockClear();
   toggleTheoryMock.mockClear();
+  toggleLessonMock.mockClear();
+  pushMock.mockClear();
+  refreshMock.mockClear();
 });
 
 const USER_ID = "00000000-0000-4000-8000-000000000001";
@@ -189,6 +204,8 @@ function createStudyFixtures() {
     content,
     isPublished: true,
     toc: extractTableOfContents(markdown),
+    lessons: [],
+    lessonProgress: computeTopicLessonProgress([]),
     linkedResources: [
       {
         linkId: "link-1",
@@ -294,7 +311,7 @@ describe("TopicStudyWorkspace (Experiência de Leitura, Segurança XSS e Progres
 });
 
 describe("CoursesCatalogWorkspace (/cursos) e LibraryWorkspace (/biblioteca)", () => {
-  it("diferencia conteúdo publicado de tópicos em preparação em /cursos", () => {
+  it("filtra /cursos por estado real do estudante sem exibir tópicos bloqueados como disponíveis", () => {
     const { roadmapVm } = createStudyFixtures();
     render(
       <CoursesCatalogWorkspace
@@ -310,13 +327,175 @@ describe("CoursesCatalogWorkspace (/cursos) e LibraryWorkspace (/biblioteca)", (
             published_at: NOW,
             isPublished: true,
           },
+          t2: {
+            id: "content-2",
+            topic_id: "t2",
+            status: "published",
+            version: 1,
+            summary: "Conteúdo bloqueado.",
+            estimated_read_minutes: 40,
+            published_at: NOW,
+            isPublished: true,
+          },
         }}
       />,
     );
 
-    expect(screen.getByText("1 de 2 publicado(s)")).toBeInTheDocument();
-    fireEvent.click(screen.getByRole("button", { name: /Em preparação \(1\)/i }));
+    expect(screen.getByText("2 de 2 publicados")).toBeInTheDocument();
+    expect(screen.getByText("1 disponível(is) agora")).toBeInTheDocument();
+
+    // Filtro Disponíveis exibe apenas t1 (available) e oculta t2 (locked)
+    fireEvent.click(screen.getByRole("button", { name: /Disponíveis \(1\)/i }));
+    expect(
+      screen.getByText("Arquitetura de SO, Processos, Memória e Permissões"),
+    ).toBeInTheDocument();
+    expect(screen.queryByText("Linux Essencial para Defesa")).not.toBeInTheDocument();
+
+    // Filtro Indisponíveis / Bloqueados exibe apenas t2 (locked) com pré-requisito
+    fireEvent.click(
+      screen.getByRole("button", { name: /Indisponíveis \/ Bloqueados \(1\)/i }),
+    );
     expect(screen.getByText("Linux Essencial para Defesa")).toBeInTheDocument();
+    expect(screen.getByText(/Requer:\s*1\.1/i)).toBeInTheDocument();
+  });
+
+  it("exibe Visão Geral modular em /estudos/[slug] com Sumário de Lições e avaliação honesta da Fase 7", () => {
+    const { publishedStudy } = createStudyFixtures();
+    const lessons: TopicLessonSummary[] = [
+      {
+        id: "l1",
+        topic_id: "t1",
+        slug: "introducao-so",
+        title: "Introdução ao Sistema Operacional",
+        summary: "Conceitos iniciais.",
+        objective: "Compreender o papel do SO.",
+        estimated_minutes: 8,
+        sort_order: 1,
+        completed: true,
+        completed_at: NOW,
+      },
+      {
+        id: "l2",
+        topic_id: "t1",
+        slug: "user-vs-kernel",
+        title: "User Mode vs. Kernel Mode",
+        summary: "Fronteira de privilégios.",
+        objective: "Diferenciar Ring 3 de Ring 0.",
+        estimated_minutes: 10,
+        sort_order: 2,
+        completed: false,
+        completed_at: null,
+      },
+    ];
+    const modularStudy: TopicStudyViewModel = {
+      ...publishedStudy,
+      lessons,
+      lessonProgress: computeTopicLessonProgress(lessons),
+    };
+
+    render(<TopicStudyWorkspace study={modularStudy} />);
+    expect(screen.getByText("Sumário das Lições")).toBeInTheDocument();
+    expect(screen.getByText("1 de 2 lições concluídas")).toBeInTheDocument();
+    expect(screen.getByText("Disponível na Fase 7")).toBeInTheDocument();
+    expect(screen.getByRole("link", { name: /Continuar na lição 2/i })).toHaveAttribute(
+      "href",
+      "/estudos/m01-arquitetura-so-processos-memoria-permissoes/user-vs-kernel?roadmap=formacao-soc-n1-blue-team-junior",
+    );
+  });
+
+  it("renderiza LessonReaderWorkspace com figura segura, bloqueio XSS de imagem e conclusão explícita sem auto-concluir", () => {
+    const { publishedStudy } = createStudyFixtures();
+    const lessons: TopicLessonSummary[] = [
+      {
+        id: "l1",
+        topic_id: "t1",
+        slug: "introducao-so",
+        title: "Introdução ao Sistema Operacional",
+        summary: "Conceitos iniciais.",
+        objective: "Compreender o papel do SO.",
+        estimated_minutes: 8,
+        sort_order: 1,
+        completed: false,
+        completed_at: null,
+      },
+      {
+        id: "l2",
+        topic_id: "t1",
+        slug: "user-vs-kernel",
+        title: "User Mode vs. Kernel Mode",
+        summary: "Fronteira de privilégios.",
+        objective: "Diferenciar Ring 3 de Ring 0.",
+        estimated_minutes: 10,
+        sort_order: 2,
+        completed: false,
+        completed_at: null,
+      },
+    ];
+    const lessonMarkdown = [
+      "## Arquitetura",
+      "",
+      '![Diagrama seguro](/images/diagrams/so21-user-kernel-processes.svg "Legenda oficial verificada")',
+      "",
+      "![Imagem bloqueada](javascript:alert(1))",
+    ].join("\n");
+
+    const reader: LessonReaderViewModel = {
+      roadmapId: ROADMAP_ID,
+      roadmapSlug: publishedStudy.roadmapSlug,
+      roadmapTitle: publishedStudy.roadmapTitle,
+      topicVm: publishedStudy.topicVm,
+      lesson: {
+        id: "l1",
+        user_id: USER_ID,
+        topic_id: "t1",
+        slug: "introducao-so",
+        title: "Introdução ao Sistema Operacional",
+        summary: "Conceitos iniciais.",
+        objective: "Compreender o papel do SO.",
+        body_markdown: lessonMarkdown,
+        key_takeaways: ["O SO media hardware e aplicativos."],
+        estimated_minutes: 8,
+        sort_order: 1,
+        status: "published",
+        published_at: NOW,
+        archived_at: null,
+        created_at: NOW,
+        updated_at: NOW,
+      },
+      lessonCompleted: false,
+      lessonCompletedAt: null,
+      lessons,
+      lessonProgress: computeTopicLessonProgress(lessons),
+      previousLesson: null,
+      nextLesson: lessons[1]!,
+      toc: extractTableOfContents(lessonMarkdown),
+      linkedResources: [],
+    };
+
+    render(<LessonReaderWorkspace reader={reader} />);
+
+    expect(screen.getByText("Todas as lições")).toBeInTheDocument();
+    expect(screen.getByText("Legenda oficial verificada")).toBeInTheDocument();
+    const safeImg = screen.getByAltText("Diagrama seguro");
+    expect(safeImg).toHaveAttribute(
+      "src",
+      "/images/diagrams/so21-user-kernel-processes.svg",
+    );
+    expect(screen.queryByAltText("Imagem bloqueada")).not.toBeInTheDocument();
+
+    // Abrir lição NÃO dispara conclusão automática
+    expect(toggleLessonMock).not.toHaveBeenCalled();
+
+    // Clique explícito conclui a lição via Server Action
+    fireEvent.click(
+      screen.getByRole("button", { name: /Concluir lição e ir para a próxima/i }),
+    );
+    expect(toggleLessonMock).toHaveBeenCalledWith({
+      roadmapId: ROADMAP_ID,
+      topicId: "t1",
+      lessonId: "l1",
+      completed: true,
+    });
   });
 
   it("filtra recursos da Biblioteca por categoria, busca e tópico relacionado", () => {
