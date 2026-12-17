@@ -404,6 +404,51 @@ export function executeGlobalSearch(
       });
     }
 
+    // 2b. Published modular lessons (deep match linking directly to the individual lesson)
+    for (const lesson of corpus.lessons ?? []) {
+      const nCode = normalizeSearchText(lesson.topicCode);
+      const nTitle = normalizeSearchText(lesson.title);
+      const nSummary = normalizeSearchText(lesson.summary);
+      const nObjective = normalizeSearchText(lesson.objective);
+      const nTakeaways = normalizeSearchText(lesson.keyTakeaways.join(" "));
+      const plainBody = stripMarkdownForSearch(lesson.bodyMarkdown);
+      const nBody = normalizeSearchText(plainBody);
+      const combined = `${nCode} ${nTitle} ${nSummary} ${nObjective} ${nTakeaways} ${nBody}`;
+
+      if (!matchesAllTokens(combined, tokens)) continue;
+
+      const score =
+        scoreField(nTitle, normalizedQuery, tokens, 95) +
+        scoreField(nCode, normalizedQuery, tokens, 70) +
+        scoreField(nSummary, normalizedQuery, tokens, 48) +
+        scoreField(nObjective, normalizedQuery, tokens, 40) +
+        scoreField(nTakeaways, normalizedQuery, tokens, 36) +
+        scoreField(nBody, normalizedQuery, tokens, 30);
+
+      const snippet =
+        extractContextualSnippet(lesson.bodyMarkdown, query) ??
+        extractContextualSnippet(lesson.summary || lesson.objective, query);
+
+      matched.push({
+        id: `lesson-${lesson.id}`,
+        kind: "lesson",
+        category: "content",
+        groupLabel: "Lições Publicadas",
+        title: `${lesson.topicCode} · Lição ${lesson.sortOrder} — ${lesson.title}`,
+        subtitle: lesson.summary || lesson.objective,
+        snippet,
+        href: `/estudos/${encodeURIComponent(lesson.topicSlug)}/${encodeURIComponent(lesson.slug)}?roadmap=${encodeURIComponent(lesson.roadmapSlug)}`,
+        external: false,
+        code: `${lesson.topicCode}.${lesson.sortOrder}`,
+        badge: lesson.estimatedMinutes
+          ? `Lição ${lesson.sortOrder} · ~${lesson.estimatedMinutes} min`
+          : `Lição ${lesson.sortOrder}`,
+        badgeVariant: "accent",
+        meta: `${lesson.moduleCode} · ${lesson.topicTitle}`,
+        score: score || 18,
+      });
+    }
+
     // 3. Library resources
     for (const resource of corpus.resources) {
       const safeUrl = sanitizeExternalUrl(resource.url);

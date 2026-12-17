@@ -133,6 +133,49 @@ export interface HeadingTocItem {
   level: 2 | 3;
 }
 
+export interface TopicLessonRecord {
+  id: string;
+  user_id: string;
+  topic_id: string;
+  slug: string;
+  title: string;
+  summary: string;
+  objective: string;
+  body_markdown: string;
+  key_takeaways: string[];
+  estimated_minutes: number | null;
+  sort_order: number;
+  status: ContentStatus;
+  published_at: string | null;
+  archived_at: string | null;
+  created_at: string;
+  updated_at: string;
+}
+
+export interface TopicLessonSummary {
+  id: string;
+  topic_id: string;
+  slug: string;
+  title: string;
+  summary: string;
+  objective: string;
+  estimated_minutes: number | null;
+  sort_order: number;
+  completed: boolean;
+  completed_at: string | null;
+}
+
+export interface TopicLessonProgressSummary {
+  totalLessons: number;
+  completedLessons: number;
+  pendingLessons: number;
+  progressPercent: number;
+  totalEstimatedMinutes: number;
+  allLessonsCompleted: boolean;
+  nextPendingLessonSlug: string | null;
+  firstLessonSlug: string | null;
+}
+
 export interface TopicStudyViewModel {
   roadmapId: string;
   roadmapSlug: string;
@@ -141,11 +184,29 @@ export interface TopicStudyViewModel {
   content: TopicContentRecord | null;
   isPublished: boolean;
   toc: HeadingTocItem[];
+  lessons: TopicLessonSummary[];
+  lessonProgress: TopicLessonProgressSummary;
   linkedResources: LinkedResourceView[];
   previousTopic: TopicReference | null;
   nextTopic: TopicReference | null;
   pilotTopicSlug: string | null;
   pilotTopicCode?: string | null;
+}
+
+export interface LessonReaderViewModel {
+  roadmapId: string;
+  roadmapSlug: string;
+  roadmapTitle: string;
+  topicVm: TopicViewModel;
+  lesson: TopicLessonRecord;
+  lessonCompleted: boolean;
+  lessonCompletedAt: string | null;
+  lessons: TopicLessonSummary[];
+  lessonProgress: TopicLessonProgressSummary;
+  previousLesson: TopicLessonSummary | null;
+  nextLesson: TopicLessonSummary | null;
+  toc: HeadingTocItem[];
+  linkedResources: LinkedResourceView[];
 }
 
 export const RESOURCE_CATEGORY_META: Record<

@@ -7,8 +7,13 @@ import {
   isContentPublished,
   parseStringArrayJson,
 } from "@/features/study/domain/markdown";
+import {
+  computeTopicLessonProgress,
+  isLessonPublished,
+} from "@/features/study/domain/lessons";
 import type {
   ContentStatus,
+  LessonReaderViewModel,
   LibraryCatalogViewModel,
   LibraryResourceView,
   LibraryTopicOption,
@@ -20,6 +25,9 @@ import type {
   ResourceRecord,
   TopicContentRecord,
   TopicContentSummary,
+  TopicLessonProgressSummary,
+  TopicLessonRecord,
+  TopicLessonSummary,
   TopicResourceRole,
   TopicStudyViewModel,
 } from "@/features/study/domain/types";
@@ -41,6 +49,79 @@ function toResourceRecord(row: Tables<"resources">): ResourceRecord {
     level: row.level as TopicDifficulty,
     language: row.language as ResourceLanguage,
   };
+}
+
+function toTopicLessonRecord(row: Tables<"topic_lessons">): TopicLessonRecord {
+  return {
+    ...row,
+    status: row.status as ContentStatus,
+    key_takeaways: parseStringArrayJson(row.key_takeaways),
+  };
+}
+
+export async function getLessonProgressSummaryByTopicId(
+  userId: string,
+): Promise<Record<string, TopicLessonProgressSummary>> {
+  const supabase = await createSupabaseServerClient();
+  const [lessonsRes, progressRes] = await Promise.all([
+    supabase
+      .from("topic_lessons")
+      .select(
+        "id, topic_id, slug, estimated_minutes, sort_order, status, published_at, archived_at, body_markdown",
+      )
+      .eq("user_id", userId)
+      .eq("status", "published")
+      .is("archived_at", null)
+      .order("sort_order", { ascending: true }),
+    supabase
+      .from("lesson_progress")
+      .select("lesson_id, topic_id, completed, completed_at")
+      .eq("user_id", userId)
+      .eq("completed", true),
+  ]);
+
+  if (lessonsRes.error || !lessonsRes.data) {
+    return {};
+  }
+
+  const completedIds = new Set((progressRes.data ?? []).map((row) => row.lesson_id));
+  const lessonsByTopic = new Map<
+    string,
+    {
+      slug: string;
+      estimated_minutes: number | null;
+      sort_order: number;
+      completed: boolean;
+    }[]
+  >();
+
+  for (const row of lessonsRes.data) {
+    if (
+      !isLessonPublished({
+        status: row.status as ContentStatus,
+        published_at: row.published_at,
+        archived_at: row.archived_at,
+        body_markdown: row.body_markdown,
+      })
+    ) {
+      continue;
+    }
+
+    const list = lessonsByTopic.get(row.topic_id) ?? [];
+    list.push({
+      slug: row.slug,
+      estimated_minutes: row.estimated_minutes,
+      sort_order: row.sort_order,
+      completed: completedIds.has(row.id),
+    });
+    lessonsByTopic.set(row.topic_id, list);
+  }
+
+  const result: Record<string, TopicLessonProgressSummary> = {};
+  for (const [topicId, list] of lessonsByTopic.entries()) {
+    result[topicId] = computeTopicLessonProgress(list);
+  }
+  return result;
 }
 
 export async function getActiveContentSummaryByTopicId(
@@ -124,27 +205,66 @@ export async function getTopicStudyViewModel(
     return null;
   }
 
-  const [contentRes, linksRes, publishedSummaryMap] = await Promise.all([
-    supabase
-      .from("topic_contents")
-      .select("*")
-      .eq("user_id", userId)
-      .eq("topic_id", topicVm.topic.id)
-      .is("archived_at", null)
-      .limit(1),
-    supabase
-      .from("topic_resources")
-      .select("id, relation_role, sort_order, resource_id")
-      .eq("user_id", userId)
-      .eq("topic_id", topicVm.topic.id)
-      .order("sort_order", { ascending: true }),
-    getActiveContentSummaryByTopicId(userId),
-  ]);
+  const [contentRes, linksRes, publishedSummaryMap, lessonsRes, lessonProgressRes] =
+    await Promise.all([
+      supabase
+        .from("topic_contents")
+        .select("*")
+        .eq("user_id", userId)
+        .eq("topic_id", topicVm.topic.id)
+        .is("archived_at", null)
+        .limit(1),
+      supabase
+        .from("topic_resources")
+        .select("id, relation_role, sort_order, resource_id")
+        .eq("user_id", userId)
+        .eq("topic_id", topicVm.topic.id)
+        .order("sort_order", { ascending: true }),
+      getActiveContentSummaryByTopicId(userId),
+      supabase
+        .from("topic_lessons")
+        .select("*")
+        .eq("user_id", userId)
+        .eq("topic_id", topicVm.topic.id)
+        .eq("status", "published")
+        .is("archived_at", null)
+        .order("sort_order", { ascending: true }),
+      supabase
+        .from("lesson_progress")
+        .select("lesson_id, completed, completed_at")
+        .eq("user_id", userId)
+        .eq("topic_id", topicVm.topic.id),
+    ]);
+
+  const progressByLessonId = new Map(
+    (lessonProgressRes.data ?? []).map((row) => [row.lesson_id, row]),
+  );
+
+  const lessons: TopicLessonSummary[] = (lessonsRes.data ?? [])
+    .map(toTopicLessonRecord)
+    .filter((lesson) => isLessonPublished(lesson))
+    .map((lesson) => {
+      const lp = progressByLessonId.get(lesson.id);
+      return {
+        id: lesson.id,
+        topic_id: lesson.topic_id,
+        slug: lesson.slug,
+        title: lesson.title,
+        summary: lesson.summary,
+        objective: lesson.objective,
+        estimated_minutes: lesson.estimated_minutes,
+        sort_order: lesson.sort_order,
+        completed: Boolean(lp?.completed),
+        completed_at: lp?.completed ? (lp.completed_at ?? null) : null,
+      };
+    });
+
+  const lessonProgress = computeTopicLessonProgress(lessons);
 
   const content = contentRes.data?.[0]
     ? toTopicContentRecord(contentRes.data[0])
     : null;
-  const published = isContentPublished(content);
+  const published = isContentPublished(content) || lessons.length > 0;
   const toc = content && published ? extractTableOfContents(content.body_markdown) : [];
 
   const resourceIds = (linksRes.data ?? []).map((l) => l.resource_id);
@@ -219,11 +339,72 @@ export async function getTopicStudyViewModel(
     content,
     isPublished: published,
     toc,
+    lessons,
+    lessonProgress,
     linkedResources,
     previousTopic,
     nextTopic,
     pilotTopicSlug,
     pilotTopicCode,
+  };
+}
+
+export async function getLessonReaderViewModel(
+  userId: string,
+  topicSlug: string,
+  lessonSlug: string,
+  roadmapSlug?: string,
+): Promise<LessonReaderViewModel | null> {
+  const study = await getTopicStudyViewModel(userId, topicSlug, roadmapSlug);
+  if (!study || study.lessons.length === 0) {
+    return null;
+  }
+
+  const matchedIndex = study.lessons.findIndex(
+    (item) => item.slug === lessonSlug || item.id === lessonSlug,
+  );
+  if (matchedIndex === -1) {
+    return null;
+  }
+
+  const matchedSummary = study.lessons[matchedIndex]!;
+  const supabase = await createSupabaseServerClient();
+  const { data: lessonRow } = await supabase
+    .from("topic_lessons")
+    .select("*")
+    .eq("id", matchedSummary.id)
+    .eq("user_id", userId)
+    .eq("topic_id", study.topicVm.topic.id)
+    .is("archived_at", null)
+    .maybeSingle();
+
+  if (!lessonRow) {
+    return null;
+  }
+
+  const lesson = toTopicLessonRecord(lessonRow);
+  if (!isLessonPublished(lesson)) {
+    return null;
+  }
+
+  const previousLesson = matchedIndex > 0 ? study.lessons[matchedIndex - 1]! : null;
+  const nextLesson =
+    matchedIndex < study.lessons.length - 1 ? study.lessons[matchedIndex + 1]! : null;
+
+  return {
+    roadmapId: study.roadmapId,
+    roadmapSlug: study.roadmapSlug,
+    roadmapTitle: study.roadmapTitle,
+    topicVm: study.topicVm,
+    lesson,
+    lessonCompleted: matchedSummary.completed,
+    lessonCompletedAt: matchedSummary.completed_at,
+    lessons: study.lessons,
+    lessonProgress: study.lessonProgress,
+    previousLesson,
+    nextLesson,
+    toc: extractTableOfContents(lesson.body_markdown),
+    linkedResources: study.linkedResources,
   };
 }
 
