@@ -1,6 +1,6 @@
 # Modelagem e Governança de Banco de Dados — SOC Academy
 
-**Versão:** 3.3 (Reestruturação Pedagógica Modular — 38 Lições + 51 Recursos Oficiais — `v0.6.0`)  
+**Versão:** 3.4 (Fase 7 — Avaliações, Laboratórios Práticos e Storage Privado — `v0.7.0`)  
 **Engine:** PostgreSQL 17 (Supabase dedicado `soc-academy`, região `sa-east-1` — São Paulo)
 
 ---
@@ -46,6 +46,22 @@
 | **`public.topic_lessons`** | `id`, `user_id`, `topic_id`, `slug`, `title`, `summary`, `objective`, `body_markdown`, `key_takeaways (jsonb)`, `estimated_minutes`, `sort_order`, `status` (`draft \| published \| archived`), `published_at`, `archived_at` | `ON DELETE RESTRICT`, índice único parcial `(topic_id, slug)` ativo (`archived_at IS NULL`), trigger `validate_topic_lesson_owner()`, índices em `user_id` e `(topic_id, sort_order)`, `set_updated_at` | `SELECT`, `INSERT`, `UPDATE` (`(select auth.uid()) = user_id`; sem `DELETE`) |
 | **`public.lesson_progress`** | `id`, `user_id`, `topic_id`, `lesson_id`, `completed`, `completed_at`, `created_at`, `updated_at` | `ON DELETE RESTRICT`, `unique (user_id, lesson_id)`, trigger `validate_lesson_progress_consistency()`, índices em `topic_id` e `lesson_id`, `set_updated_at` | `SELECT`, `INSERT`, `UPDATE` (`(select auth.uid()) = user_id`; sem `DELETE`) |
 
+### 2.5. Schema `public` — Avaliações e Laboratórios Práticos (Fase 7)
+
+| Tabela | Colunas-Chave e Regras | Integridade e Triggers | Políticas RLS (`authenticated`) |
+| :--- | :--- | :--- | :--- |
+| **`public.activities`** | `id`, `user_id`, `topic_id`, `slug`, `title`, `description`, `learning_objectives (jsonb)`, `scenario`, `prerequisites_notes`, `required_tools (jsonb)`, `steps (jsonb)`, `challenge_prompt`, `evaluation_criteria (jsonb)`, `delivery_instructions`, `required_evidences (jsonb)`, `difficulty`, `estimated_minutes`, `is_mandatory`, `allow_resubmission`, `status`, `sort_order`, `published_at`, `archived_at` | `ON DELETE RESTRICT`, índice único parcial `(user_id, slug)` ativo (`archived_at IS NULL`), trigger `validate_activity_owner()`, índices em `user_id` e `(topic_id, sort_order)`, `set_updated_at` | `SELECT`, `INSERT`, `UPDATE` (`(select auth.uid()) = user_id`; sem `DELETE`) |
+| **`public.activity_submissions`** | `id`, `user_id`, `activity_id`, `topic_id`, `submission_number`, `response_markdown`, `evidence_files (jsonb)`, `status` (`submitted \| approved \| revision_requested`), `evaluator_feedback`, `submitted_at`, `reviewed_at` | `ON DELETE RESTRICT`, `unique (user_id, activity_id, submission_number)`, trigger `validate_activity_submission_consistency()`, índices em `user_id`, `(activity_id, submission_number)` e `topic_id`, `set_updated_at` | `SELECT`, `INSERT`, `UPDATE` (`(select auth.uid()) = user_id`; sem `DELETE`) |
+| **`public.assessments`** | `id`, `user_id`, `topic_id`, `slug`, `title`, `description`, `instructions`, `passing_score_percent` (`1..100`, padrão `70`), `estimated_minutes`, `is_mandatory`, `status`, `sort_order`, `published_at`, `archived_at` | `ON DELETE RESTRICT`, índice único parcial `(user_id, slug)` ativo, trigger `validate_assessment_owner()`, índices em `user_id` e `(topic_id, sort_order)`, `set_updated_at` | `SELECT`, `INSERT`, `UPDATE` (`(select auth.uid()) = user_id`; sem `DELETE`) |
+| **`public.questions`** | `id`, `user_id`, `assessment_id`, `question_type` (`multiple_choice \| true_false`), `prompt`, `explanation`, `difficulty`, `points` (`> 0`), `sort_order`, `archived_at` | `ON DELETE RESTRICT`, trigger `validate_question_owner()`, índices em `user_id` e `(assessment_id, sort_order)`, `set_updated_at` | `SELECT`, `INSERT`, `UPDATE` (`(select auth.uid()) = user_id`; sem `DELETE`) |
+| **`public.question_options`** | `id`, `user_id`, `question_id`, `label`, `option_text`, `is_correct`, `sort_order` | `ON DELETE RESTRICT`, `unique (question_id, label)`, trigger `validate_question_option_owner()`, índices em `user_id` e `(question_id, sort_order)`, `set_updated_at` | `SELECT`, `INSERT`, `UPDATE` (`(select auth.uid()) = user_id`; sem `DELETE`) |
+| **`public.assessment_attempts`** | `id`, `user_id`, `assessment_id`, `topic_id`, `attempt_number`, `status` (`in_progress \| submitted`), `total_questions`, `correct_count`, `earned_points`, `max_points`, `score_percent`, `passed`, `started_at`, `submitted_at`, `duration_seconds`, `feedback_summary` | `ON DELETE RESTRICT`, `unique (user_id, assessment_id, attempt_number)`, índice único parcial `assessment_attempts_one_in_progress_idx`, trigger `validate_assessment_attempt_integrity()` bloqueando **qualquer mutação após `submitted`** (`SQLSTATE 23514`), `set_updated_at` | `SELECT`, `INSERT`, `UPDATE` (`(select auth.uid()) = user_id`; sem `DELETE`) |
+| **`public.attempt_answers`** | `id`, `user_id`, `attempt_id`, `question_id`, `selected_option_id`, `is_correct`, `points_awarded`, `answered_at` | `ON DELETE RESTRICT`, `unique (attempt_id, question_id)`, trigger `validate_attempt_answer_integrity()` rejeitando alterações em tentativas já finalizadas e validando alternativa pertencente à questão, índices em todas as FKs, `set_updated_at` | `SELECT`, `INSERT`, `UPDATE` (`(select auth.uid()) = user_id`; sem `DELETE`) |
+
+### 2.6. Supabase Storage Privado (Fase 7)
+- **Bucket `activity-evidences`:** `public = false`, limite de `5 MB` (`5242880` bytes), MIME types permitidos: `image/png`, `image/jpeg`, `image/webp`, `application/pdf`, `text/plain`, `text/markdown`, `application/json`.
+- **Políticas RLS em `storage.objects`:** `SELECT`, `INSERT`, `UPDATE` e `DELETE` restritas a `TO authenticated` exigindo `bucket_id = 'activity-evidences' AND (storage.foldername(name))[1] = (select auth.uid())::text`. Zero acesso público/anônimo.
+
 ---
 
 ## 3. Carga Inicial Oficial (Seed Idempotente)
@@ -73,12 +89,13 @@ A migration `20261215051143_seed_official_soc_n1_roadmap.sql` provisionou a base
 | `20261217034556` | `supabase/migrations/20261217034556_create_topic_lessons_and_lesson_progress.sql` | Criação das tabelas aditivas `public.topic_lessons` e `public.lesson_progress` com `ON DELETE RESTRICT`, triggers de propriedade/consistência, índices de FK e RLS estrito. | `0` alertas em tabelas / `0` FKs sem índice |
 | `20261217034856` | `supabase/migrations/20261217034856_seed_f11_f12_modular_lessons_and_nist_800_88_r2.sql` | Adição da referência oficial **NIST SP 800-88 Rev. 2 (2025)** na Biblioteca (51 recursos / 68 vínculos), carga de 17 lições modulares (`F1.1`: 10 lições; `F1.2`: 7 lições) e substituição de diagramas ASCII por SVGs/fotos. | `0` diagramas ASCII / RLS validado |
 | `20261217035502` | `supabase/migrations/20261217035502_seed_f13_f14_so21_modular_lessons_and_reset_test_progress.sql` | Carga das 21 lições restantes (`F1.3`: 7; `F1.4`: 7; `SO2.1`: 7 preservando log literal `Event ID 4688`), totalizando **38 lições publicadas**, limpeza de ASCII remanescente e reset autorizado do progresso de testes (`F1.1 = available`, `F1.2`–`AP7.5 = locked`). | `38` lições / `0` ASCII / `22` testes RLS verdes |
+| `20261217043927` | `supabase/migrations/20261217043927_create_assessments_labs_and_private_storage.sql` | Criação das 7 tabelas da Fase 7 (`activities`, `activity_submissions`, `assessments`, `questions`, `question_options`, `assessment_attempts`, `attempt_answers`) sob RLS + triggers de imutabilidade + bucket privado `activity-evidences` com RLS por pasta do proprietário. | `0` alertas de segurança em tabelas/Storage / `0` FKs sem índice |
+| `20261217044057` | `supabase/migrations/20261217044057_seed_pilot_assessments_and_labs_so21_f11.sql` | Ativação de `require_activity = true` e `require_assessment = true` em `SO2.1` e `F1.1` + seed idempotente de 2 laboratórios práticos completos e 2 avaliações teóricas (16 questões / 56 alternativas, nota mínima 70%, explicações detalhadas) sem alterar progresso real. | `2` labs / `2` provas / `32` testes RLS+Storage verdes |
 
 ---
 
 ## 5. Entidades Planejadas para Fases Futuras (Ainda Não Criadas)
 
-- **Fase 7 (Atividades e Avaliações):** `activities`, `activity_submissions`, `assessments`, `questions`, `question_options`, `assessment_attempts`, `attempt_answers` + bucket privado no Storage.
-- **Fase 8 (Diário):** `study_sessions`.
+- **Fase 8 (Diário de Estudos):** `study_sessions`.
 
 Tipos TypeScript gerados diretamente do schema real estão versionados em `src/types/database.types.ts`.

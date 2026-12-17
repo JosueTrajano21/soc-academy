@@ -6,7 +6,7 @@
     <meta name="soc-source-file" content="docs/PROJECT_CONTEXT.md" />
     <meta
       name="soc-source-sha256"
-      content="a8c68e5872f92543de07c4405ecc0e54d3bfb7c12cbcbb53c41617ea542248c6"
+      content="364f014c371567bbc29d0551b17d665a474e4e46b88ee63577d18c910963546e"
     />
     <title>SOC Academy — Memória Central do Projeto, Visão e Auditoria Técnica</title>
     <style>
@@ -1292,7 +1292,7 @@
           </h1>
           <div class="hero-intro">
             <p>
-              <strong>Versão de referência:</strong> <code>v0.6.0</code> (branch
+              <strong>Versão de referência:</strong> <code>v0.7.0</code> (branch
               <code>main</code>, publicação web ativa em
               <code>https://soc-academy-three.vercel.app</code>)<br /><strong
                 >Data da auditoria:</strong
@@ -1311,7 +1311,7 @@
                 >https://github.com/JosueTrajano21/soc-academy</a
               ><br /><strong>Documento normativo de origem:</strong>
               <code>SOC_Academy_Documento_Mestre_v1.0.pdf</code> (DMP v1.0) e ADRs
-              <code>0001</code>–<code>0007</code>
+              <code>0001</code>–<code>0008</code>
             </p>
             <blockquote class="callout">
               <p>
@@ -1327,7 +1327,7 @@
                 <strong>Nota de integridade histórica:</strong> este documento consolida
                 exclusivamente fatos verificados no código-fonte, nas migrations
                 aplicadas no Supabase, na API do GitHub, na API da Vercel, nos ADRs
-                <code>0001</code>–<code>0007</code>, no <code>CHANGELOG.md</code> e nas
+                <code>0001</code>–<code>0008</code>, no <code>CHANGELOG.md</code> e nas
                 diretrizes registradas pelo responsável nas sessões disponíveis. Quando
                 algum detalhe operacional não é verificável automaticamente (por
                 exemplo, configurações internas do painel de Auth do Supabase que não
@@ -2968,18 +2968,24 @@
                 <code>sb_secret_</code> em variáveis públicas.
               </li>
               <li>
-                <strong>Banco de dados (PostgreSQL):</strong>
+                <strong>Banco de dados (PostgreSQL) e Storage Privado:</strong>
                 <code>private.authorized_accounts</code> + trigger
                 <code>private.handle_new_user()</code> impedem qualquer cadastro fora da
                 conta autorizada (<code>SQLSTATE 42501</code>);
-                <strong>todas as 11 tabelas em <code>public</code></strong>
+                <strong>todas as 18 tabelas em <code>public</code></strong>
                 (<code>profiles</code>, <code>roadmaps</code>, <code>modules</code>,
                 <code>topics</code>, <code>topic_dependencies</code>,
                 <code>topic_progress</code>, <code>topic_contents</code>,
                 <code>topic_lessons</code>, <code>lesson_progress</code>,
-                <code>resources</code>, <code>topic_resources</code>) possuem RLS
-                habilitada com privilégio mínimo para <code>authenticated</code> e zero
-                acesso à role <code>anon</code>.
+                <code>resources</code>, <code>topic_resources</code>,
+                <code>activities</code>, <code>activity_submissions</code>,
+                <code>assessments</code>, <code>questions</code>,
+                <code>question_options</code>, <code>assessment_attempts</code>,
+                <code>attempt_answers</code>) possuem RLS habilitada com privilégio
+                mínimo para <code>authenticated</code> e zero acesso à role
+                <code>anon</code>; o bucket privado
+                <code>activity-evidences</code> (<code>public = false</code>, 5 MB)
+                aplica RLS por pasta do proprietário em <code>storage.objects</code>.
               </li>
             </ol>
             <ul>
@@ -3172,7 +3178,7 @@
                     <td>
                       Reestruturação Pedagógica Modular (38 Lições) e Redesign Visual
                     </td>
-                    <td>PR #19 (<code>main</code>)</td>
+                    <td>PR #19 (<code>992fe74</code>)</td>
                     <td>
                       Criação de <code>public.topic_lessons</code> e
                       <code>public.lesson_progress</code> sob RLS (12 migrations / 11
@@ -3193,6 +3199,39 @@
                       indexando lições; reset autorizado do progresso de testes (<code
                         >F1.1 = available</code
                       >); <strong>106 testes unitários/UI + 22 testes RLS</strong>.
+                    </td>
+                  </tr>
+                  <tr>
+                    <td>
+                      <strong><code>v0.7.0</code></strong>
+                    </td>
+                    <td>
+                      Fase 7 — Avaliações, Laboratórios Práticos e Storage Privado
+                    </td>
+                    <td>PR #20 (<code>main</code>)</td>
+                    <td>
+                      Criação de 7 tabelas sob RLS (<code>activities</code>,
+                      <code>activity_submissions</code>, <code>assessments</code>,
+                      <code>questions</code>, <code>question_options</code>,
+                      <code>assessment_attempts</code>, <code>attempt_answers</code>) +
+                      bucket privado <code>activity-evidences</code> (<code
+                        >ADR 0008</code
+                      >, 14 migrations / 18 tabelas); correção exclusivamente
+                      server-side sem vazamento de gabarito e triggers PostgreSQL de
+                      imutabilidade (<code>SQLSTATE 23514</code>); upload validado com
+                      magic bytes (<code>POST /api/evidences</code>) e download assinado
+                      anti-IDOR (<code>POST /api/evidences/signed-url</code>); piloto
+                      completo em
+                      <strong><code>F1.1</code> e <code>SO2.1</code></strong> (2
+                      laboratórios + 2 avaliações / 16 questões / 56 alternativas,
+                      <code>require_activity</code> e
+                      <code>require_assessment</code> ativos); ativação completa de
+                      <code>/avaliacoes</code>, <code>/avaliacoes/provas/[slug]</code> e
+                      <code>/avaliacoes/laboratorios/[slug]</code> integrados ao motor
+                      DAG, <code>/estudos/[slug]</code>, Busca Global (<code
+                        >Ctrl + K</code
+                      >) e <code>Atividades Recentes</code> do Dashboard;
+                      <strong>121 testes unitários/UI + 32 testes RLS/Storage</strong>.
                     </td>
                   </tr>
                 </tbody>
@@ -3238,7 +3277,7 @@
           <div class="chapter-body">
             <p>
               Nenhum ADR oficial deve ser alterado silenciosamente ou substituído por
-              interpretações informais. Resumo fiel das 7 decisões registradas:
+              interpretações informais. Resumo fiel das 8 decisões registradas:
             </p>
             <div class="table-wrap">
               <table>
@@ -3347,6 +3386,23 @@
                       (<code>deriveStageDependencyGraph</code>).
                     </td>
                   </tr>
+                  <tr>
+                    <td>
+                      <a
+                        href="../ADR/0008-assessments-practical-labs-and-private-storage.md"
+                        >ADR 0008</a
+                      >
+                    </td>
+                    <td>Avaliações, Laboratórios Práticos e Storage Privado</td>
+                    <td>
+                      7 tabelas sob RLS + bucket privado
+                      <code>activity-evidences</code> (5 MB, magic bytes, anti-IDOR
+                      120s); correção exclusiva server-side sem vazamento de gabarito e
+                      triggers de imutabilidade; revisão auditável de labs em plataforma
+                      single-user; piloto duplo <code>SO2.1</code> +
+                      <code>F1.1</code> integrado ao DAG.
+                    </td>
+                  </tr>
                 </tbody>
               </table>
             </div>
@@ -3414,43 +3470,36 @@
                       + <code>actions/setup-node@v7</code>) + Ruleset
                       <code>Protect main</code> (<code>ID 29546561</code>) + Dependabot
                       triado; Supabase dedicado <code>soc-academy</code> com
-                      <strong>12 migrations sincronizadas</strong> e RLS ativo nas
-                      <strong>11 tabelas públicas</strong>; trava de conta única
-                      <code>private.authorized_accounts</code>; Design System e App
-                      Shell com
+                      <strong>14 migrations sincronizadas</strong>, RLS ativo nas
+                      <strong>18 tabelas públicas</strong> e
+                      <strong>bucket privado <code>activity-evidences</code></strong
+                      >; trava de conta única <code>private.authorized_accounts</code>;
+                      Design System e App Shell com
                       <strong
                         >Busca Global Real (<code>Ctrl + K</code> /
                         <code>GET /api/search</code>)</strong
                       >
-                      indexando inclusive as <strong>38 lições modulares</strong>; Motor
-                      de Roadmaps v2 em lista vertical ordenada (7 etapas / 43 tópicos /
-                      81 arestas DAG) + catálogo <code>/cursos</code> com filtros reais
-                      de estado do estudante;
-                      <strong>5 cursos modulares publicados somando 38 lições</strong>
-                      (<code>F1.1</code> [10 incl. NIST SP 800-88 Rev. 2],
-                      <code>F1.2</code> [7], <code>F1.3</code> [7],
-                      <code>F1.4</code> [7], <code>SO2.1</code> [7]) com
+                      indexando lições, avaliações e laboratórios; Motor de Roadmaps v2
+                      (7 etapas / 43 tópicos / 81 arestas DAG) + <code>/cursos</code>;
+                      <strong>5 cursos modulares publicados (38 lições)</strong> com
                       <strong
-                        >6 fotografias reais licenciadas + 19 diagramas SVG Dark
-                        Mode</strong
+                        >6 fotos reais licenciadas + 19 diagramas SVG Dark Mode</strong
                       >
-                      (zero ASCII) e
+                      e
                       <strong
-                        >Biblioteca com 51 recursos oficiais verificados (HTTP 200) e 68
-                        vínculos N:N</strong
+                        >Biblioteca com 51 recursos oficiais / 68 vínculos N:N</strong
                       >;
+                      <strong>Fase 7 — Avaliações e Laboratórios Práticos</strong>
+                      (<code>/avaliacoes</code>, <code>/avaliacoes/provas/[slug]</code>,
+                      <code>/avaliacoes/laboratorios/[slug]</code>,
+                      <code>/api/evidences*</code>, piloto duplo <code>F1.1</code> +
+                      <code>SO2.1</code>, correção server-side, imutabilidade no banco e
+                      integração completa ao DAG e Dashboard); produção HTTPS ativa em
+                      <code>https://soc-academy-three.vercel.app</code> (Vercel Hobby,
+                      <code>READY</code>, <strong>0 erros de runtime</strong>,
+                      <code>HSTS</code> + <code>CSP</code>);
                       <strong
-                        >produção HTTPS ativa e validada pelo proprietário (<code
-                          >P0.3</code
-                        >
-                        aprovado)</strong
-                      >
-                      em <code>https://soc-academy-three.vercel.app</code> com deploy
-                      contínuo automático na Vercel Hobby (<code>READY</code>,
-                      <strong>0 erros de runtime</strong>, <code>HSTS</code> +
-                      <code>CSP</code>, rotas privadas protegidas);
-                      <strong
-                        >106 testes unitários/UI + 22 testes RLS ao vivo +
+                        >121 testes unitários/UI + 32 testes RLS/Storage +
                         <code>npm audit</code> com 0 vulnerabilidades</strong
                       >; <code>ntfy</code> operacional validado; documentação
                       sincronizada e portal HTML offline
@@ -3461,15 +3510,15 @@
                     <td>
                       <strong
                         >Implementado, mas pendente de inspeção pessoal na nova versão
-                        (<code>v0.6.0</code>)</strong
+                        (<code>v0.7.0</code>)</strong
                       >
                     </td>
                     <td>
-                      Inspeção pessoal autenticada da nova experiência modular em
-                      <code>/roadmap</code>, <code>/cursos</code>,
-                      <code>/estudos/[slug]</code> e
-                      <code>/estudos/[slug]/[lessonSlug]</code> começando do zero em
-                      <code>F1.1</code> (após reset autorizado do progresso de testes).
+                      Inspeção pessoal autenticada da Fase 7 em
+                      <code>/avaliacoes</code>, <code>/avaliacoes/provas/[slug]</code>,
+                      <code>/avaliacoes/laboratorios/[slug]</code> e do ciclo completo
+                      em <code>F1.1</code> (estudo → laboratório com evidência →
+                      avaliação → desbloqueio de <code>F1.2</code>).
                     </td>
                   </tr>
                   <tr>
@@ -3477,26 +3526,25 @@
                       <strong>Pendente (próximas fases / backlog técnico)</strong>
                     </td>
                     <td>
-                      Fase 7 (Laboratórios Práticos, entregas com evidências no Storage
-                      privado e Avaliações verificáveis em <code>/avaliacoes</code>);
-                      escala editorial modular progressiva dos 38 tópicos restantes
+                      Fase 8 (Diário de Estudos em <code>/diario</code> e tempo real de
+                      estudo no Dashboard); escala editorial modular +
+                      laboratórios/avaliações dos 38 tópicos restantes
                       (<code>E02</code>–<code>E07</code>, exceto <code>SO2.1</code> já
-                      publicado); Fase 8 (Diário de Estudos em <code>/diario</code>,
-                      tempo real de estudo e atividades recentes no Dashboard); Fase 9
-                      (testes E2E Playwright e revisão final de segurança); Fase 10
-                      (backup/restauração <code>docs/BACKUP_AND_RECOVERY.md</code> e
-                      mitigação de pausa de 7 dias do Supabase Free).
+                      publicado); Fase 9 (testes E2E Playwright e revisão final de
+                      segurança); Fase 10 (backup/restauração
+                      <code>docs/BACKUP_AND_RECOVERY.md</code> e mitigação de pausa de 7
+                      dias do Supabase Free).
                     </td>
                   </tr>
                   <tr>
                     <td><strong>Dependente de ação do responsável</strong></td>
                     <td>
-                      (1) Inspecionar a nova experiência modular (<code>v0.6.0</code>)
-                      no navegador local/produção; (2) Habilitar
-                      <strong>MFA (TOTP)</strong> na conta única do Supabase Auth e
-                      confirmar <em>Allow new users to sign up</em> desabilitado no
-                      painel; (3) Autorizar a próxima frente (Fase 7 — Laboratórios e
-                      Avaliações ou produção modular da Etapa <code>E02</code>).
+                      (1) Inspecionar a Fase 7 (<code>v0.7.0</code>) no navegador
+                      local/produção; (2) Habilitar <strong>MFA (TOTP)</strong> na conta
+                      única do Supabase Auth e confirmar
+                      <em>Allow new users to sign up</em> desabilitado no painel; (3)
+                      Autorizar a próxima frente (Fase 8 — Diário de Estudos ou produção
+                      modular + avaliações da Etapa <code>E02</code>).
                     </td>
                   </tr>
                   <tr>
@@ -3539,7 +3587,8 @@
               <li>
                 <strong>Tags publicadas:</strong> <code>v0.1.0</code>,
                 <code>v0.1.1</code>, <code>v0.2.0</code>, <code>v0.3.0</code>,
-                <code>v0.4.0</code>, <code>v0.5.0</code>, <code>v0.6.0</code>.
+                <code>v0.4.0</code>, <code>v0.5.0</code>, <code>v0.6.0</code>,
+                <code>v0.7.0</code>.
               </li>
               <li>
                 <strong>Governança e CI:</strong> Ruleset
@@ -3559,10 +3608,13 @@
                 <strong>Integridade da documentação:</strong>
                 <code>docs/PRODUCT_SPECIFICATION.md</code>,
                 <code>docs/ARCHITECTURE.md</code>, <code>docs/DATABASE.md</code>,
+                <code>docs/SECURITY.md</code>, <code>docs/TESTING.md</code>,
                 <code>docs/DEPLOYMENT.md</code>, <code>docs/PROJECT_CONTEXT.md</code>,
-                <code>public/images/CREDITS.md</code> e
+                <code
+                  >docs/ADR/0008-assessments-practical-labs-and-private-storage.md</code
+                >, <code>public/images/CREDITS.md</code> e
                 <code>docs/project-guide/index.html</code> sincronizados com
-                <code>v0.6.0</code>; <code>docs/BACKUP_AND_RECOVERY.md</code> permanece
+                <code>v0.7.0</code>; <code>docs/BACKUP_AND_RECOVERY.md</code> permanece
                 planejado para a Fase 10.
               </li>
             </ul>
@@ -3580,29 +3632,34 @@
             </h4>
             <ul>
               <li>
-                <strong>Migrations:</strong> <strong>12 aplicadas</strong>, 100%
+                <strong>Migrations:</strong> <strong>14 aplicadas</strong>, 100%
                 sincronizadas com <code>supabase/migrations/</code>.
               </li>
               <li>
-                <strong>Segurança e RLS:</strong>
-                <strong>11 tabelas em <code>public</code></strong
-                >, todas com <code>rowsecurity = true</code>;
+                <strong>Segurança, RLS e Storage:</strong>
+                <strong>18 tabelas em <code>public</code></strong
+                >, todas com <code>rowsecurity = true</code>; bucket privado
+                <code>activity-evidences</code> (<code>public = false</code>, 5 MB, 7
+                MIMEs) sob RLS por pasta do proprietário;
                 <code>private.authorized_accounts = 1</code>;
                 <code>public.profiles = 1</code>;
-                <strong>22 testes de integração RLS passando ao vivo</strong>.
+                <strong>32 testes de integração RLS/Storage passando ao vivo</strong>.
               </li>
               <li>
                 <strong>Integridade de dados:</strong> 1 roadmap ativo + 2 planejados; 7
                 etapas ativas + 3 arquivadas; 43 tópicos ativos + 1 arquivado; 81
-                dependências acíclicas; 43 linhas de progresso ativas (<code
-                  >F1.1 = available</code
-                >, <code>F1.2</code>–<code>AP7.5 = locked</code> após reset autorizado
-                de testes);
+                dependências acíclicas; 43 linhas de progresso ativas (preservadas
+                integralmente sem reset);
                 <strong>5 cursos modulares / 38 lições publicadas</strong> (<code
                   >0</code
                 >
                 diagramas ASCII);
-                <strong>51 recursos ativos verificados (HTTP 200)</strong>;
+                <strong
+                  >2 laboratórios práticos e 2 avaliações teóricas publicados (<code
+                    >F1.1</code
+                  >
+                  + <code>SO2.1</code>, 16 questões / 56 alternativas)</strong
+                >; <strong>51 recursos ativos verificados (HTTP 200)</strong>;
                 <strong>68 vínculos <code>topic_resources</code></strong
                 >.
               </li>
@@ -3658,11 +3715,11 @@
                 <code>get_runtime_logs</code>).
               </li>
             </ul>
-            <h4 id="aplicacao-v0-6-0-local-e-producao-https" class="doc-h4">
-              Aplicação (<code>v0.6.0</code> — Local e Produção HTTPS)<a
+            <h4 id="aplicacao-v0-7-0-local-e-producao-https" class="doc-h4">
+              Aplicação (<code>v0.7.0</code> — Local e Produção HTTPS)<a
                 class="anchor-link"
-                href="#aplicacao-v0-6-0-local-e-producao-https"
-                aria-label="Link para Aplicação (v0.6.0 — Local e Produção HTTPS)"
+                href="#aplicacao-v0-7-0-local-e-producao-https"
+                aria-label="Link para Aplicação (v0.7.0 — Local e Produção HTTPS)"
                 >#</a
               >
             </h4>
@@ -3672,20 +3729,23 @@
                 <code>/auth/callback</code>, <code>/auth/confirm</code>,
                 <code>/auth/update-password</code>, <code>/auth/signout</code>,
                 <code>/api/health</code>, <code>/api/search</code> (privada
-                autenticada), <code>/</code>, <code>/roadmap</code>,
-                <code>/trilhas</code>, <code>/estudos/[slug]</code>,
-                <code>/estudos/[slug]/[lessonSlug]</code>, <code>/cursos</code>,
+                autenticada), <code>/api/evidences</code> e
+                <code>/api/evidences/signed-url</code> (privadas autenticadas),
+                <code>/</code>, <code>/roadmap</code>, <code>/trilhas</code>,
+                <code>/estudos/[slug]</code>, <code>/estudos/[slug]/[lessonSlug]</code>,
+                <code>/avaliacoes</code>, <code>/avaliacoes/provas/[slug]</code>,
+                <code>/avaliacoes/laboratorios/[slug]</code>, <code>/cursos</code>,
                 <code>/biblioteca</code>, <code>/recursos</code>,
                 <code>/configuracoes</code>.
               </li>
               <li>
-                <strong>Rotas placeholder honestas (aguardando Fases 7 e 8):</strong>
-                <code>/avaliacoes</code> e <code>/diario</code>.
+                <strong>Rota placeholder honesta (aguardando Fase 8):</strong>
+                <code>/diario</code>.
               </li>
               <li>
                 <strong>Testes automatizados:</strong>
                 <strong
-                  >106 unitários/UI (23 arquivos) + 22 integração RLS (3
+                  >121 unitários/UI (28 arquivos) + 32 integração RLS/Storage (4
                   arquivos)</strong
                 >
                 + build + auditoria HTTPS ao vivo em produção +
@@ -3854,47 +3914,31 @@
               </li>
             </ul>
             <h4
-              id="p1-2-fase-7-laboratorios-praticos-entregas-e-avaliacoes-verificaveis"
+              id="p1-2-fase-7-laboratorios-praticos-entregas-e-avaliacoes-verificaveis-concluido-em-v0-7-0"
               class="doc-h4"
             >
-              <span class="prio-badge prio-p1">P1.2</span> — Fase 7: Laboratórios
-              Práticos, Entregas e Avaliações Verificáveis<a
+              <span class="prio-badge prio-p1">P1.2</span> — ~~Fase 7: Laboratórios
+              Práticos, Entregas e Avaliações Verificáveis~~
+              <em>(CONCLUÍDO EM <code>v0.7.0</code>)</em
+              ><a
                 class="anchor-link"
-                href="#p1-2-fase-7-laboratorios-praticos-entregas-e-avaliacoes-verificaveis"
-                aria-label="Link para P1.2 — Fase 7: Laboratórios Práticos, Entregas e Avaliações Verificáveis"
+                href="#p1-2-fase-7-laboratorios-praticos-entregas-e-avaliacoes-verificaveis-concluido-em-v0-7-0"
+                aria-label="Link para P1.2 — ~~Fase 7: Laboratórios Práticos, Entregas e Avaliações Verificáveis~~ (CONCLUÍDO EM v0.7.0)"
                 >#</a
               >
             </h4>
             <ul>
               <li>
-                <strong>O que falta:</strong> modelagem e implementação de
-                <code>activities</code>, <code>activity_submissions</code> (com bucket
-                privado no Supabase Storage), <code>assessments</code>,
-                <code>questions</code>, <code>question_options</code>,
-                <code>assessment_attempts</code> e <code>attempt_answers</code>,
-                ativando a rota <code>/avaliacoes</code> e os critérios reais de
-                atividade/avaliação no motor do Roadmap.
-              </li>
-              <li>
-                <strong>Por que é necessário:</strong> garante o princípio pedagógico
-                central de comprovar domínio teórico e prático (nota mínima configurável
-                e evidências reais) antes de concluir tópicos críticos.
-              </li>
-              <li>
-                <strong>O que depende de você:</strong> autorizar o início da Fase 7
-                quando julgar oportuno.
-              </li>
-              <li>
-                <strong>O que pode ser executado autonomamente:</strong> arquitetura,
-                migrations sob RLS, motor de correção server-side, UI de
-                <code>/avaliacoes</code> e roteiros de lab, testes unitários e de
-                integração RLS.
-              </li>
-              <li>
-                <strong>Como validar que foi concluído:</strong> tentativa real de
-                avaliação corrigida no servidor liberando tópico em
-                <code>awaiting_assessment → completed</code>, submissão de atividade
-                persistida e cobertura de testes verdes.
+                <strong>Status:</strong>
+                <strong>Concluído e publicado (<code>ADR 0008</code>)</strong> — 7 novas
+                tabelas sob RLS + bucket privado <code>activity-evidences</code> (magic
+                bytes + URLs assinadas anti-IDOR), motor de correção server-side sem
+                vazamento de gabarito, triggers de imutabilidade, piloto completo em
+                <code>F1.1</code> e <code>SO2.1</code>, rotas <code>/avaliacoes</code>,
+                <code>/avaliacoes/provas/[slug]</code> e
+                <code>/avaliacoes/laboratorios/[slug]</code> integradas ao DAG,
+                <code>/estudos/[slug]</code>, Busca Global (<code>Ctrl + K</code>) e
+                <code>Atividades Recentes</code> do Dashboard.
               </li>
             </ul>
             <h4
@@ -4414,7 +4458,7 @@
               </li>
               <li>
                 <a href="../DATABASE.md">docs/DATABASE.md</a> — Modelagem PostgreSQL,
-                RLS e histórico das 12 migrations.
+                RLS, Storage privado e histórico das 14 migrations.
               </li>
               <li>
                 <a href="../SECURITY.md">docs/SECURITY.md</a> — Autenticação SSR em 3

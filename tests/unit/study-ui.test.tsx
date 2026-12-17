@@ -359,7 +359,7 @@ describe("CoursesCatalogWorkspace (/cursos) e LibraryWorkspace (/biblioteca)", (
     expect(screen.getByText(/Requer:\s*1\.1/i)).toBeInTheDocument();
   });
 
-  it("exibe Visão Geral modular em /estudos/[slug] com Sumário de Lições e avaliação honesta da Fase 7", () => {
+  it("exibe Visão Geral modular em /estudos/[slug] com Sumário de Lições e links reais de avaliação/laboratório", () => {
     const { publishedStudy } = createStudyFixtures();
     const lessons: TopicLessonSummary[] = [
       {
@@ -396,10 +396,62 @@ describe("CoursesCatalogWorkspace (/cursos) e LibraryWorkspace (/biblioteca)", (
     render(<TopicStudyWorkspace study={modularStudy} />);
     expect(screen.getByText("Sumário das Lições")).toBeInTheDocument();
     expect(screen.getByText("1 de 2 lições concluídas")).toBeInTheDocument();
-    expect(screen.getByText("Disponível na Fase 7")).toBeInTheDocument();
+    expect(screen.getByText("Em preparação editorial")).toBeInTheDocument();
     expect(screen.getByRole("link", { name: /Continuar na lição 2/i })).toHaveAttribute(
       "href",
       "/estudos/m01-arquitetura-so-processos-memoria-permissoes/user-vs-kernel?roadmap=formacao-soc-n1-blue-team-junior",
+    );
+
+    cleanup();
+
+    const withAssessments: TopicStudyViewModel = {
+      ...modularStudy,
+      practiceAndAssessments: {
+        topicId: "t1",
+        activities: [
+          {
+            id: "act-1",
+            slug: "lab-so21-triagem",
+            title: "Lab Prático: Triagem de Processos",
+            difficulty: "intermediate",
+            estimatedMinutes: 35,
+            isMandatory: true,
+            submissionsCount: 0,
+            latestStatus: null,
+            approved: false,
+          },
+        ],
+        assessments: [
+          {
+            id: "asmt-1",
+            slug: "prova-so21",
+            title: "Avaliação Teórica: Arquitetura de SO",
+            passingScorePercent: 70,
+            estimatedMinutes: 20,
+            isMandatory: true,
+            questionsCount: 8,
+            attemptsCount: 0,
+            hasInProgressAttempt: false,
+            bestScorePercent: null,
+            latestScorePercent: null,
+            passed: false,
+          },
+        ],
+      },
+    };
+
+    render(<TopicStudyWorkspace study={withAssessments} />);
+    expect(
+      screen.getByRole("link", { name: /Lab Prático: Triagem de Processos/i }),
+    ).toHaveAttribute(
+      "href",
+      "/avaliacoes/laboratorios/lab-so21-triagem?roadmap=formacao-soc-n1-blue-team-junior",
+    );
+    expect(
+      screen.getByRole("link", { name: /Avaliação Teórica: Arquitetura de SO/i }),
+    ).toHaveAttribute(
+      "href",
+      "/avaliacoes/provas/prova-so21?roadmap=formacao-soc-n1-blue-team-junior",
     );
   });
 
